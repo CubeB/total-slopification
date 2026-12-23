@@ -308,21 +308,29 @@ local function star(x, y, reach)
   Draw.fill(x - inner, y - inner, x + inner + 1, y + inner + 1, white)
 end
 
+local knocked                               -- the slam that has shaken the view
 local function drawWord(tick)
   local age = tick - slammed
   local p = ready["combo_" .. word]
   if age < 0 or age >= STAYS or not (p and p.done) then return end
   local w, h, size = p.w, p.h, scale / 8
   local middle, centre = (x0 + x1) // 2, y0 + math.floor(math.max(tall * place(), h / 2 + 4))
+  if N.inside then
+    -- a spasm of the view mustn't throw the word out of it
+    local up, high = centre - (y0 + y1) / 2, h / 2 + 8 * size
+    local dx, dy = N.inside(-w / 2 - 4, up - high, w / 2 + 4, up + high)
+    middle, centre = middle + math.floor(dx + .5), centre + math.floor(dy + .5)
+  end
   if age < #SLAM then
     local k = SLAM[age + 1]
     Draw.image(p.images[age + 3], middle - w * k // 16, centre - h * k // 16)
     return
   end
   local x, y, since = middle - w // 2, centre - h // 2, age - #SLAM
-  if since < 12 and Fx.shake and not N.off.shake and not N.still then
-    local by = (2 + word) * Slop(.6, 2.6) * (1 - since / 12) ^ 2
-    Fx.shake(by * (N.noise(tick, 411) * 2 - 1), since % 2 == 0 and by or -by, 0)
+  if knocked ~= slammed then
+    -- a spasm of the view, in 60_shake.lua, which sees to it that there aren't too many
+    knocked = slammed
+    if N.knock then N.knock((2 + word) * Slop(.6, 2.6)) end
   end
   if since == 0 then
     -- it hits: the whole word shines for a tick

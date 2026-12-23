@@ -646,8 +646,15 @@ end
 
 test("a paused game stands still, and only shifts when the view scrolls", function()
   local c = client()
-  for t = 1, 200 do battle(c, t) c.draw(t) end
-  local a, b = c.draw(200), c.draw(200)
+  local t, a = 0, nil
+  -- the view shakes only now and then
+  repeat
+    t = t + 1
+    battle(c, t)
+    a = c.draw(t)
+  until t >= 200 and a.shake or t > 400
+  a = c.draw(t)
+  local b = c.draw(t)
   assert(#a.light > 100 and #a.ring > 10 and #a.wake > 500, #a.light .. " " .. #a.ring .. " " .. #a.wake)
   assert(a.shake and a.shake[1] ~= 0 and a.shake[3] ~= 0)
   same(a, b)
@@ -769,26 +776,123 @@ local function quake(level, size, x, z)
   return pixels, math.deg(angle), frames
 end
 
-test("an explosion shakes by its size, its place and the level, and it settles", function()
+-- The spasms in what shakes: {first tick, last tick, furthest}.
+local function spasms(frames, from)
+  local all, last = {}, nil
+  for t = from or 1, #frames do
+    local f = frames[t]
+    if f then
+      if not last then last = {t, t, 0} all[#all + 1] = last end
+      last[2], last[3] = t, math.max(last[3], math.sqrt(f[1] ^ 2 + f[2] ^ 2))
+    else
+      last = nil
+    end
+  end
+  return all
+end
+
+test("an explosion shakes by its size, its place and the level, and it is over in a moment", function()
   local p0, a0, f0 = quake(0, 500)
   local p100, a100, f100 = quake(100, 500)
-  assert(p0 > 1.2 and p0 <= 6 and a0 > .1 and a0 <= .6, p0 .. " " .. a0)
-  assert(p100 > 25 and p100 <= 70 and a100 > 3 and a100 <= 9, p100 .. " " .. a100)
-  assert(not f0[60] and not f100[120] and not f100[#f100], "exactly still")
-  assert(quake(50, 60) < quake(50, 500) / 3)
+  assert(p0 > 2 and p0 <= 16 and a0 > .2 and a0 <= 2.3, p0 .. " " .. a0)
+  assert(p100 > 20 and p100 <= 96 and a100 > 3 and a100 <= math.deg(.2) + .01, p100 .. " " .. a100)
+  assert(quake(50, 500) < p100)
+  for _, f in ipairs {f0, f100} do
+    local all = spasms(f)
+    assert(#all == 1 and all[1][2] - all[1][1] < 14, "one spasm, then exactly still: " .. #all)
+  end
+  local small = spasms((select(3, quake(100, 100))))
+  assert(#small == 1 and small[1][2] - small[1][1] < 9 and small[1][3] < p100, "a smaller blast's is shorter and weaker")
+  assert(quake(100, 15) == 0, "a small one shakes nothing")
   assert(quake(50, 500, 3500) == 0, "far off the screen")
-  -- on the right it turns the view against the clock, on the left with it
-  local function first(x) local _, _, f = quake(100, 500, x) return f[4][3] end
-  assert(first(2700) < 0 and first(1100) > 0)
 end)
 
-test("no small jumps: the shake is smooth", function()
-  local _, _, f = quake(100, 500)
-  local turns = 0
-  for i = 3, 60 do
-    if f[i] and f[i - 1] and f[i - 2] and (f[i][1] - f[i - 1][1]) * (f[i - 1][1] - f[i - 2][1]) < 0 then turns = turns + 1 end
+test("a spasm kicks to and fro each tick, less and less", function()
+  local _, _, f = quake(100, 100)
+  local one = spasms(f)[1]
+  for t = one[1] + 1, one[2] do
+    assert(f[t][1] * f[t - 1][1] + f[t][2] * f[t - 1][2] < 0, "the other way at " .. t)
+    assert(f[t][1] ^ 2 + f[t][2] ^ 2 < f[t - 1][1] ^ 2 + f[t - 1][2] ^ 2, "weaker at " .. t)
   end
-  assert(turns < 29, "white noise turns two times of three: " .. turns)
+end)
+
+-- What shakes in a crowded battle with a blast every fourth tick.
+local function crowded(c, ticks)
+  local frames = {}
+  for t = 1, ticks do
+    c.explosions = t % 4 == 0 and {{id = t, x = 1300 + t * 37 % 1200, z = 1250 + t * 53 % 600, h = 80, frame = 0, size = 150 + t * 31 % 250, splash = false}} or {}
+    frames[t] = c.draw(t).shake or false
+  end
+  return frames
+end
+
+-- Bright things that jump to and fro over a place flash there, so spasms are few; and the user wants no drifting in between.
+test("in a long battle the view is still most of the time, with a few spasms; a commander's drop shakes in its own way", function()
+  for _, level in ipairs {50, 100, 101} do
+    local c = only("60_shake")
+    c.env.Slopify.setLevel(level)
+    local f = crowded(c, 600)
+    local all, still = spasms(f), 0
+    for t = 1, #f do if not f[t] then still = still + 1 end end
+    assert(#all >= 8 and #all <= 20 and still > 450, level .. ": " .. #all .. " spasms, still " .. still)
+    local kinds, seen = 0, {}
+    for i = 2, #all do
+      local rest = all[i][1] - all[i - 1][2]
+      if not seen[rest] then seen[rest], kinds = true, kinds + 1 end
+    end
+    assert(kinds >= 5, "an even beat feels like a machine: " .. kinds)
+  end
+  local c = only("60_shake")
+  c.env.Slopify.setLevel(100)
+  c.env.Slopify.on("frame", "drop", function() c.env.Slopify.dropping = true end)
+  assert(#spasms(crowded(c, 600)) == 1, "the drop's is approved as it was: a tremor without a break")
+end)
+
+test("what must stay in the view does, however a spasm throws it", function()
+  local c = only("60_shake")
+  local S = c.env.Slopify
+  S.setLevel(101)
+  local moved = 0
+  for t = 1, 400 do
+    c.explosions = t % 4 == 0 and {{id = t, x = 1900, z = 1550, h = 80, frame = 0, size = 400, splash = false}} or {}
+    local shake = c.draw(t).shake
+    local hx, hy = S.width / 2, S.height / 2
+    local l, u, r, d = -hx * .45, -hy + 4, hx * .45, -hy + 64
+    local dx, dy = S.inside(l, u, r, d)
+    if shake then
+      local x, y, s, co, size = shake[1], shake[2], math.sin(shake[3]), math.cos(shake[3]), 1
+      for _, k in ipairs {{-1, -1}, {-1, 1}, {1, -1}, {1, 1}} do
+        local a, b = k[1] * hx - x, k[2] * hy - y
+        size = math.max(size, math.abs(co * a + s * b) / hx, math.abs(co * b - s * a) / hy)
+      end
+      for _, k in ipairs {{l, u}, {l, d}, {r, u}, {r, d}} do
+        local a, b = k[1] + dx, k[2] + dy
+        assert(math.abs(x + size * (co * a - s * b)) <= hx + .01 and math.abs(y + size * (s * a + co * b)) <= hy + .01, "out of the view at " .. t)
+      end
+      if dy ~= 0 then moved = moved + 1 end
+    else
+      assert(dx == 0 and dy == 0)
+    end
+  end
+  assert(moved > 20)
+end)
+
+test("a combo's word gives one spasm, and a frame without a tick adds none", function()
+  local c = only("60_shake")
+  local S = c.env.Slopify
+  S.setLevel(100)
+  c.draw(1)
+  S.knock(23)
+  local first = c.draw(2).shake
+  assert(first)
+  for _ = 1, 5 do
+    local again = c.draw(2).shake
+    assert(again[1] == first[1] and again[2] == first[2] and again[3] == first[3], "the same picture again")
+  end
+  local f = {}
+  for t = 3, 90 do f[t - 2] = c.draw(t).shake or false end
+  local all = spasms(f)
+  assert(#all == 1 and all[1][1] == 1 and all[1][2] < 9, "one, then still")
 end)
 
 test("small arms shake nothing at level 0, and a pause holds the shake", function()
@@ -799,11 +903,9 @@ test("small arms shake nothing at level 0, and a pause holds the shake", functio
     assert(not c.draw(t).shake)
   end
   c.env.Slopify.setLevel(100)
-  for t = 201, 230 do
-    c.shots = {shot {tick = t}}
-    c.draw(t)
-  end
-  local a, b = c.draw(230).shake, c.draw(230).shake
+  c.explosions = {{id = 1, x = 1900, z = 1550, h = 80, frame = 0, size = 300, splash = false}}
+  c.draw(201)
+  local a, b = c.draw(202).shake, c.draw(202).shake
   assert(a and a[1] ~= 0 and a[1] == b[1] and a[2] == b[2] and a[3] == b[3])
 end)
 

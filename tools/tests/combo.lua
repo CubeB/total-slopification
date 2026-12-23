@@ -205,17 +205,17 @@ test("the shout is silent with the sounds or the combo off, and one that isn't t
   assert(run(c, 31, 90, {[31] = 3}) > 25)
 end)
 
-test("a word shakes the view and flares, but not with the shake off or the panel open", function()
-  local c = start(50)
-  c.deaths = kills(3)
-  local shook
-  for t = 31, 60 do shook = c.at(t).shake or shook end
-  assert(shook)
-  for _, way in ipairs {"off", "still"} do
-    c = start(50)
-    if way == "off" then c.env.Slopify.off.shake = true else c.env.Slopify.still = true end
-    c.deaths = kills(3)
-    for t = 31, 60 do assert(not c.at(t).shake) end
+test("a word jolts the view once as it hits, by 60_shake.lua, and never shakes it by itself", function()
+  for _, there in ipairs {true, false} do
+    local c = start(50)
+    local jolts = {}
+    if there then c.env.Slopify.knock = function(y) jolts[#jolts + 1] = y end end
+    for t = 31, 160 do
+      if t == 31 then c.deaths = kills(2) elseif t == 100 then c.deaths = kills(2) end
+      assert(not c.at(t).shake)
+      if t == 60 then assert(#jolts == (there and 1 or 0)) end
+    end
+    assert(not there and #jolts == 0 or #jolts == 2 and jolts[2] > jolts[1] and jolts[1] > 0)
   end
 end)
 
