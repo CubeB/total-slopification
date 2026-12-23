@@ -1,13 +1,27 @@
 -- All that Total Slopification reads of the match and the map. Another name in btm's API is changed here and nowhere else.
-local N = Nano
+local N = Slopify
 
 local SHOTS = {"weapon", "x", "y", "z", "kind", "startX", "startY", "startZ", "startSeen", "tick", "color"}
+local SHOTS_NEW = {"own"}            -- columns that not every btm has
 local EXPLOSIONS = {"id", "x", "y", "z", "frame", "size", "splash"}
-local UNITS = {"id", "type", "x", "y", "z", "building"}
+local UNITS = {"id", "type", "owner", "x", "y", "z", "heading", "bank", "health", "own", "allied", "moving", "building"}
+local UNITS_NEW = {"flying", "speed", "built"}
 local SMOOTH = .85        -- how much of a boat's speed is kept each tick: positions are whole pixels, so one step says little
 local JUMP = 40           -- pixels a tick: more is no travel
 
 N.sea = select(3, Map.size())
+
+-- Reads columns of a view, and those of `new` too where btm has them.
+local known = {}
+local function read(view, columns, new)
+  if not known[view] then
+    known[view] = {table.unpack(columns)}
+    for _, column in ipairs(new) do
+      if pcall(View[view], {column}) then table.insert(known[view], column) end
+    end
+  end
+  return View[view](known[view])
+end
 N.water = not (Map.lava and Map.lava())      -- on a lava map the "sea" is lava
 
 local palette = {}
@@ -28,10 +42,10 @@ local boats = {}
 
 function N.newFrame() shotCount = nil end
 
--- The shots in sight, and their number: {x, z, h, sx, sz, sh (the start), startSeen, kind, weapon, tick (of its making), colour}.
+-- The shots in sight, and their number: {x, z, h, sx, sz, sh (the start), startSeen, kind, weapon, tick (of its making), colour, own}.
 function N.shots()
   if not shotCount then
-    local v = View.projectiles(SHOTS)
+    local v = read("projectiles", SHOTS, SHOTS_NEW)
     shotCount = v.n
     for i = 1, v.n do
       local s = shots[i]
@@ -42,6 +56,7 @@ function N.shots()
       s.x, s.z, s.h = v.x[i], v.z[i], v.y[i]
       s.sx, s.sz, s.sh = v.startX[i], v.startZ[i], v.startY[i]
       s.startSeen = v.startSeen[i]
+      s.own = v.own and v.own[i] or false
       s.kind, s.weapon, s.tick, s.colour = v.kind[i], v.weapon[i], v.tick[i], v.color[i]
     end
   end
@@ -87,7 +102,7 @@ local function class(type)
       elseif WHEELED[name] then
         kind = "wheel"
       end
-      c = {kind = kind, length = math.max(16, d.modelLength), width = math.max(8, d.modelWidth), height = d.modelHeight}
+      c = {kind = kind, commander = words.COMMANDER or false, length = math.max(16, d.modelLength), width = math.max(8, d.modelWidth), height = d.modelHeight}
     end
     classes[type] = c
   end
@@ -106,16 +121,46 @@ local function add(list, id, type, class, x, y, z)
   end
   u.id, u.type, u.class, u.x, u.y, u.z = id, type, class, x, y, z
 end
+local unitView = {n = 0}
 local function readUnits()
   if unitTick == N.tick then return end
   unitTick = N.tick
-  local v = View.units(UNITS)
+  local v = read("units", UNITS, UNITS_NEW)
+  unitView = v
   local ids, types, xs, ys, zs, building = v.id, v.type, v.x, v.y, v.z, v.building
   boatRows.n, landRows.n = 0, 0
   for i = 1, v.n do
     local c = class(types[i])
     if c and not building[i] then add(c.kind == "boat" and boatRows or landRows, ids[i], types[i], c, xs[i], ys[i], zs[i]) end
   end
+end
+
+-- All units in sight, unfinished ones and aircraft too, as btm's columns: v.n, and v.x[i] and so on for each name of UNITS (v.y is
+-- the height; flying, speed and built are nil where btm hasn't got them). Of one that the player may not look into, btm gives no true health.
+function N.units()
+  readUnits()
+  return unitView
+end
+
+-- The finished units in the air, and their number: {id, type, x, y (height), z, heading, bank, health, speed, class = {width, length,
+-- health (at most)}}. None on a btm that doesn't tell which fly.
+local planes, planeCount, planeTick, flyers = {}, 0, nil, {}
+function N.planes()
+  if planeTick == N.tick then return planes, planeCount end
+  planeTick, planeCount = N.tick, 0
+  local v = N.units()
+  for i = 1, v.flying and v.n or 0 do
+    if v.flying[i] and not v.building[i] then
+      local type, p = v.type[i], planes[planeCount + 1] or {}
+      local d = UnitDefs[type]
+      flyers[type] = flyers[type] or {width = math.max(8, d.modelWidth), length = math.max(8, d.modelLength), health = d.health}
+      planeCount = planeCount + 1
+      planes[planeCount] = p
+      p.id, p.type, p.x, p.y, p.z, p.class = v.id[i], type, v.x[i], v.y[i], v.z[i], flyers[type]
+      p.heading, p.bank, p.health, p.speed = v.heading[i], v.bank[i], v.health[i], v.speed and v.speed[i] or 0
+    end
+  end
+  return planes, planeCount
 end
 
 -- The land units, and their number: {id, type, class, x, y (height), z}.
@@ -156,6 +201,21 @@ function N.boats(tick)
   return boats, boatRows.n
 end
 
+-- The players' colours, by the view's number of the colour: {r, g, b}, not to be changed.
+local TEAM = {[0] = {.2, .3, .95}, {.9, .12, .1}, {.9, .9, .9}, {.15, .75, .2}, {.1, .15, .55}, {.6, .2, .8}, {.95, .85, .15}, {.12, .12, .12},
+  {.4, .65, 1}, {.8, .65, .45}}
+local teams = {}          -- by player
+function N.teamColour(owner)
+  local c = teams[owner]
+  if not c then
+    local v = View.players({"index", "color"})
+    for i = 1, v.n do teams[v.index[i]] = TEAM[v.color[i]] or TEAM[0] end
+    c = teams[owner] or TEAM[0]
+    teams[owner] = c
+  end
+  return c
+end
+
 -- The height of the ground, for a place on the map.
 function N.ground(x, z) return Map.height(x, z) end
 
@@ -173,8 +233,65 @@ function N.calibre(weapon)
   return c
 end
 
+-- What btm gives once: the rows of a read of the tick, the same for all who ask in it, or none where btm hasn't got the view. For
+-- "frame" only. The first call starts btm's watch.
+local function once(view, columns, new)
+  local rows, readAt = {}, nil
+  return function()
+    if not View[view] or readAt == N.tick then return rows end
+    readAt = N.tick
+    local v = read(view, columns, new)
+    for i = #rows, 1, -1 do rows[i] = nil end
+    for i = 1, v.n do
+      local row = {}
+      for _, column in ipairs(known[view]) do row[column] = v[column][i] end
+      rows[i] = row
+    end
+    return rows
+  end
+end
+
+-- The units that the player just saw blow up: an array of {id, type, owner, x, y, z, byMe}, y the height. byMe: one of the player's shots
+-- hit it shortly before.
+N.deaths = once("deaths", {"id", "type", "owner", "x", "y", "z"}, {"byMe"})
+
+-- The player's own shots that just hit an enemy: an array of {x, y, z, target, type, weapon, damage, kill}.
+N.hits = once("hits", {"x", "y", "z", "target", "type", "weapon", "damage", "kill"}, {})
+
+-- The trees around a place: an array of {cx, cz (the cell), x, z, h, type, far (from the place)}.
+local FEATURES = {"type", "cx", "cz", "x", "y", "z"}
+local isTree = {}
+local function tree(type)
+  local t = isTree[type]
+  if t == nil then
+    local d = FeatureDefs[type]
+    t = d ~= nil and d.category == "trees"
+    isTree[type] = t
+  end
+  return t
+end
+function N.trees(x, z, radius)
+  local v = View.features(FEATURES)
+  local types, xs, zs, found = v.type, v.x, v.z, {}
+  for i = 1, v.n do
+    local dx, dz = xs[i] - x, zs[i] - z
+    if dx < radius and dx > -radius and dz < radius and dz > -radius and tree(types[i]) then
+      local far = math.sqrt(dx * dx + dz * dz)
+      if far < radius then
+        found[#found + 1] = {cx = v.cx[i], cz = v.cz[i], x = xs[i], z = zs[i], h = v.y[i], type = types[i], far = far}
+      end
+    end
+  end
+  return found
+end
+
+-- Whether the match has just begun, and wasn't loaded.
+N.fresh = Client.startTick <= 1
+
 -- Read before all else of a tick, so that it counts to btm's "frame" callback.
 N.on("frame", "scene", function()
   N.fired()
   N.blasts()
+  N.deaths()
+  N.hits()
 end)

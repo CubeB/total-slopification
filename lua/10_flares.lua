@@ -13,13 +13,13 @@ local function add(fired, tick)
   flares[nextFlare] = f
   f.x, f.z, f.h, f.born = fired.x, fired.z, fired.h, tick
   f.size = size * (.85 + .3 * math.random())
-  f.r, f.g, f.b = Nano.colour(fired.shot)
-  f.seed = Nano.isBeam(fired.shot) and 0 or fired.shot.weapon + 1      -- 0: a beam's flare keeps the beam's colour
+  f.r, f.g, f.b = Slopify.colour(fired.shot)
+  f.seed = Slopify.isBeam(fired.shot) and 0 or fired.shot.weapon + 1      -- 0: a beam's flare keeps the beam's colour
 end
 
-Nano.on("draw", "flares", function()
-  local tick = Nano.tick
-  local fired, count = Nano.fired()
+Slopify.on("draw", "flares", function()
+  local tick = Slopify.tick
+  local fired, count = Slopify.fired()
   for i = 1, count do add(fired[i], tick) end
 
   local life = math.floor(Slop(6, 11))                      -- ticks
@@ -28,13 +28,13 @@ Nano.on("draw", "flares", function()
     local f = flares[i]
     local age = tick - f.born
     if age >= 0 and age < life then
-      local x, y = Nano.screen(f.x, f.z, f.h)
+      local x, y = Slopify.screen(f.x, f.z, f.h)
       local fade = (1 - age / life) ^ 2
       local halo, core = haloLight * fade, coreLight * fade
       local r, g, b = f.r, f.g, f.b
-      if f.seed > 0 then r, g, b = Nano.wild(r, g, b, f.seed) end
-      Nano.light(x, y, f.size * wide * (1 + .12 * age), r * halo, g * halo, b * halo, f.h)
-      Nano.light(x, y, f.size * wide * .3, core, core * .82, core * .5, f.h)
+      if f.seed > 0 then r, g, b = Slopify.wild(r, g, b, f.seed) end
+      Slopify.light(x, y, f.size * wide * (1 + .12 * age), r * halo, g * halo, b * halo, f.h)
+      Slopify.light(x, y, f.size * wide * .3, core, core * .82, core * .5, f.h)
     end
   end
 end)

@@ -7,9 +7,10 @@ local MAX_SPREAD = .4     -- pixels a tick that the bow waves run sideways at mo
 local WIDE, FOAMY = 1, 1  -- times the widths, and times the height and foam, which stay solid for longer
 local WIDEST = 23         -- half a piece's width at most: btm draws wider ones as a whole boat's V
 local SPACING = 24        -- pixels between samples, at least
-local SAMPLES = 40        -- of one track
-local MAX_TRACKS = 300
-local MAX_WAKES = 2100    -- pieces in a frame, of the 4096 there may be
+local SAMPLES = 32        -- of one track; a power of two, as Lua makes the room for them
+local MAX_TRACKS = 200
+local MANY = 1000         -- pieces from which every trail is drawn more coarsely
+local MAX_WAKES = 1600    -- pieces in a frame, of the 4096 there may be
 local FULL_SPEED = 2      -- pixels a tick from which a wake is at its strongest
 local MIN_SPEED = .15
 local ARM_HEIGHT, ARM_FOAM = .85, .7
@@ -86,8 +87,8 @@ local function follow(t, boat, tick, sea)
 end
 
 local function update(tick)
-  local sea = Nano.sea
-  local boats, count = Nano.boats(tick)
+  local sea = Slopify.sea
+  local boats, count = Slopify.boats(tick)
   for i = 1, count do
     local b = boats[i]
     local t = byId[b.id]
@@ -118,7 +119,7 @@ end
 local function cross(t, x, z, nx, nz, age, power, spread, rough, sea)
   age = math.min(age, LIFE)
   local fade = 1 - age / LIFE
-  local sx, sy = Nano.screen(x, z, sea)
+  local sx, sy = Slopify.screen(x, z, sea)
   local bow = t.length * .42
   -- the direction of travel is the normal turned back by a quarter
   local fx, fy = sx + nz * bow, sy - nx * bow
@@ -135,7 +136,7 @@ end
 
 local function draw(t, tick, sea, stride)
   local reach = t.length + t.width + MAX_SPREAD * LIFE + 40
-  local Visible = Nano.visible
+  local Visible = Slopify.visible
   local ax, ay, afx, afy, aox, aoy, aw, ah, af, mw, mh, mf      -- the end before this one, nil for none
   for k = 0, t.count do
     local i = (t.first + k) % SAMPLES + 1
@@ -166,7 +167,7 @@ end
 
 -- As Slop up to level 50; from there on it rises less, to `top` at 100, where full wakes would hide the sea.
 local function upTo(at0, at100, top)
-  local over = Nano.level - 50
+  local over = Slopify.level - 50
   if over <= 0 then return Slop(at0, at100) end
   local half = (at0 + at100) / 2
   return half + (top - half) * over / 50
@@ -178,33 +179,34 @@ local function scale()
 end
 
 local function build()
-  if not Nano.stale(list, 1) then return end
+  if not Slopify.stale(list, 1, 0) then return end
   scale()
-  local sea, wanted = Nano.sea, 0
+  local sea, wanted = Slopify.sea, 0
   for i = 1, #tracks do
     local t = tracks[i]
-    local x, y = Nano.screen(t.hx, t.hz, sea)
+    local x, y = Slopify.screen(t.hx, t.hz, sea)
     -- a track as a whole is near its boat: at most LIFE ticks of travel away
-    t.near = Nano.visible(x, y, 8 * LIFE)
+    t.near = Slopify.visible(x, y, 8 * LIFE)
     if t.near then wanted = wanted + 3 * t.count end
   end
   local stride = 1
-  while wanted / stride > MAX_WAKES * .8 do stride = stride * 2 end
+  while wanted / stride > MANY do stride = stride * 2 end
   pieces = 0
   for i = 1, #tracks do
-    if tracks[i].near then draw(tracks[i], Nano.tick, sea, stride) end
+    if tracks[i].near then draw(tracks[i], Slopify.tick, sea, stride) end
   end
+  Slopify.size(list, pieces)
 end
 
-if Nano.water and Nano.sea > 0 then
-  Nano.on("frame", "wakes", function()
+if Slopify.water and Slopify.sea > 0 then
+  Slopify.on("frame", "wakes", function()
     scale()
-    update(Nano.tick)
+    update(Slopify.tick)
   end)
-  Nano.on("build", "wakes", build)
-  Nano.on("draw", "wakes", function()
+  Slopify.on("build", "wakes", build)
+  Slopify.on("draw", "wakes", function()
     if pieces == 0 then return end
-    Nano.shift(list, pieces, AX, AY, BX, BY)
-    Fx.wakes(AX, AY, BX, BY, WA, WB, HA, HB, FA, FB, pieces)
+    Slopify.shift(list, pieces, AX, AY, BX, BY)
+    Fx.wakes(AX, AY, BX, BY, WA, WB, HA, HB, FA, FB, Slopify.room("wakes", pieces))
   end)
 end

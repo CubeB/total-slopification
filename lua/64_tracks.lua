@@ -6,7 +6,7 @@
 if not Fx.marks then return end
 
 local MAX_MARKS = 16000
-local MAX_DRAWN = 4500    -- in a frame, of the 8192 there may be: with more in view the oldest of each square are left out
+local MAX_DRAWN = 4000    -- in a frame, of the 8192 there may be: with more in view the oldest of each square are left out
 local SQUARE = 256        -- pixels
 local REBUILD = 4         -- ticks between two looks for the marks in view
 local STRAIGHT, BEND = 28, 12       -- pixels between the marks of treads, going straight and in a bend
@@ -15,7 +15,7 @@ local LOST = 48           -- pixels in a tick that are no way driven
 local LIFTED = 14         -- pixels over the ground: carried, or falling
 
 -- The marks' columns: two ends in flat map positions (z less half the height, as they are seen), and how they look.
-local AX, AY, BX, BY, Half, Phase, Kind, Born, Before = {}, {}, {}, {}, {}, {}, {}, {}, {}      -- Before: the next older of its square
+local AX, AY, BX, BY, Look, When, Before = {}, {}, {}, {}, {}, {}, {}      -- Before: the next older of its square
 local count, at = 0, 0
 local squares = {}        -- [number] = {last (the newest's place in the ring), count}
 local walkers = {}        -- by unit
@@ -23,6 +23,13 @@ local walkers = {}        -- by unit
 local function squareOf(m)
   return ((AY[m] + BY[m]) / 2 // SQUARE + 8) * 4096 + (AX[m] + BX[m]) / 2 // SQUARE + 8
 end
+
+local looks = setmetatable({}, {__index = function(all, key)
+  local kind, half = key:match("^(%a+)(.+)$")
+  local look = {kind = kind, half = tonumber(half)}
+  all[key] = look
+  return look
+end})
 
 local function mark(kind, ax, ay, bx, by, half, phase, tick)
   at = at % MAX_MARKS + 1
@@ -35,7 +42,7 @@ local function mark(kind, ax, ay, bx, by, half, phase, tick)
     q.count = q.count - 1
     if q.count == 0 then squares[number] = nil end
   end
-  AX[at], AY[at], BX[at], BY[at], Half[at], Phase[at], Kind[at], Born[at] = ax, ay, bx, by, half, phase, kind, tick
+  AX[at], AY[at], BX[at], BY[at], Look[at], When[at] = ax, ay, bx, by, looks[kind .. half], tick << 12 | phase // 1 & 0xfff
   local number = squareOf(at)
   local q = squares[number]
   if not q then
@@ -64,8 +71,8 @@ local function follow(w, u, tick)
   local bend = w.nx and -dz * w.nx + dx * w.nz or 1            -- the cosine of the turn since the mark before
   if not foot and bend > .99 and d < STRAIGHT then return end
 
-  local ground = Nano.ground(x, z)
-  local dry = ground and ground >= Nano.sea and math.abs(y - ground) < LIFTED
+  local ground = Slopify.ground(x, z)
+  local dry = ground and ground >= Slopify.sea and math.abs(y - ground) < LIFTED
   local nx, nz = -dz, dx
   if dry then
     if foot then
@@ -85,9 +92,9 @@ local function follow(w, u, tick)
   w.x, w.z, w.y, w.nx, w.nz, w.dry, w.way = x, z, y, nx, nz, dry, (w.way + d) % 4096
 end
 
-Nano.on("frame", "tracks", function()
-  local tick = Nano.tick
-  local units, n = Nano.landUnits()
+Slopify.on("frame", "tracks", function()
+  local tick = Slopify.tick
+  local units, n = Slopify.landUnits()
   for i = 1, n do
     local u = units[i]
     local w = walkers[u.id]
@@ -106,13 +113,13 @@ end)
 local seen, list, shown = {}, {}, {}
 for _, kind in ipairs {"foot", "tread", "wheel"} do shown[kind] = {n = 0, {}, {}, {}, {}, {}, {}, {}} end
 
-Nano.on("build", "tracks", function()
-  if not Nano.stale(list, REBUILD) then return end
-  local tick, life = Nano.tick, Slop(900, 5400)                -- 30 seconds to 3 minutes
+Slopify.on("build2", "tracks", function()
+  if not Slopify.stale(list, REBUILD, 1) then return end
+  local tick, life = Slopify.tick, Slop(900, 5400)                -- 30 seconds to 3 minutes
   local strong, wide = Slop(.75, 1), Slop(1, 1.35)
   local total, n = 0, 0
-  for row = Nano.top // SQUARE, (Nano.top + Nano.height) // SQUARE do
-    for column = Nano.left // SQUARE, (Nano.left + Nano.width) // SQUARE do
+  for row = Slopify.top // SQUARE, (Slopify.top + Slopify.height) // SQUARE do
+    for column = Slopify.left // SQUARE, (Slopify.left + Slopify.width) // SQUARE do
       local q = squares[(row + 8) * 4096 + column + 8]
       if q then
         n = n + 1
@@ -123,8 +130,8 @@ Nano.on("build", "tracks", function()
   end
   local part = total > MAX_DRAWN and MAX_DRAWN / total or 1
   for _, s in pairs(shown) do s.n = 0 end
-  local ax, ay, bx, by, half, phase, kinds, born, before = AX, AY, BX, BY, Half, Phase, Kind, Born, Before
-  local kind, s, count
+  local ax, ay, bx, by, look, when, before = AX, AY, BX, BY, Look, When, Before
+  local kind, s, count, half
   local s1, s2, s3, s4, s5, s6, s7
   for i = 1, n do
     local q = seen[i]
@@ -132,32 +139,32 @@ Nano.on("build", "tracks", function()
     -- the last quarter of those that are shown fades out, when not all are
     local soft = part < 1 and most * .25 or 0
     for k = 0, most - 1 do
-      local fade = 1 - (tick - born[m]) / life
+      local fade = 1 - (tick - (when[m] >> 12)) / life
       if fade <= 0 then break end                              -- the rest are older
       if most - k < soft then fade = fade * (most - k) / soft end
-      if kinds[m] ~= kind then
+      if look[m] ~= kind then
         if s then s.n = count end
-        kind = kinds[m]
-        s = shown[kind]
+        kind = look[m]
+        s, half = shown[kind.kind], kind.half * wide
         count = s.n
         s1, s2, s3, s4, s5, s6, s7 = s[1], s[2], s[3], s[4], s[5], s[6], s[7]
       end
       count = count + 1
       s1[count], s2[count], s3[count], s4[count] = ax[m], ay[m], bx[m], by[m]
-      s5[count], s6[count], s7[count] = half[m] * wide, phase[m], strong * fade ^ .7
+      s5[count], s6[count], s7[count] = half, when[m] & 0xfff, math.min(1, strong * fade ^ .7)
       m = before[m]
     end
   end
   if s then s.n = count end
 end)
 
-Nano.on("draw", "tracks", function()
+Slopify.on("draw", "tracks", function()
   local ox, oy = list.ox, list.oy
   for kind, s in pairs(shown) do
     if s.n > 0 then
       list.ox, list.oy = ox, oy                                -- each kind's list is shifted from the same place
-      Nano.shift(list, s.n, s[1], s[2], s[3], s[4])
-      Fx.marks(kind, s[1], s[2], s[3], s[4], s[5], s[6], s[7], s.n)
+      Slopify.shift(list, s.n, s[1], s[2], s[3], s[4])
+      Fx.marks(kind, s[1], s[2], s[3], s[4], s[5], s[6], s[7], Slopify.room("marks", s.n))
     end
   end
 end)

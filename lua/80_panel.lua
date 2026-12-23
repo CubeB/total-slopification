@@ -4,18 +4,22 @@ local KEY_SETTING = 11                              -- its place among mod.json'
 local KEYS = {[0] = 186, 222}                       -- ; and ', which the game and btm's own mods don't use. btm-playtest keeps F9
 local LEFT = 1
 local WHEEL_STEP = 5
+-- Past the slider's end lies 101. A drag gets there only when pushed on this far, and the wheel after so many more turns.
+local PUSH, TURNS = 26, 3
 local SAVE_AFTER = 500                              -- milliseconds after the last turn of the wheel
-local WORDS = {{100, "EXTREME SLOP"}, {80, "ultra slop"}, {60, "mega slop"}, {40, "sloppier"}, {20, "sloppy"}, {0, "very slop"}}
-local N = Nano
+local WORDS = {{101, "class is in session"}, {100, "EXTREME SLOP"}, {80, "ultra slop"}, {60, "mega slop"}, {40, "sloppier"}, {20, "sloppy"}, {0, "very slop"}}
+local N = Slopify
 local ROWS = (#N.families + 1) // 2
 -- Sizes in pixels, for a view less than 700 high; larger ones scale them up.
 local PAD, ROW, SWITCHES_TOP, BOX = 8, 16, 58, 9
 local WIDTH, HEIGHT = 210, SWITCHES_TOP + ROWS * ROW + PAD
+local BIG, CELL = 48, 8                              -- the room above for the large "101", and its pixels
 local TAB_WIDTH, TAB_HEIGHT, GAP = 44, 16, 4
 local TRACK_TOP, TRACK_HEIGHT, KNOB = 24, 8, 4
 
 local KEY = KEYS[Client.setting(KEY_SETTING) or 0]
 local open, dragging = false, false
+local turns = 0                                     -- of the wheel past the end
 local saveAt                                        -- when the wheel's change is to be saved
 
 local function inside(r, x, y) return x >= r.x0 and x < r.x1 and y >= r.y0 and y < r.y1 end
@@ -35,7 +39,8 @@ local function layout(ui)
   if open then
     local x1, y1 = right, l.tab.y0 - GAP
     local x0, y0 = x1 - WIDTH * k // 1, y1 - HEIGHT * k // 1
-    l.panel = {x0 = x0, y0 = y0, x1 = x1, y1 = y1}
+    l.top = y0
+    l.panel = {x0 = x0, y0 = N.level > 100 and y0 - BIG * k // 1 or y0, x1 = x1, y1 = y1}
     l.track = {x0 = x0 + PAD * k // 1, y0 = y0 + TRACK_TOP * k // 1, x1 = x1 - PAD * k // 1, y1 = y0 + (TRACK_TOP + TRACK_HEIGHT) * k // 1}
     -- easier to hit than it looks
     l.slider = {x0 = x0, y0 = l.track.y0 - 6 * k // 1, x1 = x1, y1 = l.track.y1 + 6 * k // 1}
@@ -51,7 +56,10 @@ end
 
 local function slide(x)
   local l = layout(UI.state())
-  if l and l.track then N.setLevel((x - l.track.x0) / (l.track.x1 - 1 - l.track.x0) * 100) end
+  if not l or not l.track then return end
+  local last = l.track.x1 - 1
+  if x >= math.min(last + PUSH * l.k, UI.state().screenW - 1) then return N.setLevel(101) end
+  N.setLevel(math.min(100, (x - l.track.x0) / (last - l.track.x0) * 100))
 end
 
 local function press(e, l)
@@ -100,7 +108,13 @@ N.on("input", "panel", function(e)
     if inside(l.tab, e.x, e.y) then return true end
     if l.panel and inside(l.panel, e.x, e.y) then
       if inside(l.slider, e.x, e.y) then
-        N.setLevel(N.level + WHEEL_STEP * e.steps)
+        if N.level < 100 or e.steps < 0 then
+          turns = 0
+          N.setLevel(math.min(100, math.min(100, N.level) + WHEEL_STEP * e.steps))
+        elseif N.level == 100 then
+          turns = turns + e.steps
+          if turns >= TURNS then N.setLevel(101) end
+        end
         saveAt = Client.time() + SAVE_AFTER
       end
       return true
@@ -129,21 +143,52 @@ local function box(r, fill, edge)
   Draw.rect(r.x0, r.y0, r.x1, r.y1, edge)
 end
 
+-- The large "101", a drifting rainbow over it.
+local ONE, ZERO = {" # ", "## ", " # ", " # ", "###"}, {"###", "# #", "# #", "# #", "###"}
+local hues
+local function big(p, k)
+  if not hues then
+    hues = {}
+    for h = 0, 23 do
+      local a, best = 2 * math.pi * h / 24, nil
+      for i = 0, 255 do
+        local r, g, b = Draw.rgb(i)
+        local d = (r - .5 - .5 * math.cos(a)) ^ 2 + (g - .5 - .5 * math.cos(a + 4.19)) ^ 2 + (b - .5 - .5 * math.cos(a + 2.09)) ^ 2
+        if not best or d < best then best, hues[h] = d, i end
+      end
+    end
+  end
+  local cell = CELL * k // 1
+  local x0, y0 = (p.x0 + p.x1 - 11 * cell) // 2, p.y0 + 5 * k // 1
+  for n, digit in ipairs {ONE, ZERO, ONE} do
+    for row, line in ipairs(digit) do
+      for column = 1, 3 do
+        if line:sub(column, column) == "#" then
+          local at = (n - 1) * 4 + column - 1
+          local x, y = x0 + at * cell, y0 + (row - 1) * cell
+          Draw.fill(x, y, x + cell, y + cell, hues[(at + row + Client.time() // 120) % 24])
+        end
+      end
+    end
+  end
+end
+
 local function draw(l)
   local c, k, p, t = colours, l.k, l.panel, l.track
   box(p, c.back, c.edge)
-  Draw.text(p.x0 + PAD * k // 1, p.y0 + 6 * k // 1, "SLOPIFICATION", c.text, l.font)
-  Draw.text(p.x1 - 32 * k // 1, p.y0 + 6 * k // 1, tostring(N.level), c.text, l.font)
+  if N.level > 100 then big(p, k) end
+  Draw.text(p.x0 + PAD * k // 1, l.top + 6 * k // 1, "SLOPIFICATION", c.text, l.font)
+  Draw.text(p.x1 - 32 * k // 1, l.top + 6 * k // 1, tostring(N.level), c.text, l.font)
 
   local hot = N.level < 40 and c.low or N.level < 75 and c.middle or c.high
-  local knob = t.x0 + math.floor((t.x1 - 1 - t.x0) * N.level / 100 + .5)
+  local knob = t.x0 + math.floor((t.x1 - 1 - t.x0) * math.min(100, N.level) / 100 + .5)
   box(t, c.back, c.edge)
   if knob > t.x0 + 1 then Draw.fill(t.x0 + 1, t.y0 + 1, knob, t.y1 - 1, hot) end
   local half = KNOB * k // 1
   box({x0 = knob - half, y0 = t.y0 - half, x1 = knob + half + 1, y1 = t.y1 + half}, c.text, c.edge)
   for _, w in ipairs(WORDS) do
     if N.level >= w[1] then
-      Draw.text(p.x0 + PAD * k // 1, p.y0 + 42 * k // 1, w[2], hot, l.font)
+      Draw.text(p.x0 + PAD * k // 1, l.top + 42 * k // 1, w[2], hot, l.font)
       break
     end
   end

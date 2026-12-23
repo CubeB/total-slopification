@@ -1,8 +1,12 @@
 -- What the other scripts share, and the mod's only calls of Client.on.
 --
 -- A mod's scripts run in one Lua state, in name order, and a second Client.on for a name would replace the first. So each
--- script gives its functions here with Nano.on, and they are called in that order. This script is always on.
+-- script gives its functions here with Slopify.on, and they are called in that order. This script is always on.
 if not (Fx and Fx.lights) then error("Total Slopification needs a btm whose client scripts have Fx and its batch calls", 0) end
+
+-- Collect garbage when the memory has grown by a fifth, not when it has doubled, and be quick about it: a huge battle holds nearly
+-- half of btm's 16 MiB.
+collectgarbage("incremental", 120, 400)
 
 local MAX_QUEUE = 1500    -- lights considered in a frame; 90_lights.lua shows the best of them
 local MAX_BLASTS = 600    -- the game keeps 300 at once, and their light and rings live on for a while
@@ -10,25 +14,35 @@ local CROWDED = 400       -- with more than this, one goes as soon as its pictur
 local FRAME_TICKS = 2     -- about how long an explosion's picture shows, to guess the age of one that came into sight late
 local MOST_STEPS = 15     -- after a longer gap (a covered view), what happened in it is not made up for
 local FAILURES = 3        -- errors after which a function is off for the match; btm drops a mod at its 20th uncaught one
-local LEVELS = 64         -- the steps of Nano.cut
+local LEVELS = 64         -- the steps of Slopify.cut
+local HEAVY = 1300        -- wake pieces, shards and puffs together that make a battle huge
 local MARGIN = 128        -- pixels around the view that are built too
 
-Nano = {
+Slopify = {
   tick = -1,              -- the view's tick; all effects are functions of it, so that a paused game stands still
   steps = 0,              -- ticks since the frame before, 0 while paused
   lights = 0,             -- the lights queued in this frame, in the columns lx, ly, ...; lh is the height on the map
   lx = {}, ly = {}, lh = {}, lr = {}, lred = {}, lgreen = {}, lblue = {}, lpeak = {}, lweight = {},
+  width = 640, height = 480,
+  flares = 0,             -- the lens flares queued in this frame, in the columns fx, fy, ...
+  fx = {}, fy = {}, fsize = {}, fstrong = {}, fred = {}, fgreen = {}, fblue = {},
+  rings = 0,              -- the shockwaves queued in this frame, in the columns gx, gy, ...
+  gx = {}, gy = {}, gr = {}, gw = {}, gs = {},
+  flashes = 0, whiteR = 1, whiteG = 1, whiteB = 1,       -- the strongest flash asked for in this frame, 0 to 1, and its colour
   off = {},               -- [name] = true: the player switched this effect off
 }
-local N = Nano
+local N = Slopify
 local left, top, right, bottom, ox, oy = 0, 0, 0, 0, 0, 0
-local hooks = {frame = {}, build = {}, draw = {}, drawscreen = {}, input = {}}
+local hooks = {frame = {}, build = {}, build2 = {}, draw = {}, draw2 = {}, last = {}, drawscreen = {}, input = {}}
 local blastTick, firedTick
+local used = {}           -- [kind] = how many of the frame's things N.room has given
+local kept = {}           -- and how many N.keep keeps
 
--- Registers a function for a callback. For "frame" and "draw" the name is that of an effect, which Nano.off switches.
+-- Registers a function for a callback. For "frame" and "draw" the name is that of an effect, which Slopify.off switches.
 --
 -- "frame" is for the work of a tick, and "build" for long lists: both run in btm's "frame" callback, which has an instruction
--- limit of its own. "draw" then only has to shift a list and hand it to Fx, which can be asked nowhere else.
+-- limit of its own. "draw" then only has to shift a list and hand it to Fx, which can be asked nowhere else. "build2" and "draw2" are
+-- the same with another such limit, and come after those. "last" is a "draw" too, for what hands over the frame's queues.
 function N.on(hook, name, fn)
   local list = hooks[hook]
   list[#list + 1] = {name = name, fn = fn, failures = 0}
@@ -36,10 +50,16 @@ end
 
 -- Whether an effect's script is loaded and hasn't failed.
 function N.works(name)
-  for _, e in ipairs(hooks.draw) do
-    if e.name == name then return e.failures < FAILURES end
+  local loaded = false
+  for hook, list in pairs(hooks) do
+    for _, e in ipairs(hook ~= "input" and list or {}) do
+      if e.name == name then
+        if e.failures >= FAILURES then return false end
+        loaded = true
+      end
+    end
   end
-  return false
+  return loaded
 end
 
 -- Calls a hook's functions; true when one of them gave true. One that fails doesn't end the others.
@@ -60,7 +80,7 @@ local function call(hook, argument)
   return answer
 end
 
--- The view: the rectangle that is seen, and what Nano.screen adds to a map position.
+-- The view: the rectangle that is seen, and what Slopify.screen adds to a map position.
 local function look(x, y, width, height, addX, addY)
   left, top, right, bottom = x, y, x + width, y + height
   ox, oy = addX, addY
@@ -68,25 +88,43 @@ end
 
 Client.on("frame", function()
   local tick = Client.tick()
-  N.steps = N.tick < 0 and 0 or math.max(0, math.min(MOST_STEPS, tick - N.tick))
+  local first = N.tick < 0
+  N.steps = first and 0 or math.max(0, math.min(MOST_STEPS, tick - N.tick))
   N.tick = tick
   N.newFrame()
-  if N.steps > 0 then call("frame") end
+  for kind in pairs(kept) do kept[kind] = 0 end
+  N.built = false
   local ui = UI.state()
+  if not ui.covered then N.width, N.height = ui.viewW, ui.viewH end
+  if N.steps > 0 or first then call("frame") end
   if ui.covered then return end
   -- The view may still scroll before it is drawn. So lists are built in flat map positions, for a little more than the view.
   N.scrollX, N.scrollY = ui.scrollX, ui.scrollZ
   look(ui.scrollX - MARGIN, ui.scrollZ - MARGIN, ui.viewW + 2 * MARGIN, ui.viewH + 2 * MARGIN, 0, 0)
   N.left, N.top, N.width, N.height = left, top, right - left, bottom - top
+  N.countFrame()
+  N.built = true
   call("build")
+  if not N.second then call("build2") end
 end)
+local function finish()
+  call("draw2")
+  call("last")
+end
 Client.on("draw", function()
   local ui = UI.state()
   if ui.covered then return end
-  N.lights = 0
+  N.lights, N.flares, N.rings, N.flashes = 0, 0, 0, 0
+  for kind in pairs(used) do used[kind] = 0 end
   look(ui.viewX, ui.viewY, ui.viewW, ui.viewH, ui.viewX - ui.scrollX, ui.viewY - ui.scrollZ)
   N.left, N.top, N.width, N.height = left, top, ui.viewW, ui.viewH
   call("draw")
+  if not N.second then finish() end
+end)
+-- A btm without the second pair of callbacks does all in the first.
+N.second = pcall(function()
+  Client.on("frame2", function() if N.built then call("build2") end end)
+  Client.on("draw2", function() if not UI.state().covered then finish() end end)
 end)
 Client.on("drawscreen", function() call("drawscreen") end)
 Client.on("input", function(event) return call("input", event) end)
@@ -104,15 +142,35 @@ function N.noise(a, b)
   return ((n ~ (n >> 16)) & 0xffff) / 65535
 end
 
+-- The same, but swaying slowly between them, for what covers much of the view: it shall not flicker.
+local SWAY = 12           -- ticks from one number to the next
+function N.sway(tick, seed)
+  local k, part = tick // SWAY, tick % SWAY / SWAY
+  local a, b = N.noise(k, seed), N.noise(k + 1, seed)
+  return a + (b - a) * part * part * (3 - 2 * part)
+end
+
 -- Whether a list made in "build" must be made again: `every` ticks have passed, or the view or the level has changed. If so,
 -- it is taken to be made now, in flat map positions.
-function N.stale(list, every)
+--
+-- In a huge battle all lists in one frame would be more than the instruction limit allows. So those of `turn` 0 and of 1 are
+-- then made in alternate frames. `size` is how much there was in the list, for telling such a battle.
+local sizes, heavy, frames = {}, false, 0
+function N.size(list, size) sizes[list] = size end
+function N.stale(list, every, turn)
+  if heavy and list.tick and frames % 2 ~= turn then return false end
   local age = N.tick - (list.tick or -1000)
   if age >= 0 and age < every and list.level == N.level and math.abs(N.scrollX - list.x) + math.abs(N.scrollY - list.y) < MARGIN / 2 then
     return false
   end
   list.tick, list.level, list.x, list.y, list.ox, list.oy = N.tick, N.level, N.scrollX, N.scrollY, 0, 0
   return true
+end
+
+function N.countFrame()
+  local all = 0
+  for _, size in pairs(sizes) do all = all + size end
+  heavy, frames = all > HEAVY, frames + 1
 end
 
 -- Moves the first `n` places of a list from where they are to the screen. xs2 and ys2 are for things with two ends.
@@ -145,6 +203,62 @@ function N.cut(values, n, most)
   return level, room
 end
 
+-- Takes room for up to `n` more things of a kind in this frame, and says for how many there was: btm refuses a call that goes past
+-- its limit, all of it. For "draw" only.
+local MOST = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, topples = 1024, hazes = 256, trails = 2048,
+  gusts = 64, builds = 128}
+-- `mine` is for the one that kept some with N.keep, called in every "build2": the others leave it so many.
+function N.keep(kind, n) kept[kind] = n end
+function N.room(kind, n, mine)
+  local got = math.max(0, math.min(n, MOST[kind] - (used[kind] or 0) - (not mine and kept[kind] or 0)))
+  used[kind] = (used[kind] or 0) + got
+  return got
+end
+
+-- Whether a flash that lights a large part of the view may begin now; for "frame". Fewer than 2 a second do, of all
+-- effects together and at any speed of the game, as faster ones can harm. Those of one tick count as one. It shall rise and fade
+-- once, without a flicker.
+local FLASH_GAP = 600     -- milliseconds
+local flashAt, flashTick
+function N.mayFlash()
+  local now = Client.time()
+  if flashTick == N.tick then return true end
+  if flashAt and now - flashAt < FLASH_GAP and now >= flashAt then return false end
+  flashAt, flashTick = now, N.tick
+  return true
+end
+
+-- Asks for the whole view to be tinted in this frame, `alpha` from 0 to 1; the strongest is shown. Only for a flash that N.mayFlash
+-- let begin.
+function N.flash(r, g, b, alpha)
+  if alpha > N.flashes then N.flashes, N.whiteR, N.whiteG, N.whiteB = alpha, r, g, b end
+end
+
+-- What all large lights are to be multiplied by, that the view as a whole doesn't flash faster than N.mayFlash allows. `amount` is their
+-- mean light over the view (while 72_drop.lua says N.dropping they are left as they are): it may fall at any time, but only creeps up until the next flash may begin. For "last".
+local CREEP = .004        -- a tick
+local holds = {}
+function N.steady(name, amount)
+  local s = holds[name] or {most = 0, scale = 1}
+  holds[name] = s
+  if N.steps == 0 and s.tick == N.tick and s.of == amount then return s.scale end
+  -- in a frame that had no large light at all, this wasn't called
+  local most = (s.tick and s.tick >= N.tick - N.steps and s.most or 0) + CREEP * N.steps
+  s.most = (amount <= most or N.dropping or N.mayFlash()) and amount or most
+  s.scale, s.tick, s.of = amount > 0 and s.most / amount or 1, N.tick, amount
+  return s.scale
+end
+
+-- Queues a shockwave, in screen pixels: the picture is bent by up to `strength` of them. 90_lights.lua shows the strongest 64.
+local MAX_RINGS = 1000
+function N.ring(x, y, radius, width, strength)
+  local n = N.rings
+  if n >= MAX_RINGS or strength < .25 or not N.visible(x, y, radius + width) then return end
+  n = n + 1
+  N.rings = n
+  N.gx[n], N.gy[n], N.gr[n], N.gw[n], N.gs[n] = x, y, radius, width, strength
+end
+
 -- Queues a light, in screen pixels, at height `h` of the map, from which the models around it are lit. 90_lights.lua dims
 -- crowded ones and hands them to Fx. `weight` is for those of a beam, which
 -- are never left out: how much one counts as crowding.
@@ -156,6 +270,16 @@ function N.light(x, y, radius, r, g, b, h, weight)
   N.lx[n], N.ly[n], N.lh[n], N.lr[n] = x, y, h, radius
   N.lred[n], N.lgreen[n], N.lblue[n] = r, g, b
   N.lpeak[n], N.lweight[n] = math.max(r, g, b), weight or false
+end
+
+-- Queues a lens flare, in screen pixels: `strength` 1 is a strong one. 88_lensflares.lua shows the strongest.
+local MAX_FLARES = 600
+function N.flare(x, y, size, strength, r, g, b)
+  local n = N.flares
+  if n >= MAX_FLARES or strength < .02 or not N.visible(x, y, 0) then return end
+  n = n + 1
+  N.flares = n
+  N.fx[n], N.fy[n], N.fsize[n], N.fstrong[n], N.fred[n], N.fgreen[n], N.fblue[n] = x, y, size, strength, r, g, b
 end
 
 -- The light of each shot kind that has no colour of its own (btm's presentation-battle.md, 4.D.5).
@@ -250,6 +374,8 @@ local function track(tick, steps)
     if not b and #blasts < MAX_BLASTS then
       b = table.remove(spare) or {}
       b.id, b.size, b.splash = e.id, 0, e.splash
+      b.papers = false                 -- 86_slop101.lua has thrown its confetti
+      b.own, b.thrown = false, false   -- thrown: 70_wreckage.lua has made its earth fly
       b.felt = 0                       -- the size that 60_shake.lua has shaken for
       b.born = tick - e.frame * FRAME_TICKS
       b.late = e.frame > 2 + steps     -- it came into sight after its start: no shockwave
@@ -272,6 +398,14 @@ local function track(tick, steps)
       spare[#spare + 1] = b
     end
   end
+end
+
+-- Adds an explosion of the mod's own, which then has the rings, the light and the shake of a real one of that size.
+function N.addBlast(x, z, h, size, splash)
+  local tick, floor = N.tick, math.floor
+  x, z, h, size = floor(x), floor(z), floor(h), floor(size)      -- as btm's own are
+  blasts[#blasts + 1] = {x = x, z = z, h = h, size = size, splash = splash, born = tick, seen = tick, frame = 0, felt = 0, late = false,
+    own = true}
 end
 
 function N.blasts()

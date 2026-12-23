@@ -5,7 +5,7 @@
 if not Fx.puffs then return end
 
 local MAX_SHOTS = 96      -- smoking at once; the oldest give way
-local MAX_PUFFS = 1100    -- in a frame, of the 2048 there may be; the newest shots come first
+local MAX_PUFFS = 560     -- in a frame, of the 2048 there may be; the newest shots come first
 local JET_LIFE = 26       -- ticks
 local WISP_LIFE = 48
 local WAIT = 3            -- ticks a shot has to show which way it flies
@@ -14,7 +14,7 @@ local smoking, nextShot = {}, 0
 local waiting = {}        -- shots whose direction isn't known yet
 
 local function look(tick)
-  local shots, count = Nano.shots()
+  local shots, count = Slopify.shots()
   for i = #waiting, 1, -1 do
     local w = waiting[i]
     for k = 1, count do
@@ -34,10 +34,10 @@ local function look(tick)
 end
 
 local function collect(tick)
-  local fired, count = Nano.fired()
+  local fired, count = Slopify.fired()
   for i = 1, count do
     local f = fired[i]
-    local size = f.kind == 4 and Nano.calibre(f.shot.weapon) or 0
+    local size = f.kind == 4 and Slopify.calibre(f.shot.weapon) or 0
     if size > 0 then
       nextShot = nextShot % MAX_SHOTS + 1
       local old = smoking[nextShot]
@@ -56,8 +56,8 @@ local puffs, list = 0, {}
 local X, Y, H, Radius, Alpha, Grey, Blue, Seed = {}, {}, {}, {}, {}, {}, {}, {}
 local function puff(x, z, h, radius, alpha, grey, seed)
   if puffs == MAX_PUFFS or alpha < .01 then return end
-  local sx, sy = Nano.screen(x, z, h)
-  if not Nano.visible(sx, sy, radius) then return end
+  local sx, sy = Slopify.screen(x, z, h)
+  if not Slopify.visible(sx, sy, radius) then return end
   local n = puffs + 1
   puffs = n
   X[n], Y[n], H[n], Radius[n], Alpha[n], Grey[n], Blue[n], Seed[n] = sx, sy, h, radius, math.min(1, alpha), grey, grey * .97, seed
@@ -71,7 +71,7 @@ local function smoke(s, tick, jets, wisps, thick, wide)
     local way = (14 + 46 * size) * wide * (1 - math.exp(-age * .22))      -- fast out of the barrel, then slowing
     for i = 1, jets do
       local part = i / jets
-      local side = (Nano.noise(seed, i) - .5) * way * .35 * part
+      local side = (Slopify.noise(seed, i) - .5) * way * .35 * part
       puff(s.x + s.dx * way * part - s.dz * side, s.z + s.dz * way * part + s.dx * side, s.h + s.dh * way * part + age * .25,
         (3 + 7 * part + 9 * t) * grow, .55 * thick * (1 - t) ^ 1.5, .78 - .2 * part, seed + i)
     end
@@ -81,17 +81,17 @@ local function smoke(s, tick, jets, wisps, thick, wide)
     if old >= 0 and old < WISP_LIFE then
       local t = old / WISP_LIFE
       local sway = math.sin(old * .13 + seed + i) * 3 * t
-      puff(s.x + sway + old * .12, s.z + (Nano.noise(seed, i + 40) - .5) * 5 * t, s.h + old * .7, (2 + 9 * t) * grow,
+      puff(s.x + sway + old * .12, s.z + (Slopify.noise(seed, i + 40) - .5) * 5 * t, s.h + old * .7, (2 + 9 * t) * grow,
         .32 * thick * math.min(1, old / 5) * (1 - t) ^ 1.3, .82, seed + 64 + i)
     end
   end
 end
 
-Nano.on("frame", "smoke", function() collect(Nano.tick) end)
+Slopify.on("frame", "smoke", function() collect(Slopify.tick) end)
 
-Nano.on("build", "smoke", function()
-  if not Nano.stale(list, 1) then return end
-  local tick = Nano.tick
+Slopify.on("build", "smoke", function()
+  if not Slopify.stale(list, 1, 0) then return end
+  local tick = Slopify.tick
   puffs = 0
   local jets, wisps = math.floor(Slop(4, 11)), math.floor(Slop(4, 12))
   local thick, wide = Slop(.7, 1.5), Slop(.75, 1.7)
@@ -103,8 +103,8 @@ Nano.on("build", "smoke", function()
   end
 end)
 
-Nano.on("draw", "smoke", function()
+Slopify.on("draw", "smoke", function()
   if puffs == 0 then return end
-  Nano.shift(list, puffs, X, Y)
-  Fx.puffs(X, Y, H, Radius, Alpha, Grey, Grey, Blue, Seed, puffs)
+  Slopify.shift(list, puffs, X, Y)
+  Fx.puffs(X, Y, H, Radius, Alpha, Grey, Grey, Blue, Seed, Slopify.room("puffs", puffs))
 end)
