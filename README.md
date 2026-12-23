@@ -4,7 +4,7 @@
 
 **Total Annihilation had 1997's finest explosions. It was not enough.**
 
-A gloriously unnecessary visual mod for [btm](https://github.com/ozgb/btm).
+An unnecessary visual mod for [btm](https://github.com/ozgb/btm).
 
 </div>
 
