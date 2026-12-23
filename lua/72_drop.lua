@@ -6,6 +6,7 @@ local N = Slopify
 if not N.fresh or not Fx.lift or not Fx.topples then return end
 
 local WATCH = 15          -- ticks after the start in which a commander that comes into view still falls
+local SWELL = .15         -- how much the light of its fire swells and sinks, as a part of its brightness
 local FALL = 52           -- ticks
 local HURRY = 8           -- the ticks left to one that walks off
 local WALKED = 20         -- pixels
@@ -164,11 +165,12 @@ N.on("draw", "drop", function()
       local up = height(d, tick)
       local t = math.max(0, 1 - (d.lands - tick) / FALL)
       Fx.lift(d.id, up)
-      -- what burns around it, and its glow on the ground, which grows as it comes near
-      local flicker = .85 + .3 * N.noise(tick, d.seed)
-      N.light(x, y - up / 2, Slop(130, 260), 2.2 * flicker, 1.1 * flicker, .4 * flicker, d.h + up)
+      -- what burns around it, and its glow on the ground, which grows as it comes near. The fire's light has one slow swell in the whole
+      -- fall: a flicker would be flashes of much of the view.
+      local swell = 1 + SWELL * math.sin(2 * math.pi * (tick - d.begun) / FALL + d.seed)
+      N.light(x, y - up / 2, Slop(130, 260), 2.2 * swell, 1.1 * swell, .4 * swell, d.h + up)
       N.light(x, y, 40 + Slop(160, 380) * t, 1.5 * t * t, .65 * t * t, .2 * t * t, d.h + 12)
-      N.flare(x, y - up / 2 - 12, Slop(90, 170) * (.6 + .6 * t), .9 * flicker, 1, .7, .35)
+      N.flare(x, y - up / 2 - 12, Slop(90, 170) * (.6 + .6 * t), .9 * swell, 1, .7, .35)
       N.flare(x, y - 8, Slop(60, 150) * t, .9 * t * t, 1, .5, .2)
     else
       local age = tick - d.hit

@@ -900,8 +900,9 @@ test("101 has a disco, confetti and a flare on every unit; 100 has not", functio
   end
 end)
 
--- How often the light of the large lights and flares, over the whole view, goes up by a tenth or more, in a second at most.
-local function flashes(c, ticks, step)
+-- How often the light of the large lights and flares, over the whole view, goes up by a tenth or more, in a second at most. `least` is for another part than a tenth.
+local function flashes(c, ticks, step, least)
+  least = least or .1
   local rises, low, high, up = {}, 0, 0, false
   for t = 1, ticks do
     step(c, t)
@@ -912,10 +913,10 @@ local function flashes(c, ticks, step)
     for _, g in ipairs(f.grade) do if g.flash then sum = sum + g.flash[4] end end
     if up then
       high = math.max(high, sum)
-      if sum < high - .1 then up, low = false, sum end
+      if sum < high - least then up, low = false, sum end
     else
       low = math.min(low, sum)
-      if sum > low + .1 then up, high = true, sum rises[#rises + 1] = t end
+      if sum > low + least then up, high = true, sum rises[#rises + 1] = t end
     end
   end
   local most = 0
@@ -1339,6 +1340,42 @@ test("a commander falls ever faster, and its impact fells the trees near first; 
     f = c.draw(20000)
     f = c.draw(20001)
     assert(f.crater and #f.topple == count - 1 and not f.shake and #f.puff == 0)
+  end
+end)
+
+-- Its light would flash if it flickered: the smallest view, and a fiftieth of its light counts
+test("the light of a drop doesn't flash more than 3 times a second, nor with several commanders", function()
+  for _, level in ipairs {0, 50, 100, 101} do
+    for many = 1, 4, 3 do
+      for _ = 1, 4 do
+        local c = start()
+        c.width, c.height = 640, 480
+        c.env.Slopify.setLevel(level)
+        for i = 2, many do c.boats[#c.boats + 1] = land {id = 20 + i, type = 9, x = 1100 + 90 * i, z = 1350, h = 70} end
+        local most, all = flashes(c, 170, function() end, .02)
+        assert(most <= 3 and all > 0, level .. ": " .. most .. " of " .. all)
+      end
+    end
+  end
+end)
+
+test("the light of a drop's fire swells slowly and never flickers, and is as bright on the whole as without", function()
+  for _, level in ipairs {0, 100} do
+    local c = start()
+    c.env.Slopify.setLevel(level)
+    local light, now, last, sum, n = c.env.Slopify.light, nil, nil, 0, 0
+    c.env.Slopify.light = function(x, y, radius, r, g, ...)
+      if r > 0 and math.abs(r - 2 * g) < 1e-9 then now = r end                 -- the fire's is the only one of that colour
+      return light(x, y, radius, r, g, ...)
+    end
+    for t = 1, 60 do
+      now = nil
+      if c.draw(t).lift[7] and now then                              -- while it falls
+        assert(not last or math.abs(now - last) < .02 * 2.2, "a flicker")
+        last, sum, n = now, sum + now, n + 1
+      end
+    end
+    assert(n > 45 and math.abs(sum / n - 2.2) < .03, n .. " ticks, " .. sum / n)
   end
 end)
 
