@@ -1,0 +1,6 @@
+{
+  "format": 1,
+  "name": "Total Slopification",
+  "version": "0.1.0",
+  "requires": {"lua": 1}
+}
