@@ -2,6 +2,8 @@
 letters with dark steel sides that run back towards the middle, and plated cream metal faces. All of it is drawn here; nothing is
 taken from the game. Its places are those of the menu's picture of 640 by 480, from row TOP.
 
+It also draws art/banner.png, the whole title TOTAL SLOPIFICATION on a dark ground, for the README.
+
     python tools/make_logo.py [FONT]      needs Pillow and numpy, and a heavy condensed font (Impact by default)
 """
 import math, pathlib, random, sys
@@ -17,8 +19,8 @@ FIRST, LAST = (76, 142), (516, 577)     # the end letters, left and right edge
 END = (146, 275)                        # their top and foot
 MIDDLE, BETWEEN = (182, 265), (147, 507)
 GAP, I_WIDTH = 5, 17
+OVER = ("TOTAL", (120, 158), ((187, 204), (250, 271), (316, 334), (379, 402), (448, 466)))       # the banner's small word
 FLARE = (521, 150)                      # the top left corner of the last letter
-random.seed(11)
 
 
 def letter(ch, w, h):
@@ -29,8 +31,8 @@ def letter(ch, w, h):
     return m.resize((round(w * S), round(h * S)), Image.LANCZOS)
 
 
-def faces():
-    """The masks of the end letters and of those between."""
+def faces(whole):
+    """The masks of the end letters and of the others, with the small word over them if `whole`."""
     ends, middle = Image.new("L", (W * S, H * S)), Image.new("L", (W * S, H * S))
 
     def put(m, ch, x0, x1, rows):
@@ -45,6 +47,9 @@ def faces():
         w = I_WIDTH if ch == "I" else wide
         put(middle, ch, x, x + w, MIDDLE)
         x += w + GAP
+    if whole:
+        for ch, (x0, x1) in zip(OVER[0], OVER[2]):
+            put(middle, ch, x0, x1, OVER[1])
     return ends, middle
 
 
@@ -91,8 +96,9 @@ def with_flare(art, fx, fy):
     return np.dstack([lit / np.maximum(alpha, 1e-3), alpha * 255]).clip(0, 255)
 
 
-def main():
-    ends, middle = faces()
+def draw(whole):
+    random.seed(11)
+    ends, middle = faces(whole)
     size = ends.size
     m = ImageChops.lighter(ends, middle)
     f = np.asarray(m, float) / 255
@@ -136,7 +142,19 @@ def main():
     out = out.reshape(H, S, W, S, 4).mean((1, 3))
     out[..., :3] /= np.maximum(out[..., 3:] / 255, 1e-3)
     out = with_flare(out, FLARE[0], FLARE[1] - TOP)
-    Image.fromarray(out.clip(0, 255).round().astype("uint8"), "RGBA").save(ROOT / "art" / "logo.png")
+    return Image.fromarray(out.clip(0, 255).round().astype("uint8"), "RGBA")
 
 
-main()
+def banner():
+    """The whole title on a dark ground, brighter behind the letters."""
+    title = draw(True)
+    y, x = np.mgrid[0:H, 0:W].astype(float)
+    light = np.exp(-((x - W / 2) / 300) ** 2 - ((y - 95) / 85) ** 2)[..., None]
+    ground = np.array([9, 9, 12]) + light * np.array([26, 36, 54])
+    im = Image.fromarray(ground.round().astype("uint8")).convert("RGBA")
+    im.alpha_composite(title)
+    return im.convert("RGB")
+
+
+draw(False).save(ROOT / "art" / "logo.png")
+banner().save(ROOT / "art" / "banner.png")
