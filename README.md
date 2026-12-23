@@ -30,7 +30,7 @@ panel is open.
 | `lua/*.lua` | client scripts (btm's `specs/client-lua.md`), loaded in name order into one Lua state. `00_common.lua` has the mod's callbacks, `01_scene.lua` all that is read of the match, `02_slop.lua` the level, `80_panel.lua` the panel |
 | `data/` | files that replace the game's for this player, at the same paths: `data/objects3d/<unit>.3do` replaces that unit's model |
 | `tools/test.lua` | tests the scripts with a fake btm: `lua tools/test.lua` (Lua 5.4), from this folder. Its parts run at once; `lua tools/test.lua N` runs one |
-| `art/logo.png` | the lettering under the main menu's title, drawn by `tools/make_logo.py` |
+| `art/logo.png` | the word that replaces ANNIHILATION in the main menu's title, drawn by `tools/make_logo.py` |
 | `tools/pack.py` | packs all of it into btm's mod store and prints the mod's digest |
 
 Unit definitions (`units/*.fbi`), unit scripts and maps can't be replaced by a client mod. Don't commit files of the original
@@ -39,8 +39,8 @@ game, or ones extracted from it: only work of our own.
 ## The main menu
 
 The menu's picture is the game's own art, so it isn't in this repository. `tools/pack.py` reads it from your copy of the game
-(`--game DIR`, else `$TA_DIR`, else Steam's folder), lays the lettering on it and puts the result only in your mod store. Don't
-pass that store on. It needs Python's Pillow and numpy; without them or the game, the mod is packed with the plain menu.
+(`--game DIR`, else `$TA_DIR`, else Steam's folder), changes the title to TOTAL SLOPIFICATION and puts the result only in your mod store. Don't
+pass that store on. It needs Python's Pillow and numpy; without them or the game, the mod is packed with the game's own menu.
 
 ## Playing it
 

@@ -1,4 +1,5 @@
-"""The main menu's picture with Total Slopification's lettering under the game's title.
+"""The main menu's picture with the title made to read TOTAL SLOPIFICATION: the game's ANNIHILATION is painted out and the word of
+art/logo.png put in its place.
 
 The picture is the game's own art, so it isn't in this repository: it is read from the player's copy of the game when the mod is
 packed, and only goes into that player's mod store.
@@ -6,7 +7,10 @@ packed, and only goes into that player's mod store.
 import pathlib, struct, zlib
 
 NAME = "bitmaps/FrontendX.pcx"
-TOP = 286                       # the row of the picture where the lettering's picture starts, its empty margin included
+TOP = 110                       # the row of the picture where art/logo.png starts
+# where the word to paint out is, its sides and shadow included, and the trademark sign, which isn't this title's
+OLD = ([(83, 141), (141, 141), (155, 178), (497, 178), (505, 143), (581, 143), (581, 280), (500, 280), (497, 271), (150, 271), (146, 280), (71, 280)],
+       [(572, 130), (590, 130), (590, 140), (572, 140)])
 
 
 def _unpack(block):
@@ -104,6 +108,34 @@ def find(game):
     return None
 
 
+def painted_out(rgb):
+    """The picture's colours with the old word gone: its place takes on what is around it, darkened as in the title's shadow."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    h, w = rgb.shape[:2]
+    mask = Image.new("L", (w, h))
+    for shape in OLD:
+        ImageDraw.Draw(mask).polygon(shape, fill=255)
+    hole = np.asarray(mask) > 0
+    out, weight = np.where(hole[..., None], 0, rgb).astype(float), (~hole).astype(float)
+    for radius in (2, 4, 8, 16, 32):                          # ever wider means of what is known
+        def blur(a):
+            for axis in (0, 1):
+                n = a.shape[axis]
+                total = np.insert(np.cumsum(a, axis), 0, 0, axis)
+                at = np.arange(n)
+                a = (total.take((at + radius + 1).clip(0, n), axis) - total.take((at - radius).clip(0, n), axis)) / (2 * radius + 1)
+            return a
+        near = blur(weight)
+        mean = np.dstack([blur(out[..., c] * weight) for c in range(3)]) / np.maximum(near, 1e-6)[..., None]
+        new = (weight == 0) & (near > 0.02)
+        out[new] = mean[new]
+        weight[new] = 1
+    grain = np.random.default_rng(3).normal(0, 5, (h, w, 1))
+    return np.where(hole[..., None], (out * 0.4 + grain).clip(0, 255), rgb), hole
+
+
 def lettered(pcx, logo):
     """The PCX file with the lettering laid on it, in the picture's own palette."""
     import numpy as np
@@ -127,16 +159,19 @@ def lettered(pcx, logo):
     art = np.asarray(Image.open(logo).convert("RGBA")).astype(float)
     ah, aw = art.shape[:2]
     left = (w - aw) // 2
+    under, hole = painted_out(palette[pixels[:, :w]])
     part = pixels[TOP:TOP + ah, left:left + aw]
+    under, hole = under[TOP:TOP + ah, left:left + aw], hole[TOP:TOP + ah, left:left + aw]
     a = art[..., 3:] / 255
-    want = art[..., :3] * a + palette[part] * (1 - a)
+    want = art[..., :3] * a + under * (1 - a)
     # an ordered dither, as few of the palette's colours are near
     bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - 0.47
     want += np.tile(bayer, (ah // 4 + 1, aw // 4 + 1))[:ah, :aw, None] * 9
     # 0 and 255 can mean something to the game: only the colours that the picture has already
     used = np.unique(pixels)
     nearest = used[((want[:, :, None] - palette[used]) ** 2).sum(-1).argmin(-1)]
-    part[a[..., 0] > 0.02] = nearest[a[..., 0] > 0.02]
+    new = hole | (a[..., 0] > 0.02)
+    part[new] = nearest[new]
     out = bytearray(pcx[:128])
     for row in pixels:
         row, i = row.tobytes(), 0
