@@ -164,9 +164,17 @@ local function draw(t, tick, sea, stride)
   end
 end
 
+-- As Slop up to level 50; from there on it rises less, to `top` at 100, where full wakes would hide the sea.
+local function upTo(at0, at100, top)
+  local over = Nano.level - 50
+  if over <= 0 then return Slop(at0, at100) end
+  local half = (at0 + at100) / 2
+  return half + (top - half) * over / 50
+end
+
 local function scale()
-  LIFE, MAX_SPREAD = math.floor(Slop(130, 240)), Slop(.4, .8)
-  WIDE, FOAMY = Slop(.9, 1.5), Slop(1.4, 2.4)
+  LIFE, MAX_SPREAD = math.floor(upTo(130, 240, 215)), upTo(.4, .8, .7)
+  WIDE, FOAMY = upTo(.9, 1.5, 1.35), upTo(1.4, 2.4, 2.15)
 end
 
 local function build()
