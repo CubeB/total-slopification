@@ -1,12 +1,18 @@
 """Packs Total Slopification into a btm mod store and prints the digest to give to --client-mod.
 
-    python tools/pack.py [--store DIR]
+    python tools/pack.py [--store DIR] [--game DIR]
 
 mod.json holds the manifest's name, version, requires and settings. Every lua/*.lua becomes an unsynced script, in name
 order, and every file under data/ an unsynced data file at the same path in the game's namespace (data/objects3d/armcom.3do
 replaces objects3d/armcom.3do). "when" in mod.json maps a script's or data file's path to the setting that switches it.
+
+The main menu's picture is made from the player's own copy of the game (tools/menu.py): --game, else $TA_DIR, else Steam's folder.
+Without the game, or Pillow and numpy, the mod is packed without it.
 """
 import argparse, hashlib, json, os, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import menu  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -19,6 +25,18 @@ def default_store():
     if sys.platform == "darwin":
         return pathlib.Path.home() / "Library/Application Support/btm/store"
     return pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local/share") / "btm/store"
+
+
+def menu_picture(game):
+    game = game or os.environ.get("TA_DIR") or "C:/Program Files (x86)/Steam/steamapps/common/Total Annihilation"
+    try:
+        data = menu.make(game, ROOT / "art" / "logo.png")
+        why = f"{menu.NAME} isn't in {game}"
+    except (ImportError, OSError, ValueError) as e:
+        data, why = None, e
+    if data is None:
+        print(f"packed without the main menu's lettering: {why}", file=sys.stderr)
+    return data
 
 
 def put(store, data):
@@ -35,7 +53,9 @@ def put(store, data):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--store", type=pathlib.Path, default=default_store())
-    store = ap.parse_args().store
+    ap.add_argument("--game", help="the folder of Total Annihilation, for the main menu's picture")
+    args = ap.parse_args()
+    store = args.store
     manifest = json.loads((ROOT / "mod.json").read_text("utf-8"))
     when = manifest.pop("when", {})
     parts = []
@@ -46,6 +66,9 @@ def main():
     for f in sorted(p for p in data.rglob("*") if p.is_file() and not p.name.startswith(".")):
         path = f.relative_to(data).as_posix()
         parts.append(("data/" + path, {"kind": "data", "path": path, "digest": put(store, f.read_bytes())}))
+    picture = menu_picture(args.game)
+    if picture:
+        parts.append(("menu", {"kind": "data", "path": menu.NAME, "digest": put(store, picture)}))
     unknown = set(when) - {name for name, _ in parts}
     if unknown:
         sys.exit(f"mod.json: \"when\" names files that aren't there: {', '.join(sorted(unknown))}")

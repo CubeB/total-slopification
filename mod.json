@@ -2,5 +2,29 @@
   "format": 1,
   "name": "Total Slopification",
   "version": "0.1.0",
-  "requires": {"lua": 1}
+  "requires": {"client_lua": 1},
+  "settings": [
+    {"name": "flares", "type": "bool", "scope": "client", "default": true},
+    {"name": "shockwaves", "type": "bool", "scope": "client", "default": true},
+    {"name": "glow", "type": "bool", "scope": "client", "default": true},
+    {"name": "water", "type": "bool", "scope": "client", "default": true},
+    {"name": "wakes", "type": "bool", "scope": "client", "default": true},
+    {"name": "shake", "type": "bool", "scope": "client", "default": true},
+    {"name": "smoke", "type": "bool", "scope": "client", "default": true},
+    {"name": "tracks", "type": "bool", "scope": "client", "default": true},
+    {"name": "shadows", "type": "bool", "scope": "client", "default": true},
+    {"name": "slopification", "type": "int", "scope": "client", "default": 50, "min": 0, "max": 100},
+    {"name": "panel_key", "type": "choice", "scope": "client", "default": "semicolon", "choices": ["semicolon", "quote", "none"]}
+  ],
+  "when": {
+    "lua/10_flares.lua": "flares",
+    "lua/20_shockwaves.lua": "shockwaves",
+    "lua/30_glow.lua": "glow",
+    "lua/40_water.lua": "water",
+    "lua/50_wakes.lua": "wakes",
+    "lua/60_shake.lua": "shake",
+    "lua/62_smoke.lua": "smoke",
+    "lua/64_tracks.lua": "tracks",
+    "lua/66_shadows.lua": "shadows"
+  }
 }
