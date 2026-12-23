@@ -1,0 +1,22 @@
+{
+ "note": "Luger: muzzle brake and recuperator on the gun, trunnions on the yoke, a turret ring, side mufflers and a folded recoil spade behind the hull, rams along the front track arms, suspension beams and lockers on the track pods.",
+ "off": {"sleeve": ["barrel"]},
+ "add": [
+  {"piece": "base", "kind": "tube", "from": [0, 14.6, 11.4], "to": [0, 15.9, 11.4], "r": 4.3, "sides": 12, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [8.2, 12.3, 6.4], "to": [8.2, 12.3, 14.6], "r": 1.5, "sides": 10, "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [8.2, 12.3, 14.2], "to": [8.2, 12.8, 18.6], "r": 0.9, "mirror": true, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [14.2, 11.8, 12], "size": [2.6, 1.6, 9], "taper": 0.88, "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [13.3, 6.4, 11], "size": [1.2, 1.6, 15], "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [3.6, 6.4, -13], "size": [1, 1.4, 13], "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [5, 11, -10.6], "to": [5, 11, -3], "r": 0.9, "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [5, 11, -3.6], "to": [5, 11, 4.4], "r": 1.4, "sides": 10, "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [3.8, 9, 15.6], "to": [3.8, 6.8, 18.8], "r": 1, "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 6.2, 19.2], "size": [11, 3.4, 1.2], "turn": [-18, 0, 0], "paint": "dark"},
+  {"piece": "turret", "kind": "tube", "from": [3.7, 8, 0.5], "to": [5.1, 8, 0.5], "r": 2, "sides": 10, "mirror": true, "paint": "dark"},
+  {"piece": "sleeve", "kind": "tube", "from": [0, 3.1, -15.6], "to": [0, 3.1, -6], "r": 1.1, "paint": "dark"},
+  {"piece": "sleeve", "kind": "box", "at": [0, 0.4, -14.8], "size": [4.6, 6, 1.8], "paint": "dark"},
+  {"piece": "sleeve", "kind": "box", "at": [2.6, -0.9, 0], "size": [1, 2.2, 10], "mirror": true, "paint": "dark"},
+  {"piece": "barrel", "kind": "box", "at": [0, 0, -44.2], "size": [3.4, 3.6, 2.4], "paint": "dark"},
+  {"piece": "barrel", "kind": "box", "at": [0, 0, -40.6], "size": [3.4, 3.6, 1.8], "paint": "dark"}
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "note": "Crusader: windlass and breakwater forward, engine casing and uptakes to port, depth charge rack aft, cooled twin mount.",
+ "off": {"base": ["barrel"]},
+ "add": [
+  {"piece": "base", "kind": "box", "at": [0.2, 11.3, -23.2], "size": [4.6, 0.8, 3.4], "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-1.6, 12.1, -23.2], "to": [2.0, 12.1, -23.2], "r": 1.0, "sides": 10, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-2.2, 11.7, -18.9], "size": [5.4, 1.6, 0.9], "turn": [0, 18, 0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [2.7, 11.7, -18.9], "size": [5.4, 1.6, 0.9], "turn": [0, -18, 0], "paint": "dark"},
+
+  {"piece": "base", "kind": "tube", "from": [0.1, 13.9, -6.9], "to": [0.1, 15.0, -6.9], "r": 4.1, "r2": 3.7, "sides": 12, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [0.1, 14.5, -6.9], "to": [0.1, 15.3, -6.9], "r": 2.6, "r2": 2.3, "sides": 12, "paint": "black"},
+
+  {"piece": "base", "kind": "box", "at": [3.65, 14.5, 3.4], "size": [3.5, 0.9, 9.6], "taper": 0.9, "paint": "team"},
+  {"piece": "base", "kind": "box", "at": [3.65, 14.5, 14.2], "size": [3.5, 0.9, 9.6], "taper": 0.9, "paint": "team"},
+
+  {"piece": "base", "kind": "box", "at": [-4.6, 11.9, 11.2], "size": [6.4, 2.0, 11.0], "taper": 0.85, "paint": "dark"},
+  {"piece": "base", "kind": "louvres", "at": [-4.6, 12.9, 8.6], "face": "+y", "size": [4.2, 4.4], "count": 3, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-5.9, 12.4, 13.6], "to": [-5.9, 16.0, 14.6], "r": 1.2, "r2": 1.0, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-3.1, 12.4, 13.6], "to": [-3.1, 16.0, 14.6], "r": 1.2, "r2": 1.0, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-8.9, 11.7, -1.0], "to": [-8.9, 11.7, 20.5], "r": 0.7, "paint": "dark"},
+
+  {"piece": "base", "kind": "tube", "from": [-1.8, 11.4, 31.2], "to": [-1.2, 20.0, 28.4], "r": 0.8, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [2.2, 11.4, 31.2], "to": [1.6, 20.0, 28.4], "r": 0.8, "paint": "dark"},
+
+  {"piece": "base", "kind": "box", "at": [0.2, 11.4, 33.4], "size": [9.6, 0.8, 3.4], "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-4.0, 12.5, 33.4], "to": [-0.4, 12.5, 33.4], "r": 1.2, "sides": 10, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [0.8, 12.5, 33.4], "to": [4.4, 12.5, 33.4], "r": 1.2, "sides": 10, "paint": "dark"},
+
+  {"piece": "turret", "kind": "box", "at": [5.0, 1.6, -8.4], "size": [3.2, 3.4, 2.0], "paint": "dark", "mirror": true},
+  {"piece": "turret", "kind": "box", "at": [0, 1.9, 8.4], "size": [8.4, 2.6, 2.6], "taper": 0.85, "paint": "dark"},
+  {"piece": "turret", "kind": "louvres", "at": [0, 1.7, 9.7], "face": "+z", "size": [5.6, 1.8], "count": 3, "paint": "black"},
+  {"piece": "turret", "kind": "box", "at": [9.2, 5.4, -0.9], "size": [1.4, 4.4, 4.6], "taper": 0.6, "paint": "dark", "mirror": true}
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "note": "Core construction hovercraft: lift fan housings, thruster nozzle in the tail, nano arm rams, side pod exhausts and bay door hinge rails.",
+ "add": [
+  {"piece":"base","kind":"tube","from":[12.5,6.8,-14],"to":[12.5,7.6,-14],"r":2.9,"paint":"black","sides":12,"mirror":true},
+  {"piece":"base","kind":"tube","from":[12.5,6.8,18],"to":[12.5,7.6,18],"r":1.8,"paint":"black","sides":12,"mirror":true},
+  {"piece":"base","kind":"tube","from":[9.2,8.8,7.5],"to":[9.2,8.8,10.6],"r":1.1,"paint":"dark","sides":8,"mirror":true},
+  {"piece":"base","kind":"tube","from":[9.2,8.8,8],"to":[9.2,8.8,10.75],"r":0.9,"paint":"black","sides":8,"mirror":true},
+  {"piece":"base","kind":"louvres","at":[9.2,8.8,-5.8],"face":"-z","size":[3,2.4],"count":3,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"box","at":[6.5,10.8,-5],"size":[1,2.4,4.5],"paint":"dark","turn":[0,0,-18],"mirror":true},
+  {"piece":"base","kind":"box","at":[0,8.9,28],"size":[5.4,2.8,2],"paint":"dark","taper":0.85},
+  {"piece":"base","kind":"box","at":[0,8.9,28.4],"size":[3.8,1.5,1.6],"paint":"black"},
+  {"piece":"door1","kind":"box","at":[0.8,0.1,0.7],"size":[1.2,0.8,18],"paint":"dark","taper":0.8},
+  {"piece":"door2","kind":"box","at":[-0.8,0.1,0.7],"size":[1.2,0.8,18],"paint":"dark","taper":0.8},
+  {"piece":"boom","kind":"tube","from":[1.8,0.1,1],"to":[1.8,0.1,10],"r":0.6,"paint":"dark","mirror":true},
+  {"piece":"gun","kind":"box","at":[0,1.5,-4.4],"size":[4.6,1.5,1.4],"paint":"dark","turn":[-9,0,0]},
+  {"piece":"base","kind":"louvres","at":[12.5,7.55,-14],"face":"+y","size":[3.8,3.8],"count":4,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"louvres","at":[12.5,7.55,18],"face":"+y","size":[3.8,3.8],"count":4,"paint":"dark","mirror":true}
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "off": {
+  "*": [
+   "plate",
+   "bevel",
+   "close"
+  ]
+ },
+ "add": [
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    -4.85,
+    1.3,
+    -4.85
+   ],
+   "size": [
+    3.4,
+    2.2,
+    3
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "turn": [
+    0,
+    45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    -4.85,
+    1.3,
+    4.85
+   ],
+   "size": [
+    3.4,
+    2.2,
+    3
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "turn": [
+    0,
+    -45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    4.85,
+    1.3,
+    -4.85
+   ],
+   "size": [
+    3.4,
+    2.2,
+    3
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "turn": [
+    0,
+    -45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    4.85,
+    1.3,
+    4.85
+   ],
+   "size": [
+    3.4,
+    2.2,
+    3
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "turn": [
+    0,
+    45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    0,
+    0.2,
+    0
+   ],
+   "to": [
+    0,
+    0.8,
+    0
+   ],
+   "r": 7.9,
+   "sides": 8,
+   "paint": "black"
+  }
+ ]
+}

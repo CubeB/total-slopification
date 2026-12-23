@@ -1,0 +1,14 @@
+{"off": {"fork": ["barrel"], "turret": ["plate"]},
+ "add": [
+  {"piece": "fork", "kind": "box", "at": [3.8, 0, -17], "size": [2.5, 3.1, 1.8], "paint": "dark", "mirror": true},
+  {"piece": "fork", "kind": "box", "at": [3.8, 0, -21.5], "size": [2.5, 3.1, 1.8], "paint": "dark", "mirror": true},
+  {"piece": "fork", "kind": "box", "at": [0, 0, -4.4], "size": [5.6, 3, 2], "paint": "dark"},
+  {"piece": "turret", "kind": "box", "at": [5.6, 5.9, -1.2], "size": [2, 1.1, 5], "taper": 0.85, "paint": "dark", "mirror": true},
+  {"piece": "turret", "kind": "louvres", "at": [7.9, 2.9, -1.2], "face": "+x", "size": [4, 3], "count": 3, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [0, 11.8, 2.2], "size": [6.4, 1.6, 5], "taper": 0.85, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 11.6, -5], "size": [1.8, 1.2, 10], "taper": 0.88, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [9.2, 7.9, 10], "size": [2.8, 1.5, 7], "taper": 0.85, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [6.2, 8, 15], "to": [6.2, 8, 23.4], "r": 1, "sides": 8, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [0, 4.6, 24.1], "size": [8, 1.6, 1.4], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 4.2, -23.7], "size": [6, 1.2, 1.4], "paint": "dark"}
+ ]}

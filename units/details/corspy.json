@@ -1,0 +1,428 @@
+{
+ "off": {
+  "*": [
+   "barrel"
+  ],
+  "rleg": [
+   "drum",
+   "barrel"
+  ],
+  "lleg": [
+   "drum",
+   "barrel"
+  ],
+  "rtoes": [
+   "drum",
+   "barrel",
+   "plate"
+  ],
+  "ltoes": [
+   "drum",
+   "barrel",
+   "plate"
+  ],
+  "rthigh": [
+   "drum",
+   "barrel"
+  ],
+  "lthigh": [
+   "drum",
+   "barrel"
+  ],
+  "rheel": [
+   "drum",
+   "barrel"
+  ],
+  "lheel": [
+   "drum",
+   "barrel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "rthigh",
+   "kind": "box",
+   "at": [
+    0.3,
+    1.25,
+    2.6
+   ],
+   "size": [
+    2.4,
+    0.8,
+    3.6
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "rleg",
+   "kind": "louvres",
+   "at": [
+    -3.5,
+    -1.7,
+    -0.4
+   ],
+   "face": "-x",
+   "size": [
+    3.8,
+    3.4
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "rfoot",
+   "kind": "tube",
+   "r": 0.85,
+   "paint": "dark",
+   "from": [
+    0,
+    -0.2,
+    -1.6
+   ],
+   "to": [
+    0,
+    -1.7,
+    -5.8
+   ]
+  },
+  {
+   "piece": "rfoot",
+   "kind": "tube",
+   "r": 0.5,
+   "paint": "steel",
+   "from": [
+    0,
+    -1.65,
+    -5.6
+   ],
+   "to": [
+    0,
+    -2.9,
+    -9.2
+   ]
+  },
+  {
+   "piece": "rtoes",
+   "kind": "box",
+   "at": [
+    3.4,
+    1.1,
+    -1.6
+   ],
+   "size": [
+    2.8,
+    0.8,
+    4.2
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    0,
+    -24
+   ],
+   "taper": 0.85,
+   "mirror": true
+  },
+  {
+   "piece": "rheel",
+   "kind": "box",
+   "at": [
+    0,
+    0.4,
+    4.6
+   ],
+   "size": [
+    1.8,
+    0.8,
+    4.6
+   ],
+   "paint": "dark",
+   "turn": [
+    8,
+    0,
+    0
+   ],
+   "taper": 0.85
+  },
+  {
+   "piece": "lthigh",
+   "kind": "box",
+   "at": [
+    -0.3,
+    1.25,
+    2.6
+   ],
+   "size": [
+    2.4,
+    0.8,
+    3.6
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "lleg",
+   "kind": "louvres",
+   "at": [
+    3.5,
+    -1.7,
+    -0.4
+   ],
+   "face": "+x",
+   "size": [
+    3.8,
+    3.4
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "lfoot",
+   "kind": "tube",
+   "r": 0.85,
+   "paint": "dark",
+   "from": [
+    0,
+    -0.2,
+    -1.6
+   ],
+   "to": [
+    0,
+    -1.7,
+    -5.8
+   ]
+  },
+  {
+   "piece": "lfoot",
+   "kind": "tube",
+   "r": 0.5,
+   "paint": "steel",
+   "from": [
+    0,
+    -1.65,
+    -5.6
+   ],
+   "to": [
+    0,
+    -2.9,
+    -9.2
+   ]
+  },
+  {
+   "piece": "ltoes",
+   "kind": "box",
+   "at": [
+    3.4,
+    1.1,
+    -1.6
+   ],
+   "size": [
+    2.8,
+    0.8,
+    4.2
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    0,
+    -24
+   ],
+   "taper": 0.85,
+   "mirror": true
+  },
+  {
+   "piece": "lheel",
+   "kind": "box",
+   "at": [
+    0,
+    0.4,
+    4.6
+   ],
+   "size": [
+    1.8,
+    0.8,
+    4.6
+   ],
+   "paint": "dark",
+   "turn": [
+    8,
+    0,
+    0
+   ],
+   "taper": 0.85
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    0,
+    7.6,
+    6.8
+   ],
+   "size": [
+    2.8,
+    0.9,
+    6.0
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    0,
+    7.7,
+    6.8
+   ],
+   "size": [
+    1.6,
+    1.0,
+    4.4
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    0,
+    5.9,
+    12
+   ],
+   "size": [
+    4.2,
+    1.9,
+    0.6
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "head",
+   "kind": "louvres",
+   "at": [
+    0,
+    5.9,
+    12.1
+   ],
+   "face": "+z",
+   "size": [
+    3.8,
+    1.8
+   ],
+   "count": 2,
+   "paint": "dark"
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    3.5,
+    5.3,
+    7.2
+   ],
+   "size": [
+    2.8,
+    0.6,
+    4.6
+   ],
+   "paint": "black",
+   "turn": [
+    0,
+    0,
+    -53
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    3.6,
+    5.4,
+    5.9
+   ],
+   "size": [
+    2.6,
+    0.9,
+    0.8
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    0,
+    -53
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    3.6,
+    5.4,
+    8.5
+   ],
+   "size": [
+    2.6,
+    0.9,
+    0.8
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    0,
+    -53
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "head",
+   "kind": "tube",
+   "r": 1.2,
+   "paint": "dark",
+   "from": [
+    -5.4,
+    0.2,
+    1.5
+   ],
+   "to": [
+    5.4,
+    0.2,
+    1.5
+   ]
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    0,
+    0.9,
+    1.8
+   ],
+   "size": [
+    4,
+    1.8,
+    4.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    0,
+    1.2,
+    -6
+   ],
+   "size": [
+    2.2,
+    1.2,
+    4.4
+   ],
+   "paint": "black"
+  }
+ ]
+}

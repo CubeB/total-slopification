@@ -1,0 +1,264 @@
+{
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    12.8,
+    27.9,
+    5.2
+   ],
+   "to": [
+    12.8,
+    27.9,
+    6.3
+   ],
+   "r": 3.2,
+   "paint": "dark",
+   "sides": 12,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    12.8,
+    27.9,
+    -6.3
+   ],
+   "to": [
+    12.8,
+    27.9,
+    -5.2
+   ],
+   "r": 3.2,
+   "paint": "dark",
+   "sides": 12,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    9.8,
+    28.3,
+    0
+   ],
+   "size": [
+    2.4,
+    1.8,
+    6.4
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    7,
+    28.7,
+    0
+   ],
+   "size": [
+    2.6,
+    0.9,
+    7
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    0,
+    25.9,
+    0
+   ],
+   "to": [
+    0,
+    28,
+    0
+   ],
+   "r": 2,
+   "paint": "dark",
+   "r2": 4,
+   "sides": 12
+  },
+  {
+   "piece": "dish",
+   "kind": "tube",
+   "from": [
+    0,
+    3,
+    0
+   ],
+   "to": [
+    0,
+    4.4,
+    0
+   ],
+   "r": 2.9,
+   "paint": "dark",
+   "r2": 2.3,
+   "sides": 12
+  },
+  {
+   "piece": "dish",
+   "kind": "tube",
+   "from": [
+    4.1,
+    2.4,
+    0
+   ],
+   "to": [
+    8.9,
+    -9.4,
+    0
+   ],
+   "r": 0.9,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "dish",
+   "kind": "box",
+   "at": [
+    8.9,
+    -9.4,
+    0
+   ],
+   "size": [
+    2.6,
+    2,
+    2.8
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "mirror": true
+  },
+  {
+   "piece": "dish",
+   "kind": "tube",
+   "from": [
+    0,
+    -11.3,
+    7
+   ],
+   "to": [
+    0,
+    -15.8,
+    13.6
+   ],
+   "r": 1.15,
+   "paint": "dark"
+  },
+  {
+   "piece": "dish",
+   "kind": "tube",
+   "from": [
+    6.06,
+    -11.3,
+    -3.5
+   ],
+   "to": [
+    11.78,
+    -15.8,
+    -6.8
+   ],
+   "r": 1.15,
+   "paint": "dark"
+  },
+  {
+   "piece": "dish",
+   "kind": "tube",
+   "from": [
+    -6.06,
+    -11.3,
+    -3.5
+   ],
+   "to": [
+    -11.78,
+    -15.8,
+    -6.8
+   ],
+   "r": 1.15,
+   "paint": "dark"
+  },
+  {
+   "piece": "dish",
+   "kind": "box",
+   "at": [
+    0,
+    -14.4,
+    -14.2
+   ],
+   "size": [
+    5.4,
+    2.4,
+    1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "dish",
+   "kind": "box",
+   "at": [
+    0,
+    -14.4,
+    -14.5
+   ],
+   "size": [
+    3.6,
+    1.4,
+    0.7
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "dish",
+   "kind": "box",
+   "at": [
+    12.3,
+    -14.4,
+    7.1
+   ],
+   "size": [
+    5.4,
+    2.4,
+    1
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    60,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "dish",
+   "kind": "box",
+   "at": [
+    12.56,
+    -14.4,
+    7.25
+   ],
+   "size": [
+    3.6,
+    1.4,
+    0.7
+   ],
+   "paint": "black",
+   "turn": [
+    0,
+    60,
+    0
+   ],
+   "mirror": true
+  }
+ ]
+}

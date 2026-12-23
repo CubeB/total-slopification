@@ -1,0 +1,496 @@
+{
+ "note": "coolant main round the hull with downpipes, framed buttresses, roof vents, clamp rams, a rear winch drum and trolley rail on the crane",
+ "off": {
+  "cranetop": [
+   "plate"
+  ],
+  "glowybits": [
+   "plate"
+  ],
+  "crane": [
+   "drum"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    23.1,
+    21,
+    7
+   ],
+   "to": [
+    23.2,
+    21,
+    25.6
+   ],
+   "r": 1.2,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    23.2,
+    21,
+    25.6
+   ],
+   "to": [
+    12.3,
+    21,
+    45.6
+   ],
+   "r": 1.2,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -12.4,
+    21,
+    45.8
+   ],
+   "to": [
+    12.4,
+    21,
+    45.8
+   ],
+   "r": 1.2,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    23,
+    21.5,
+    25.8
+   ],
+   "to": [
+    27.8,
+    0.8,
+    29
+   ],
+   "r": 1.4,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    11.8,
+    21.5,
+    45.6
+   ],
+   "to": [
+    14.6,
+    0.8,
+    53.8
+   ],
+   "r": 1.4,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    31.9,
+    8.5,
+    9.7
+   ],
+   "size": [
+    1.4,
+    19,
+    1.7
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    0,
+    33.8
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    31.9,
+    8.5,
+    21.6
+   ],
+   "size": [
+    1.4,
+    19,
+    1.7
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    0,
+    33.8
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    6.1,
+    8.5,
+    55.6
+   ],
+   "size": [
+    1.7,
+    19,
+    1.4
+   ],
+   "paint": "dark",
+   "turn": [
+    -33.6,
+    0,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    28.7,
+    8.5,
+    36.3
+   ],
+   "size": [
+    1.7,
+    19,
+    1.4
+   ],
+   "paint": "dark",
+   "turn": [
+    -33.8,
+    60,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    22.7,
+    8.5,
+    46.7
+   ],
+   "size": [
+    1.7,
+    19,
+    1.4
+   ],
+   "paint": "dark",
+   "turn": [
+    -33.8,
+    60,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    14.2,
+    27.2,
+    34.2
+   ],
+   "size": [
+    4.2,
+    1.8,
+    10
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "turn": [
+    0,
+    -30,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    14.2,
+    28.1,
+    34.2
+   ],
+   "size": [
+    2,
+    0.5,
+    7.4
+   ],
+   "paint": "black",
+   "turn": [
+    0,
+    -30,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    39.6,
+    23,
+    50.3
+   ],
+   "to": [
+    39.6,
+    24.6,
+    50.3
+   ],
+   "r": 3.4,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    39.6,
+    31,
+    50.3
+   ],
+   "to": [
+    39.6,
+    32.4,
+    50.3
+   ],
+   "r": 2.8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    57.5,
+    2.5,
+    -61.7
+   ],
+   "to": [
+    46,
+    9.5,
+    -61.7
+   ],
+   "r": 1.7,
+   "paint": "dark",
+   "r2": 0.9,
+   "mirror": true
+  },
+  {
+   "piece": "clamp1",
+   "kind": "tube",
+   "from": [
+    -12.5,
+    2.5,
+    -6.2
+   ],
+   "to": [
+    -1,
+    9.5,
+    -6.2
+   ],
+   "r": 1.5,
+   "paint": "dark",
+   "r2": 0.8
+  },
+  {
+   "piece": "clamp2",
+   "kind": "tube",
+   "from": [
+    -12.5,
+    2.5,
+    -6.2
+   ],
+   "to": [
+    -1,
+    9.5,
+    -6.2
+   ],
+   "r": 1.5,
+   "paint": "dark",
+   "r2": 0.8
+  },
+  {
+   "piece": "clamp3",
+   "kind": "tube",
+   "from": [
+    12.5,
+    2.5,
+    -6.2
+   ],
+   "to": [
+    1,
+    9.5,
+    -6.2
+   ],
+   "r": 1.5,
+   "paint": "dark",
+   "r2": 0.8
+  },
+  {
+   "piece": "clamp4",
+   "kind": "tube",
+   "from": [
+    12.5,
+    2.5,
+    -6.2
+   ],
+   "to": [
+    1,
+    9.5,
+    -6.2
+   ],
+   "r": 1.5,
+   "paint": "dark",
+   "r2": 0.8
+  },
+  {
+   "piece": "crane",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    13.4
+   ],
+   "to": [
+    0,
+    0,
+    15
+   ],
+   "r": 7,
+   "paint": "dark",
+   "sides": 12
+  },
+  {
+   "piece": "crane",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    14.6
+   ],
+   "to": [
+    0,
+    0,
+    15.4
+   ],
+   "r": 4.6,
+   "paint": "black",
+   "sides": 12
+  },
+  {
+   "piece": "crane",
+   "kind": "box",
+   "at": [
+    0,
+    8.6,
+    -31.3
+   ],
+   "size": [
+    3,
+    1.8,
+    15.5
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "crane",
+   "kind": "box",
+   "at": [
+    0,
+    8.6,
+    -59
+   ],
+   "size": [
+    3,
+    1.8,
+    19
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "arm1b",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    -3.2
+   ],
+   "to": [
+    0,
+    0,
+    3.4
+   ],
+   "r": 2,
+   "paint": "dark"
+  },
+  {
+   "piece": "arm2b",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    -3.2
+   ],
+   "to": [
+    0,
+    0,
+    3.4
+   ],
+   "r": 2,
+   "paint": "dark"
+  },
+  {
+   "piece": "arm3b",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    -3.2
+   ],
+   "to": [
+    0,
+    0,
+    3.4
+   ],
+   "r": 2,
+   "paint": "dark"
+  },
+  {
+   "piece": "arm4b",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    -3.2
+   ],
+   "to": [
+    0,
+    0,
+    3.4
+   ],
+   "r": 2,
+   "paint": "dark"
+  }
+ ]
+}

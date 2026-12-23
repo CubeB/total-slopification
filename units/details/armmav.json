@@ -1,0 +1,314 @@
+{
+ "off": {
+  "ruparm": [
+   "drum"
+  ],
+  "luparm": [
+   "drum"
+  ],
+  "rlegmain": [
+   "drum"
+  ],
+  "llegmain": [
+   "drum"
+  ],
+  "rshoulder": [
+   "drum"
+  ],
+  "lshoulder": [
+   "drum"
+  ],
+  "rgunbase": [
+   "drum"
+  ],
+  "lgunbase": [
+   "drum"
+  ]
+ },
+ "add": [
+  {
+   "piece": "torso",
+   "kind": "box",
+   "at": [
+    0,
+    3.6,
+    4.5
+   ],
+   "size": [
+    3.4,
+    6.4,
+    2
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "torso",
+   "kind": "louvres",
+   "at": [
+    0,
+    3.9,
+    5.5
+   ],
+   "face": "+z",
+   "size": [
+    2.2,
+    3.6
+   ],
+   "count": 3,
+   "paint": "black"
+  },
+  {
+   "piece": "hips",
+   "kind": "louvres",
+   "at": [
+    0,
+    0.6,
+    -3.5
+   ],
+   "face": "-z",
+   "size": [
+    3.4,
+    3.4
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    0.2,
+    2.6,
+    2.5
+   ],
+   "size": [
+    4.4,
+    3,
+    1
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "rlegmain",
+   "kind": "box",
+   "at": [
+    -5,
+    -6.6,
+    -3.4
+   ],
+   "size": [
+    3.6,
+    3.4,
+    1.4
+   ],
+   "paint": "dark",
+   "taper": 0.7,
+   "turn": [
+    0,
+    17,
+    0
+   ]
+  },
+  {
+   "piece": "rlegmain",
+   "kind": "tube",
+   "from": [
+    -3.6,
+    -1,
+    5.4
+   ],
+   "to": [
+    -3.6,
+    -8,
+    5.3
+   ],
+   "r": 0.75,
+   "paint": "dark"
+  },
+  {
+   "piece": "rlegmain",
+   "kind": "tube",
+   "from": [
+    -6.2,
+    -1,
+    4.9
+   ],
+   "to": [
+    -6.2,
+    -8,
+    4.8
+   ],
+   "r": 0.75,
+   "paint": "dark"
+  },
+  {
+   "piece": "rlegmain",
+   "kind": "box",
+   "at": [
+    -4.9,
+    -1.2,
+    5.1
+   ],
+   "size": [
+    4.8,
+    1.8,
+    1.6
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    -17,
+    0
+   ]
+  },
+  {
+   "piece": "rarm",
+   "kind": "box",
+   "at": [
+    -2.5,
+    -6,
+    0
+   ],
+   "size": [
+    1,
+    5.4,
+    2.8
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "turn": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "piece": "rfoot",
+   "kind": "box",
+   "at": [
+    0,
+    -4.6,
+    2.7
+   ],
+   "size": [
+    3,
+    3,
+    1.2
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "llegmain",
+   "kind": "box",
+   "at": [
+    5,
+    -6.6,
+    -3.4
+   ],
+   "size": [
+    3.6,
+    3.4,
+    1.4
+   ],
+   "paint": "dark",
+   "taper": 0.7,
+   "turn": [
+    0,
+    -17,
+    0
+   ]
+  },
+  {
+   "piece": "llegmain",
+   "kind": "tube",
+   "from": [
+    3.6,
+    -1,
+    5.4
+   ],
+   "to": [
+    3.6,
+    -8,
+    5.3
+   ],
+   "r": 0.75,
+   "paint": "dark"
+  },
+  {
+   "piece": "llegmain",
+   "kind": "tube",
+   "from": [
+    6.2,
+    -1,
+    4.9
+   ],
+   "to": [
+    6.2,
+    -8,
+    4.8
+   ],
+   "r": 0.75,
+   "paint": "dark"
+  },
+  {
+   "piece": "llegmain",
+   "kind": "box",
+   "at": [
+    4.9,
+    -1.2,
+    5.1
+   ],
+   "size": [
+    4.8,
+    1.8,
+    1.6
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    17,
+    0
+   ]
+  },
+  {
+   "piece": "larm",
+   "kind": "box",
+   "at": [
+    2.5,
+    -6,
+    0
+   ],
+   "size": [
+    1,
+    5.4,
+    2.8
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "turn": [
+    0,
+    0,
+    -10
+   ]
+  },
+  {
+   "piece": "lfoot",
+   "kind": "box",
+   "at": [
+    0,
+    -4.6,
+    2.7
+   ],
+   "size": [
+    3,
+    3,
+    1.2
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  }
+ ]
+}

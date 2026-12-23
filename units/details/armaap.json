@@ -1,0 +1,422 @@
+{
+ "off": {
+  "pad": [
+   "plate"
+  ],
+  "building1": [
+   "plate"
+  ],
+  "building2": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -0.25,
+    60.3,
+    15
+   ],
+   "size": [
+    23.9,
+    1.1,
+    1.5
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -0.25,
+    60.3,
+    40
+   ],
+   "size": [
+    23.9,
+    1.1,
+    1.5
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    11,
+    60.3,
+    27.5
+   ],
+   "size": [
+    1.5,
+    1.1,
+    25
+   ],
+   "paint": "dark",
+   "mirror": -0.25
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    10.4,
+    47.2
+   ],
+   "size": [
+    7,
+    1.2,
+    3
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    10.4,
+    8.7
+   ],
+   "size": [
+    7,
+    1.2,
+    3
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    18,
+    46
+   ],
+   "size": [
+    5.4,
+    6,
+    1.4
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "louvres",
+   "at": [
+    0,
+    18,
+    46.6
+   ],
+   "face": "+z",
+   "size": [
+    4.4,
+    5
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "to": [
+    47.2,
+    4.2,
+    16.5
+   ],
+   "r": 1.7,
+   "paint": "dark",
+   "from": [
+    49,
+    4.2,
+    16.5
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "to": [
+    47.2,
+    4.2,
+    30.6
+   ],
+   "r": 1.7,
+   "paint": "dark",
+   "from": [
+    49,
+    4.2,
+    30.6
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -0.2,
+    62.77,
+    37.57
+   ],
+   "size": [
+    10,
+    0.9,
+    4
+   ],
+   "paint": "black",
+   "turn": [
+    45.0,
+    0.0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -0.2,
+    62.31,
+    38.53
+   ],
+   "size": [
+    8.8,
+    0.9,
+    1.0
+   ],
+   "paint": "dark",
+   "turn": [
+    45.0,
+    0.0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -0.2,
+    63.73,
+    37.11
+   ],
+   "size": [
+    8.8,
+    0.9,
+    1.0
+   ],
+   "paint": "dark",
+   "turn": [
+    45.0,
+    0.0,
+    0
+   ]
+  },
+  {
+   "piece": "building2",
+   "kind": "box",
+   "at": [
+    22,
+    10.5,
+    17.6
+   ],
+   "size": [
+    8,
+    2.4,
+    3.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "building2",
+   "kind": "louvres",
+   "at": [
+    22,
+    11.7,
+    17.6
+   ],
+   "face": "+y",
+   "size": [
+    6.4,
+    2.8
+   ],
+   "count": 2,
+   "paint": "black"
+  },
+  {
+   "piece": "building2",
+   "kind": "louvres",
+   "at": [
+    29,
+    4.6,
+    16.4
+   ],
+   "face": "+x",
+   "size": [
+    8,
+    5
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "building2",
+   "kind": "box",
+   "at": [
+    22.44,
+    14.72,
+    34.8
+   ],
+   "size": [
+    3.6,
+    1,
+    9
+   ],
+   "paint": "black",
+   "turn": [
+    36.9,
+    90.0,
+    0
+   ]
+  },
+  {
+   "piece": "building2",
+   "kind": "box",
+   "at": [
+    22.56,
+    14.88,
+    34.8
+   ],
+   "size": [
+    2.2,
+    0.9,
+    7.4
+   ],
+   "paint": "dark",
+   "turn": [
+    36.9,
+    90.0,
+    0
+   ]
+  },
+  {
+   "piece": "building2",
+   "kind": "tube",
+   "to": [
+    18.5,
+    17.6,
+    38.4
+   ],
+   "r": 1.5,
+   "paint": "dark",
+   "from": [
+    18.5,
+    0.3,
+    38.6
+   ]
+  },
+  {
+   "piece": "building1",
+   "kind": "box",
+   "at": [
+    -22,
+    10.5,
+    17.6
+   ],
+   "size": [
+    8,
+    2.4,
+    3.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "building1",
+   "kind": "louvres",
+   "at": [
+    -22,
+    11.7,
+    17.6
+   ],
+   "face": "+y",
+   "size": [
+    6.4,
+    2.8
+   ],
+   "count": 2,
+   "paint": "black"
+  },
+  {
+   "piece": "building1",
+   "kind": "louvres",
+   "at": [
+    -29,
+    4.6,
+    16.4
+   ],
+   "face": "-x",
+   "size": [
+    8,
+    5
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "building1",
+   "kind": "box",
+   "at": [
+    -22.44,
+    14.72,
+    34.8
+   ],
+   "size": [
+    3.6,
+    1,
+    9
+   ],
+   "paint": "black",
+   "turn": [
+    36.9,
+    -90.0,
+    0
+   ]
+  },
+  {
+   "piece": "building1",
+   "kind": "box",
+   "at": [
+    -22.56,
+    14.88,
+    34.8
+   ],
+   "size": [
+    2.2,
+    0.9,
+    7.4
+   ],
+   "paint": "dark",
+   "turn": [
+    36.9,
+    -90.0,
+    0
+   ]
+  },
+  {
+   "piece": "building1",
+   "kind": "tube",
+   "to": [
+    -18.5,
+    17.6,
+    38.4
+   ],
+   "r": 1.5,
+   "paint": "dark",
+   "from": [
+    -18.5,
+    0.3,
+    38.6
+   ]
+  }
+ ]
+}

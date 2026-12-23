@@ -1,0 +1,29 @@
+{
+ "note": "Heavy walker: rams down the front of each leg, coolant tanks and intake grilles on the leg decks, a power pack with twin exhausts, recoil sleeves, shoulder collars, a hip axle under the hull and toe armour.",
+ "off": {"leftchunk":["drum","barrel"],"rightchunk":["drum","barrel"],"knobs":["drum","barrel"],"FLFoot":["drum"],"FRFoot":["drum"],"RLFoot":["drum"],"RRFoot":["drum"],"Lgun":["drum"],"Rgun":["drum"],"faceguard":["drum"],"turret":["drum"]},
+ "add": [
+  {"piece":"leftchunk","kind":"box","at":[3.6,-7.9,-11],"size":[4.8,9,0.8],"paint":"black","turn":[22.6,0,0]},
+  {"piece":"leftchunk","kind":"tube","from":[3.6,-4,-10.1],"to":[3.6,-9.4,-12.3],"r":1.6,"paint":"dark"},
+  {"piece":"leftchunk","kind":"tube","from":[3.6,-9.4,-12.3],"to":[3.6,-12.4,-13.5],"r":0.9,"paint":"steel"},
+  {"piece":"leftchunk","kind":"louvres","at":[3,-2.5,-6.5],"face":"+y","size":[4.4,3.2],"count":3,"paint":"dark"},
+  {"piece":"leftchunk","kind":"tube","from":[0.9,-1.9,5.6],"to":[5.6,-1.9,5.6],"r":1.4,"paint":"dark"},
+  {"piece":"rightchunk","kind":"box","at":[-3.6,-7.9,-11],"size":[4.8,9,0.8],"paint":"black","turn":[22.6,0,0]},
+  {"piece":"rightchunk","kind":"tube","from":[-3.6,-4,-10.1],"to":[-3.6,-9.4,-12.3],"r":1.6,"paint":"dark"},
+  {"piece":"rightchunk","kind":"tube","from":[-3.6,-9.4,-12.3],"to":[-3.6,-12.4,-13.5],"r":0.9,"paint":"steel"},
+  {"piece":"rightchunk","kind":"louvres","at":[-3,-2.5,-6.5],"face":"+y","size":[4.4,3.2],"count":3,"paint":"dark"},
+  {"piece":"rightchunk","kind":"tube","from":[-0.9,-1.9,5.6],"to":[-5.6,-1.9,5.6],"r":1.4,"paint":"dark"},
+  {"piece":"body","kind":"box","at":[0,-1,7.4],"size":[8.4,6.6,2.2],"paint":"dark","taper":0.85},
+  {"piece":"body","kind":"louvres","at":[0,-1.2,8.5],"face":"+z","size":[5.8,4],"count":4,"paint":"black"},
+  {"piece":"body","kind":"tube","from":[5.3,-4.4,7.6],"to":[5.3,3.4,7.2],"r":1.1,"paint":"dark","mirror":true},
+  {"piece":"knobs","kind":"tube","from":[11.2,0,0],"to":[13,0,0],"r":2.5,"paint":"dark","mirror":true},
+  {"piece":"turret","kind":"tube","from":[-0.25,6,0.8],"to":[-0.25,7,0.8],"r":1.9,"paint":"dark"},
+  {"piece":"Lgun","kind":"tube","from":[0.5,1.7,-3.9],"to":[0.5,1.7,0.2],"r":0.7,"paint":"dark"},
+  {"piece":"Rgun","kind":"tube","from":[-0.5,1.7,-3.9],"to":[-0.5,1.7,0.2],"r":0.7,"paint":"dark"},
+  {"piece":"hips","kind":"box","at":[0,6.6,0],"size":[5,6,4.4],"paint":"dark"},
+  {"piece":"hips","kind":"tube","from":[-8.2,6.6,0],"to":[8.2,6.6,0],"r":1.4,"paint":"dark"},
+  {"piece":"FLFoot","kind":"box","at":[0,-2.7,-8.5],"size":[7.4,2.4,1],"paint":"dark","turn":[17,0,0]},
+  {"piece":"FRFoot","kind":"box","at":[0,-2.7,-8.5],"size":[7.4,2.4,1],"paint":"dark","turn":[17,0,0]},
+  {"piece":"RLFoot","kind":"box","at":[0,-2.7,8.5],"size":[7.4,2.4,1],"paint":"dark","turn":[-17,0,0]},
+  {"piece":"RRFoot","kind":"box","at":[0,-2.7,8.5],"size":[7.4,2.4,1],"paint":"dark","turn":[-17,0,0]}
+ ]
+}

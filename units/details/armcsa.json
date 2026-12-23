@@ -1,0 +1,251 @@
+{
+ "off": {},
+ "add": [
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    10.95,
+    -1.5
+   ],
+   "size": [
+    2.2,
+    0.8,
+    21
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    4.0,
+    6.3,
+    14.5
+   ],
+   "to": [
+    2.5,
+    6.5,
+    22.8
+   ],
+   "r": 1.4,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    2.6,
+    6.5,
+    22.4
+   ],
+   "to": [
+    2.45,
+    6.5,
+    23.2
+   ],
+   "r": 1.0,
+   "paint": "black",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    8.7,
+    6.2,
+    3.6
+   ],
+   "size": [
+    1.2,
+    2.6,
+    6.4
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "Base",
+   "kind": "louvres",
+   "at": [
+    9.3,
+    6.2,
+    3.4
+   ],
+   "face": "+x",
+   "size": [
+    4.8,
+    2
+   ],
+   "count": 3,
+   "paint": "black"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    0.9,
+    -13.4
+   ],
+   "size": [
+    4.6,
+    1.4,
+    4.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    0,
+    0.9,
+    -14.6
+   ],
+   "to": [
+    0,
+    0.9,
+    -18.2
+   ],
+   "r": 1.1,
+   "paint": "steel",
+   "sides": 8
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    5.0,
+    9.3,
+    13.2
+   ],
+   "to": [
+    1.7,
+    9.2,
+    23
+   ],
+   "r": 0.7,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "Cab",
+   "kind": "louvres",
+   "at": [
+    -11,
+    5.5,
+    -15.6
+   ],
+   "face": "+y",
+   "size": [
+    3.6,
+    3.6
+   ],
+   "count": 3,
+   "paint": "black"
+  },
+  {
+   "piece": "Cab",
+   "kind": "tube",
+   "from": [
+    -11,
+    3.9,
+    4.2
+   ],
+   "to": [
+    -11,
+    3.9,
+    6.9
+   ],
+   "r": 1.5,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "Cab",
+   "kind": "tube",
+   "from": [
+    -11,
+    3.9,
+    6.6
+   ],
+   "to": [
+    -11,
+    3.9,
+    7.3
+   ],
+   "r": 1.0,
+   "paint": "black",
+   "sides": 8
+  },
+  {
+   "piece": "LWing",
+   "kind": "box",
+   "at": [
+    9.5,
+    0.1,
+    6.6
+   ],
+   "size": [
+    8,
+    0.8,
+    1.2
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "LWing",
+   "kind": "box",
+   "at": [
+    13,
+    -0.1,
+    -1
+   ],
+   "size": [
+    2.4,
+    1.6,
+    12
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "RWing",
+   "kind": "box",
+   "at": [
+    -9.5,
+    0.1,
+    6.6
+   ],
+   "size": [
+    8,
+    0.8,
+    1.2
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "RWing",
+   "kind": "box",
+   "at": [
+    -13,
+    -0.1,
+    -1
+   ],
+   "size": [
+    2.4,
+    1.6,
+    12
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  }
+ ]
+}

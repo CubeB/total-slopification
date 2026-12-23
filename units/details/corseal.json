@@ -1,0 +1,19 @@
+{
+ "note": "Crock: water jets and rudder at the stern, engine grille behind the turret, folded wave board on the bow, intake vents on the pontoons, mantlet and hatch.",
+ "off": {"sleeve1": ["barrel"], "sleeve2": ["barrel"], "turret": ["drum"]},
+ "add": [
+  {"piece": "base", "kind": "tube", "from": [3.8, 7.0, 16.4], "to": [3.8, 7.0, 19.4], "r": 1.8, "r2": 1.5, "sides": 10, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [3.8, 7.0, 19.0], "to": [3.8, 7.0, 19.6], "r": 1.15, "sides": 10, "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [0, 6.9, 18.2], "size": [1.2, 3.4, 3.0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 10.7, 14.0], "size": [12.0, 0.7, 3.4], "paint": "dark"},
+  {"piece": "base", "kind": "louvres", "at": [0, 11.05, 14.0], "face": "+y", "size": [10.0, 2.4], "count": 2, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [0, 10.2, -13.6], "size": [12.6, 2.2, 0.9], "turn": [-35, 0, 0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [14.7, 11.0, 9.6], "size": [4.4, 1.0, 8.0], "paint": "dark", "taper": 0.85, "mirror": true},
+  {"piece": "base", "kind": "louvres", "at": [14.7, 11.5, 9.6], "face": "+y", "size": [3.0, 5.6], "count": 4, "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [14.7, 11.0, -11.0], "size": [4.4, 0.8, 5.0], "paint": "dark", "taper": 0.85, "mirror": true},
+  {"piece": "turret", "kind": "box", "at": [0, 1.9, -3.9], "size": [8.8, 2.6, 1.8], "paint": "dark", "taper": 0.85},
+  {"piece": "turret", "kind": "tube", "from": [2.4, 3.3, 0.8], "to": [2.4, 4.1, 0.8], "r": 1.7, "r2": 1.4, "sides": 10, "paint": "team"},
+  {"piece": "sleeve1", "kind": "tube", "from": [0, -0.1, -6.4], "to": [0, -0.1, -8.7], "r": 1.4, "paint": "dark"},
+  {"piece": "sleeve2", "kind": "tube", "from": [0, -0.1, -6.4], "to": [0, -0.1, -8.7], "r": 1.4, "paint": "dark"}
+ ]
+}

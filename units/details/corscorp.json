@@ -1,0 +1,19 @@
+{
+ "off": {"*": ["drum"], "ssbutt": ["plate"]},
+ "add": [
+  {"piece": "ssbutt", "kind": "tube", "from": [-0.74, 8.35, 7.56], "to": [-9.19, 5.72, 8.82], "r": 0.75, "paint": "dark", "sides": 6, "mirror": true},
+  {"piece": "ssbutt", "kind": "tube", "from": [-0.56, 9.2, 10.89], "to": [-7.05, 6.81, 11.83], "r": 0.75, "paint": "dark", "sides": 6, "mirror": true},
+  {"piece": "ssbutt", "kind": "tube", "from": [-0.4, 10.0, 14.02], "to": [-5.04, 7.83, 14.65], "r": 0.75, "paint": "dark", "sides": 6, "mirror": true},
+  {"piece": "ssbutt", "kind": "tube", "from": [0, 7.6, 4.6], "to": [0, 9.9, 14.2], "r": 1.0, "paint": "dark", "sides": 6},
+  {"piece": "ssbutt", "kind": "tube", "from": [-11.2, 4.7, 6], "to": [-4.5, 8.1, 15.4], "r": 0.8, "paint": "dark", "sides": 6, "mirror": true},
+  {"piece": "sshead", "kind": "tube", "from": [0, 3.0, -6.4], "to": [0, 5.4, -0.4], "r": 0.7, "paint": "steel", "sides": 6},
+  {"piece": "sshead", "kind": "tube", "from": [-5.7, 4.3, -3.8], "to": [-0.5, 2.9, -6.8], "r": 0.6, "paint": "steel", "sides": 6, "mirror": true},
+  {"piece": "ssbody", "kind": "tube", "from": [-6.0, -0.9, -4.9], "to": [-5.6, -0.2, 3.8], "r": 0.9, "paint": "dark", "sides": 6, "mirror": true},
+  {"piece": "ssbotarm1", "kind": "tube", "from": [-0.21, -1.99, -0.15], "to": [0.39, -5.54, 0.14], "r": 1.0, "paint": "dark", "r2": 1.45, "sides": 6},
+  {"piece": "ssbotarm2", "kind": "tube", "from": [-0.25, -1.99, -0.03], "to": [0.41, -5.54, -0.06], "r": 1.0, "paint": "dark", "r2": 1.45, "sides": 6},
+  {"piece": "ssbotarm3", "kind": "tube", "from": [-0.24, -1.99, 0.1], "to": [0.33, -5.54, -0.26], "r": 1.0, "paint": "dark", "r2": 1.45, "sides": 6},
+  {"piece": "ssbotarm4", "kind": "tube", "from": [0.21, -1.99, -0.13], "to": [-0.41, -5.55, 0.12], "r": 1.0, "paint": "dark", "r2": 1.45, "sides": 6},
+  {"piece": "ssbotarm5", "kind": "tube", "from": [0.24, -1.99, -0.03], "to": [-0.43, -5.55, -0.06], "r": 1.0, "paint": "dark", "r2": 1.45, "sides": 6},
+  {"piece": "ssbotarm6", "kind": "tube", "from": [0.22, -1.99, 0.1], "to": [-0.33, -5.55, -0.28], "r": 1.0, "paint": "dark", "r2": 1.45, "sides": 6}
+ ]
+}

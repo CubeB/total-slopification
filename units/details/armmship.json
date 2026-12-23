@@ -1,0 +1,31 @@
+{
+ "note": "Ranger: windlass and breakwater forward, bridge windows and wings, twin uptakes behind the bridge, raft canisters and lockers on the side decks, hinge drums along the missile bay doors, blast vents on the launcher.",
+ "off": {"launcher2": ["plate"]},
+ "add": [
+  {"piece": "base", "kind": "box", "at": [0.2, 10.8, -43.6], "size": [6, 0.8, 5], "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-2.2, 11.9, -43.6], "to": [2.6, 11.9, -43.6], "r": 1.3, "sides": 10, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-3.2, 16, -29.2], "size": [7.6, 2, 1], "turn": [0, 24, 0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [3.6, 16, -29.2], "size": [7.6, 2, 1], "turn": [0, -24, 0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0.2, 23, -6.3], "size": [8, 1.5, 0.9], "turn": [16, 0, 0], "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [0.2, 24.3, -6.1], "size": [9.4, 0.8, 1.8], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-7, 20.4, -3.4], "size": [5, 1.4, 4.2], "taper": 0.9, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [7.4, 20.4, -3.4], "size": [5, 1.4, 4.2], "taper": 0.9, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-7, 17.6, -3.4], "size": [3.4, 5, 2.4], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [7.4, 17.6, -3.4], "size": [3.4, 5, 2.4], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0.2, 16.2, 7.2], "size": [13, 2.4, 5], "taper": 0.9, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-3.4, 17, 6.6], "to": [-3.4, 21.6, 8.2], "r": 1.8, "r2": 1.5, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [3.8, 17, 6.6], "to": [3.8, 21.6, 8.2], "r": 1.8, "r2": 1.5, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-3.4, 21.3, 8.1], "to": [-3.4, 22, 8.34], "r": 1.1, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [3.8, 21.3, 8.1], "to": [3.8, 22, 8.34], "r": 1.1, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-17.6, 12, 0], "to": [-17.6, 12, 7], "r": 1.5, "mirror": 0.2, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-17.6, 12, 9.4], "to": [-17.6, 12, 16.4], "r": 1.5, "mirror": 0.2, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-17.6, 11, 8.2], "size": [3.6, 1, 12], "mirror": 0.2, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [-17.4, 11.3, 27], "size": [3.6, 1.8, 8], "taper": 0.9, "mirror": 0.2, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-12.4, 10.9, 15], "to": [-12.4, 10.9, 21], "r": 0.9, "mirror": 0.2, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-12.4, 10.9, 37], "to": [-12.4, 10.9, 43], "r": 0.9, "mirror": 0.2, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-5, 12, 53], "to": [5.4, 12, 53], "r": 1.4, "sides": 10, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0.2, 11, 53], "size": [13, 1.2, 3.6], "paint": "black"},
+  {"piece": "launcher2", "kind": "box", "at": [0.5, 2.6, 7.2], "size": [9.4, 3, 1], "paint": "dark"},
+  {"piece": "launcher2", "kind": "louvres", "at": [0.5, 2.6, 7.6], "face": "+z", "size": [7.4, 2.4], "count": 2, "paint": "black"}
+ ]
+}

@@ -1,0 +1,23 @@
+{"note":"Zipper: twin heat stacks on the back, chest intake, jacketed arm gun with magazine, calf pistons, split toes.","off":{"ruparm":["drum"],"luparm":["drum"],"rthigh":["drum"],"lthigh":["drum"],"torso":["plate"]},
+ "add": [
+  {"piece":"torso","kind":"tube","from":[2.2,0.8,3.2],"to":[2.2,4.6,3.8],"r":0.75,"paint":"dark","mirror":true},
+  {"piece":"torso","kind":"tube","from":[2.2,3.4,3.6],"to":[2.2,5.5,4],"r":0.5,"paint":"black","mirror":true},
+  {"piece":"torso","kind":"louvres","at":[0,2.6,-3.05],"face":"-z","size":[3.4,2.8],"count":3,"paint":"black"},
+  {"piece":"torso","kind":"box","at":[0.95,11.1,-1.6],"size":[0.6,1.2,3.2],"paint":"black","mirror":true,"turn":[0,0,9]},
+  {"piece":"ruparm","kind":"tube","from":[-3.2,-2.6,1],"to":[-3.2,-6.6,0.8],"r":0.6,"paint":"dark"},
+  {"piece":"luparm","kind":"tube","from":[3.2,-2.6,1],"to":[3.2,-6.6,0.8],"r":0.6,"paint":"dark"},
+  {"piece":"rthigh","kind":"tube","from":[-2.3,0,0],"to":[1.2,0,0],"r":1.4,"paint":"dark","sides":10},
+  {"piece":"lthigh","kind":"tube","from":[2.3,0,0],"to":[-1.2,0,0],"r":1.4,"paint":"dark","sides":10},
+  {"piece":"rthigh","kind":"box","at":[-0.8,-3,-1.5],"size":[2,4.4,0.8],"paint":"dark","turn":[0,30,0],"taper":0.8},
+  {"piece":"lthigh","kind":"box","at":[0.8,-3,-1.5],"size":[2,4.4,0.8],"paint":"dark","turn":[0,-30,0],"taper":0.8},
+  {"piece":"rleg","kind":"tube","from":[-0.3,-1.2,1.5],"to":[-0.3,-6.4,1.1],"r":0.6,"paint":"dark"},
+  {"piece":"lleg","kind":"tube","from":[0.3,-1.2,1.5],"to":[0.3,-6.4,1.1],"r":0.6,"paint":"dark"},
+  {"piece":"rfoot","kind":"box","at":[-0.4,-1.35,-5.6],"size":[0.8,0.6,4.8],"paint":"black","turn":[-33,0,0]},
+  {"piece":"lfoot","kind":"box","at":[0.4,-1.35,-5.6],"size":[0.8,0.6,4.8],"paint":"black","turn":[-33,0,0]},
+  {"piece":"rloarm","kind":"box","at":[0.6,-4.6,-2.3],"size":[2.8,1,4.1],"paint":"dark"},
+  {"piece":"rloarm","kind":"box","at":[0.6,-11.4,-2.3],"size":[2.8,1.2,4.1],"paint":"dark"},
+  {"piece":"rloarm","kind":"box","at":[-0.9,-7.8,-2.3],"size":[1,4,2.4],"paint":"dark","taper":0.85},
+  {"piece":"rloarm","kind":"tube","from":[0.6,-1.4,-1],"to":[0.6,-3.4,-2.3],"r":0.7,"paint":"dark"},
+  {"piece":"lhand","kind":"box","at":[0.2,-0.6,-0.3],"size":[2.1,1.1,4.1],"paint":"dark"},
+  {"piece":"lloarm","kind":"box","at":[0.6,-3.6,0],"size":[1.6,4.2,2],"paint":"dark","taper":0.85}
+ ]}

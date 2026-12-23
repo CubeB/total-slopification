@@ -1,0 +1,31 @@
+{
+ "note": "Transport crane ship: hoist winch and telescope collars on the jib, trunnion bearings, engine stacks behind the cab, hinge arms on the hold doors, windlass, anchors, rub rails and prop ducts.",
+ "off": {"door1":["plate"],"door2":["plate"],"magnet":["drum"]},
+ "add": [
+  {"piece":"base","kind":"box","at":[27.5,14.4,-6],"size":[1.8,2,50],"mirror":-1.35,"paint":"dark"},
+  {"piece":"base","kind":"box","at":[-1.3,21.8,-40],"size":[17,1.2,8],"paint":"black"},
+  {"piece":"base","kind":"tube","from":[-7.3,23.6,-40],"to":[4.7,23.6,-40],"r":2.1,"paint":"steel"},
+  {"piece":"base","kind":"box","at":[5.7,23.4,-40],"size":[2,4.4,5.4],"taper":0.7,"mirror":-1.3,"paint":"dark"},
+  {"piece":"base","kind":"box","at":[13.9,11.6,-50.1],"size":[4.4,5.4,1.2],"turn":[0,-47,0],"mirror":-1.2,"paint":"black"},
+  {"piece":"base","kind":"tube","from":[7.7,5,53],"to":[7.7,5,63],"r":3.6,"mirror":-1.3,"paint":"dark"},
+  {"piece":"base","kind":"tube","from":[7.7,5,62.6],"to":[7.7,5,63.4],"r":2.7,"mirror":-1.3,"paint":"black"},
+  {"piece":"door1","kind":"box","at":[5,0.4,-19],"size":[8,1,2.6],"paint":"dark"},
+  {"piece":"door1","kind":"box","at":[5,0.4,17],"size":[8,1,2.6],"paint":"dark"},
+  {"piece":"door2","kind":"box","at":[-5,0.4,-19],"size":[8,1,2.6],"paint":"dark"},
+  {"piece":"door2","kind":"box","at":[-5,0.4,17],"size":[8,1,2.6],"paint":"dark"},
+  {"piece":"turret","kind":"tube","from":[18.6,56.5,2],"to":[20.4,56.5,2],"r":4,"sides":12,"mirror":0.05,"paint":"dark"},
+  {"piece":"turret","kind":"box","at":[19.2,12.4,1.6],"size":[1.8,4.4,20],"mirror":0.05,"paint":"dark"},
+  {"piece":"turret","kind":"tube","from":[8.3,10,17.4],"to":[8.3,28.5,17.4],"r":2.1,"mirror":0.8,"paint":"dark"},
+  {"piece":"turret","kind":"tube","from":[8.3,28,17.4],"to":[8.3,29.3,17.4],"r":1.4,"mirror":0.8,"paint":"black"},
+  {"piece":"arm1","kind":"tube","from":[-4.2,5.6,10.8],"to":[4.8,5.6,10.8],"r":2.9,"paint":"steel"},
+  {"piece":"arm1","kind":"box","at":[5.2,4.4,10.8],"size":[1.8,8.6,7],"taper":0.7,"mirror":0.3,"paint":"dark"},
+  {"piece":"arm1","kind":"box","at":[0.3,-0.3,-50.6],"size":[7,9.4,3.4],"paint":"dark"},
+  {"piece":"arm1","kind":"box","at":[0.3,-0.3,-27],"size":[6.4,8.8,2.6],"paint":"dark"},
+  {"piece":"arm5","kind":"box","at":[0,0.1,-52.4],"size":[4.8,5.6,4],"paint":"dark"},
+  {"piece":"magnet","kind":"tube","from":[-3,0,0],"to":[3,0,0],"r":1.6,"paint":"dark"},
+  {"piece":"magnet","kind":"tube","from":[0,-9.8,-1],"to":[0,-7.8,-1],"r":7,"r2":6,"sides":12,"paint":"dark"},
+  {"piece":"base","kind":"box","at":[13.7,10.4,-50.5],"size":[1.6,4.6,1.2],"paint":"steel","turn":[0,-47,0],"mirror":-1.2},
+  {"piece":"arm1","kind":"box","at":[0.3,8.6,23.5],"size":[2.6,1.2,9],"paint":"dark"},
+  {"piece":"arm1","kind":"tube","from":[0.3,4.4,8],"to":[0.3,4.4,-49],"r":0.6,"paint":"dark"}
+ ]
+}

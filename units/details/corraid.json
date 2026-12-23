@@ -1,0 +1,221 @@
+{
+ "note": "mantlet and recoil collar, driver's hatch, side intakes, rear radiator with twin exhausts, track guard lockers",
+ "add": [
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    0,
+    1.15,
+    -6
+   ],
+   "size": [
+    4.6,
+    1.9,
+    1.6
+   ],
+   "taper": 0.8,
+   "paint": "dark"
+  },
+  {
+   "piece": "sleeve",
+   "kind": "box",
+   "at": [
+    0,
+    0.05,
+    -6.6
+   ],
+   "size": [
+    3.3,
+    2.4,
+    1.2
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    7.5,
+    -9.4
+   ],
+   "size": [
+    5,
+    0.9,
+    4
+   ],
+   "turn": [
+    -8,
+    0,
+    0
+   ],
+   "taper": 0.85,
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    7.4,
+    -11.7
+   ],
+   "size": [
+    3.6,
+    0.9,
+    1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    7.95,
+    7.2,
+    0
+   ],
+   "size": [
+    2.3,
+    0.6,
+    6.6
+   ],
+   "turn": [
+    0,
+    0,
+    -25
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    7.95,
+    7.45,
+    0
+   ],
+   "size": [
+    1.3,
+    0.7,
+    5.4
+   ],
+   "turn": [
+    0,
+    0,
+    -25
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    10,
+    5.9,
+    7.2
+   ],
+   "size": [
+    2,
+    1.8,
+    7
+   ],
+   "taper": 0.85,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    7.4,
+    14.6
+   ],
+   "size": [
+    9,
+    0.6,
+    2.2
+   ],
+   "turn": [
+    20,
+    0,
+    0
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    4.9,
+    15.4
+   ],
+   "size": [
+    7,
+    2.6,
+    1
+   ],
+   "turn": [
+    -21,
+    0,
+    0
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "louvres",
+   "at": [
+    0,
+    4.9,
+    15.95
+   ],
+   "face": "+z",
+   "size": [
+    6,
+    2
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    6,
+    5.2,
+    14.4
+   ],
+   "to": [
+    6,
+    5.2,
+    16.8
+   ],
+   "r": 1.3,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    6,
+    5.2,
+    16.4
+   ],
+   "to": [
+    6,
+    5.2,
+    16.9
+   ],
+   "r": 0.9,
+   "paint": "black",
+   "mirror": true
+  }
+ ]
+}

@@ -1,0 +1,841 @@
+{
+ "off": {
+  "Base": [
+   "plate"
+  ],
+  "Sleeve1": [
+   "plate",
+   "barrel",
+   "drum"
+  ],
+  "Barrel1": [
+   "plate",
+   "barrel"
+  ],
+  "Sleeve2": [
+   "plate",
+   "barrel",
+   "drum"
+  ],
+  "Barrel2": [
+   "plate",
+   "barrel"
+  ],
+  "Sleeve3": [
+   "plate",
+   "barrel",
+   "drum"
+  ],
+  "Barrel3": [
+   "plate",
+   "barrel"
+  ],
+  "Sleeve4": [
+   "plate",
+   "barrel",
+   "drum"
+  ],
+  "Barrel4": [
+   "plate",
+   "barrel"
+  ],
+  "Sleeve5": [
+   "plate",
+   "barrel",
+   "drum"
+  ],
+  "Barrel5": [
+   "plate",
+   "barrel"
+  ],
+  "Sleeve6": [
+   "plate",
+   "barrel",
+   "drum"
+  ],
+  "Barrel6": [
+   "plate",
+   "barrel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    0,
+    19.7,
+    0
+   ],
+   "to": [
+    0,
+    20.8,
+    0
+   ],
+   "r": 16.3,
+   "sides": 12,
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    14.8,
+    10.09,
+    14.8
+   ],
+   "size": [
+    10,
+    10,
+    1.6
+   ],
+   "paint": "dark",
+   "turn": [
+    -17,
+    45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    14.76,
+    12.37,
+    14.76
+   ],
+   "size": [
+    7.6,
+    2.4,
+    1.1
+   ],
+   "paint": "black",
+   "turn": [
+    -17,
+    45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    15.66,
+    8.16,
+    15.66
+   ],
+   "size": [
+    7.6,
+    2.4,
+    1.1
+   ],
+   "paint": "black",
+   "turn": [
+    -17,
+    45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    -14.8,
+    10.09,
+    14.8
+   ],
+   "size": [
+    10,
+    10,
+    1.6
+   ],
+   "paint": "dark",
+   "turn": [
+    -17,
+    -45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    -14.76,
+    12.37,
+    14.76
+   ],
+   "size": [
+    7.6,
+    2.4,
+    1.1
+   ],
+   "paint": "black",
+   "turn": [
+    -17,
+    -45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    -15.66,
+    8.16,
+    15.66
+   ],
+   "size": [
+    7.6,
+    2.4,
+    1.1
+   ],
+   "paint": "black",
+   "turn": [
+    -17,
+    -45,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    14.8,
+    10.09,
+    -14.8
+   ],
+   "size": [
+    10,
+    10,
+    1.6
+   ],
+   "paint": "dark",
+   "turn": [
+    -17,
+    135,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    14.76,
+    12.37,
+    -14.76
+   ],
+   "size": [
+    7.6,
+    2.4,
+    1.1
+   ],
+   "paint": "black",
+   "turn": [
+    -17,
+    135,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    15.66,
+    8.16,
+    -15.66
+   ],
+   "size": [
+    7.6,
+    2.4,
+    1.1
+   ],
+   "paint": "black",
+   "turn": [
+    -17,
+    135,
+    0
+   ]
+  },
+  {
+   "piece": "Turret",
+   "kind": "tube",
+   "from": [
+    13.8,
+    45,
+    0
+   ],
+   "to": [
+    15.3,
+    45,
+    0
+   ],
+   "r": 5.4,
+   "sides": 12,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Turret",
+   "kind": "tube",
+   "from": [
+    15.2,
+    45,
+    0
+   ],
+   "to": [
+    15.9,
+    45,
+    0
+   ],
+   "r": 2.8,
+   "sides": 12,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "Turret",
+   "kind": "box",
+   "at": [
+    14.5,
+    14,
+    0
+   ],
+   "size": [
+    1.8,
+    13,
+    9
+   ],
+   "paint": "dark",
+   "taper": 0.9,
+   "mirror": true
+  },
+  {
+   "piece": "Turret",
+   "kind": "box",
+   "at": [
+    14.6,
+    29.5,
+    0
+   ],
+   "size": [
+    1.4,
+    19,
+    2.6
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Turret",
+   "kind": "box",
+   "at": [
+    15.2,
+    17,
+    0
+   ],
+   "size": [
+    0.9,
+    2,
+    6.6
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "Turret",
+   "kind": "box",
+   "at": [
+    15.2,
+    12.5,
+    0
+   ],
+   "size": [
+    0.9,
+    2,
+    6.6
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "Sleeve1",
+   "kind": "box",
+   "at": [
+    0,
+    65,
+    -18.4
+   ],
+   "size": [
+    7.2,
+    1.7,
+    11
+   ],
+   "paint": "black",
+   "turn": [
+    -90,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve1",
+   "kind": "box",
+   "at": [
+    0,
+    65,
+    -24.2
+   ],
+   "size": [
+    6.5,
+    1.7,
+    8.8
+   ],
+   "paint": "dark",
+   "turn": [
+    -90,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel1",
+   "kind": "box",
+   "at": [
+    0,
+    0,
+    -14.2
+   ],
+   "size": [
+    5.4,
+    2.6,
+    6.4
+   ],
+   "paint": "dark",
+   "turn": [
+    -90,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel1",
+   "kind": "box",
+   "at": [
+    0,
+    0,
+    -6.8
+   ],
+   "size": [
+    5.1,
+    6,
+    1.6
+   ],
+   "paint": "black",
+   "turn": [
+    -90,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve2",
+   "kind": "box",
+   "at": [
+    0,
+    80.93,
+    -9.2
+   ],
+   "size": [
+    7.2,
+    1.7,
+    11
+   ],
+   "paint": "black",
+   "turn": [
+    -30,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve2",
+   "kind": "box",
+   "at": [
+    0,
+    85.96,
+    -12.1
+   ],
+   "size": [
+    6.5,
+    1.7,
+    8.8
+   ],
+   "paint": "dark",
+   "turn": [
+    -30,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel2",
+   "kind": "box",
+   "at": [
+    0,
+    12.3,
+    -7.1
+   ],
+   "size": [
+    5.4,
+    2.6,
+    6.4
+   ],
+   "paint": "dark",
+   "turn": [
+    -30,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel2",
+   "kind": "box",
+   "at": [
+    0,
+    5.89,
+    -3.4
+   ],
+   "size": [
+    5.1,
+    6,
+    1.6
+   ],
+   "paint": "black",
+   "turn": [
+    -30,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve3",
+   "kind": "box",
+   "at": [
+    0,
+    80.93,
+    9.2
+   ],
+   "size": [
+    7.2,
+    1.7,
+    11
+   ],
+   "paint": "black",
+   "turn": [
+    30,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve3",
+   "kind": "box",
+   "at": [
+    0,
+    85.96,
+    12.1
+   ],
+   "size": [
+    6.5,
+    1.7,
+    8.8
+   ],
+   "paint": "dark",
+   "turn": [
+    30,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel3",
+   "kind": "box",
+   "at": [
+    0,
+    12.3,
+    7.1
+   ],
+   "size": [
+    5.4,
+    2.6,
+    6.4
+   ],
+   "paint": "dark",
+   "turn": [
+    30,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel3",
+   "kind": "box",
+   "at": [
+    0,
+    5.89,
+    3.4
+   ],
+   "size": [
+    5.1,
+    6,
+    1.6
+   ],
+   "paint": "black",
+   "turn": [
+    30,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve4",
+   "kind": "box",
+   "at": [
+    0,
+    65,
+    18.4
+   ],
+   "size": [
+    7.2,
+    1.7,
+    11
+   ],
+   "paint": "black",
+   "turn": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve4",
+   "kind": "box",
+   "at": [
+    0,
+    65,
+    24.2
+   ],
+   "size": [
+    6.5,
+    1.7,
+    8.8
+   ],
+   "paint": "dark",
+   "turn": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel4",
+   "kind": "box",
+   "at": [
+    0,
+    0,
+    14.2
+   ],
+   "size": [
+    5.4,
+    2.6,
+    6.4
+   ],
+   "paint": "dark",
+   "turn": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel4",
+   "kind": "box",
+   "at": [
+    0,
+    0,
+    6.8
+   ],
+   "size": [
+    5.1,
+    6,
+    1.6
+   ],
+   "paint": "black",
+   "turn": [
+    90,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve5",
+   "kind": "box",
+   "at": [
+    0,
+    49.07,
+    9.2
+   ],
+   "size": [
+    7.2,
+    1.7,
+    11
+   ],
+   "paint": "black",
+   "turn": [
+    150,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve5",
+   "kind": "box",
+   "at": [
+    0,
+    44.04,
+    12.1
+   ],
+   "size": [
+    6.5,
+    1.7,
+    8.8
+   ],
+   "paint": "dark",
+   "turn": [
+    150,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel5",
+   "kind": "box",
+   "at": [
+    0,
+    -12.3,
+    7.1
+   ],
+   "size": [
+    5.4,
+    2.6,
+    6.4
+   ],
+   "paint": "dark",
+   "turn": [
+    150,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel5",
+   "kind": "box",
+   "at": [
+    0,
+    -5.89,
+    3.4
+   ],
+   "size": [
+    5.1,
+    6,
+    1.6
+   ],
+   "paint": "black",
+   "turn": [
+    150,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve6",
+   "kind": "box",
+   "at": [
+    0,
+    49.07,
+    -9.2
+   ],
+   "size": [
+    7.2,
+    1.7,
+    11
+   ],
+   "paint": "black",
+   "turn": [
+    210,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Sleeve6",
+   "kind": "box",
+   "at": [
+    0,
+    44.04,
+    -12.1
+   ],
+   "size": [
+    6.5,
+    1.7,
+    8.8
+   ],
+   "paint": "dark",
+   "turn": [
+    210,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel6",
+   "kind": "box",
+   "at": [
+    0,
+    -12.3,
+    -7.1
+   ],
+   "size": [
+    5.4,
+    2.6,
+    6.4
+   ],
+   "paint": "dark",
+   "turn": [
+    210,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Barrel6",
+   "kind": "box",
+   "at": [
+    0,
+    -5.89,
+    -3.4
+   ],
+   "size": [
+    5.1,
+    6,
+    1.6
+   ],
+   "paint": "black",
+   "turn": [
+    210,
+    0,
+    0
+   ]
+  }
+ ]
+}

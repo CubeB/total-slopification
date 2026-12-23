@@ -1,0 +1,17 @@
+{"note": "Lancet: twin intakes and exhaust ducts beside the spine, canopy, two torpedoes in belly cradles, tail jets.",
+ "off": {"base": ["plate"], "wing1": ["plate"], "wing2": ["plate"]},
+ "add": [
+  {"piece": "base", "kind": "box", "at": [5.0, 4.7, -7.5], "size": [3.0, 2.0, 9.0], "taper": 0.7, "paint": "dark", "mirror": -0.15},
+  {"piece": "base", "kind": "box", "at": [5.0, 4.75, -12.1], "size": [2.3, 1.2, 0.6], "paint": "black", "mirror": -0.15},
+  {"piece": "base", "kind": "box", "at": [4.4, 4.2, 6.5], "size": [3.4, 0.9, 7.0], "taper": 0.85, "paint": "dark", "mirror": -0.15},
+  {"piece": "base", "kind": "louvres", "at": [4.4, 4.7, 6.5], "face": "+y", "size": [2.4, 5.6], "count": 3, "paint": "black", "mirror": -0.15},
+  {"piece": "base", "kind": "box", "at": [-0.1, 5.4, -25.6], "size": [2.8, 0.9, 5.0], "turn": [-21.8, 0, 0], "taper": 0.7, "paint": "glass"},
+  {"piece": "base", "kind": "tube", "from": [3.6, 0.6, -9.5], "to": [3.6, 0.6, 6.5], "r": 1.15, "paint": "light", "mirror": -0.1},
+  {"piece": "base", "kind": "tube", "from": [3.6, 0.6, -9.5], "to": [3.6, 0.6, -11.3], "r": 1.1, "r2": 0.5, "paint": "black", "mirror": -0.1},
+  {"piece": "base", "kind": "box", "at": [3.6, 0.0, -5.5], "size": [3.4, 1.1, 1.2], "paint": "dark", "mirror": -0.1},
+  {"piece": "base", "kind": "box", "at": [3.6, 0.0, 3.0], "size": [3.4, 1.1, 1.2], "paint": "dark", "mirror": -0.1},
+  {"piece": "tail1", "kind": "box", "at": [0.2, 3.9, 6.5], "size": [1.6, 0.8, 7.0], "taper": 0.7, "paint": "dark"},
+  {"piece": "tail2", "kind": "box", "at": [0.0, 3.9, 6.5], "size": [1.6, 0.8, 7.0], "taper": 0.7, "paint": "dark"},
+  {"piece": "tail1", "kind": "tube", "from": [0.6, 2.9, 17.5], "to": [0.6, 2.9, 19.9], "r": 0.7, "paint": "black"},
+  {"piece": "tail2", "kind": "tube", "from": [-0.4, 2.9, 17.5], "to": [-0.4, 2.9, 19.9], "r": 0.7, "paint": "black"}
+ ]}

@@ -1,0 +1,133 @@
+{
+ "off": {
+  "base": ["plate"],
+  "arms": ["plate"]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [26.67, 1, 0],
+   "to": [22.16, 11.6, 0],
+   "r": 1,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [13.34, 1, 23.1],
+   "to": [11.08, 11.6, 19.19],
+   "r": 1,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [13.34, 1, -23.1],
+   "to": [11.08, 11.6, -19.19],
+   "r": 1,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [-17.85, 9.3, -10.31],
+   "size": [14, 1, 1.8],
+   "paint": "dark",
+   "turn": [0, 60, 0]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [-20.59, 0.6, -11.89],
+   "size": [13, 1.2, 1.4],
+   "paint": "dark",
+   "turn": [0, 60, 0]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [20.09, 1.6, -11.6],
+   "size": [15, 2.4, 1.6],
+   "paint": "dark",
+   "turn": [0, -60, 0]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [-20.09, 1.6, 11.6],
+   "size": [15, 2.4, 1.6],
+   "paint": "dark",
+   "turn": [0, 120, 0]
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [-7, 3.6, 22.7],
+   "to": [7, 3.6, 22.7],
+   "r": 1.9,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [4.6, 3.6, 22.7],
+   "to": [4.6, 11.6, 19.7],
+   "r": 0.9,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [20.09, 1.6, 11.6],
+   "size": [15, 2.4, 1.6],
+   "paint": "dark",
+   "turn": [0, -120, 0]
+  },
+  {
+   "piece": "arms",
+   "kind": "tube",
+   "from": [0, 21.29, 4],
+   "to": [0, 16.77, 11.6],
+   "r": 0.8,
+   "paint": "steel",
+   "sides": 8
+  },
+  {
+   "piece": "arms",
+   "kind": "tube",
+   "from": [-3.46, 21.29, -2],
+   "to": [-10.05, 16.77, -5.8],
+   "r": 0.8,
+   "paint": "steel",
+   "sides": 8
+  },
+  {
+   "piece": "arms",
+   "kind": "tube",
+   "from": [3.46, 21.29, -2],
+   "to": [10.05, 16.77, -5.8],
+   "r": 0.8,
+   "paint": "steel",
+   "sides": 8
+  },
+  {
+   "piece": "arms",
+   "kind": "tube",
+   "from": [0, 21.4, 0],
+   "to": [0, 22.6, 0],
+   "r": 2,
+   "paint": "steel",
+   "sides": 12
+  }
+ ]
+}

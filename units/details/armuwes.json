@@ -1,0 +1,20 @@
+{
+ "off": {"Base": ["barrel", "drum"], "Box": ["plate", "drum", "barrel"]},
+ "add": [
+  {"piece": "Box", "kind": "box", "at": [18.0, 13.5, 5.8], "size": [1.6, 1.8, 26.0], "paint": "dark", "mirror": true},
+  {"piece": "Box", "kind": "box", "at": [0, 13.5, 24.13], "size": [27.6, 1.8, 1.6], "paint": "dark"},
+  {"piece": "Box", "kind": "box", "at": [16.84, 23.5, 4.91], "size": [1.6, 1.8, 24.5], "paint": "dark", "mirror": true},
+  {"piece": "Box", "kind": "box", "at": [0, 23.5, 21.77], "size": [25.8, 1.8, 1.6], "paint": "dark"},
+  {"piece": "Box", "kind": "tube", "from": [14.3, 33.2, 17.9], "to": [17.6, 6.0, 25.3], "r": 1.5, "paint": "dark", "mirror": true},
+  {"piece": "Box", "kind": "tube", "from": [9.3, 35.0, -5.0], "to": [9.3, 35.0, 13.5], "r": 2.3, "paint": "dark", "sides": 10, "mirror": true},
+  {"piece": "Box", "kind": "box", "at": [9.3, 34.9, -1.0], "size": [5.6, 3.2, 1.8], "paint": "steel", "mirror": true},
+  {"piece": "Box", "kind": "box", "at": [9.3, 34.9, 9.5], "size": [5.6, 3.2, 1.8], "paint": "steel", "mirror": true},
+  {"piece": "Base", "kind": "box", "at": [0, 34.9, 13.4], "size": [7.5, 3.0, 7.0], "paint": "dark", "taper": 0.85},
+  {"piece": "Base", "kind": "louvres", "at": [0, 36.4, 13.4], "face": "+y", "size": [5.0, 4.6], "count": 3, "paint": "dark"},
+  {"piece": "Base", "kind": "box", "at": [0, 3.6, 29.4], "size": [13, 5.6, 3.6], "paint": "dark", "taper": 0.8},
+  {"piece": "Base", "kind": "box", "at": [0, 6.2, -19.6], "size": [14, 12, 1.4], "paint": "steel"},
+  {"piece": "Base", "kind": "box", "at": [3.0, 5.6, -20.5], "size": [5.4, 9.6, 1.0], "paint": "dark", "mirror": true},
+  {"piece": "Base", "kind": "box", "at": [0, 13.4, -20.6], "size": [7, 1.6, 1.6], "paint": "dark"},
+  {"piece": "Base", "kind": "box", "at": [28.6, 5.6, -14.2], "size": [2.8, 8.4, 6.4], "paint": "dark", "taper": 0.85, "turn": [0, 0, 14], "mirror": true}
+ ]
+}

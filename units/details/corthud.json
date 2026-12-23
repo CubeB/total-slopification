@@ -1,0 +1,26 @@
+{
+ "note": "Thud: collars and recoil cylinders for the guns, vents in the pods, engine grille and exhausts behind, rams on the shins, ankles and toe plates.",
+ "off": {"gun":["drum"],"lgun":["drum"],"rgun":["drum"],"lthigh":["drum","plate"],"rthigh":["drum","plate"],"lfoot":["drum","barrel"],"rfoot":["drum","barrel"]},
+ "add": [
+  {"piece":"torso","kind":"louvres","at":[0,6.2,9.9],"face":"+z","size":[5.4,3.6],"count":4,"paint":"dark"},
+  {"piece":"torso","kind":"tube","from":[1.7,2.4,9.8],"to":[1.7,2.4,12],"r":1.2,"sides":10,"paint":"dark","mirror":true},
+  {"piece":"torso","kind":"tube","from":[1.7,2.4,11.4],"to":[1.7,2.4,12.2],"r":0.9,"sides":10,"paint":"black","mirror":true},
+  {"piece":"torso","kind":"box","at":[0,5,-5.6],"size":[2.6,1.8,1.4],"paint":"black"},
+  {"piece":"gun","kind":"tube","from":[6.5,0,-5.4],"to":[6.5,0,-8.4],"r":2.6,"r2":2.3,"sides":10,"paint":"dark","mirror":true},
+  {"piece":"gun","kind":"tube","from":[6.5,-2.3,-5.4],"to":[6.5,-2.3,-13.5],"r":0.9,"paint":"dark","mirror":true},
+  {"piece":"gun","kind":"louvres","at":[9.2,0,1],"face":"+x","size":[5.5,2.4],"count":3,"paint":"dark","mirror":true},
+  {"piece":"gun","kind":"box","at":[6.6,0,6],"size":[3,2.8,1],"paint":"dark","mirror":true},
+  {"piece":"lthigh","kind":"box","at":[2.1,0.3,4.6],"size":[2.2,0.8,7],"taper":0.85,"paint":"dark"},
+  {"piece":"rthigh","kind":"box","at":[-2.1,0.3,4.6],"size":[2.2,0.8,7],"taper":0.85,"paint":"dark"},
+  {"piece":"lthigh","kind":"box","at":[2.8,-2.4,11.2],"size":[3.4,2.4,0.9],"paint":"dark"},
+  {"piece":"rthigh","kind":"box","at":[-2.8,-2.4,11.2],"size":[3.4,2.4,0.9],"paint":"dark"},
+  {"piece":"lleg","kind":"tube","from":[0.2,0.2,3.4],"to":[0.2,-5.6,3.2],"r":0.8,"paint":"steel"},
+  {"piece":"rleg","kind":"tube","from":[-0.2,0.2,3.4],"to":[-0.2,-5.6,3.2],"r":0.8,"paint":"steel"},
+  {"piece":"lfoot","kind":"tube","from":[-0.4,-1.2,0],"to":[-0.4,0.8,0],"r":1.5,"paint":"dark"},
+  {"piece":"rfoot","kind":"tube","from":[0.4,-1.2,0],"to":[0.4,0.8,0],"r":1.5,"paint":"dark"},
+  {"piece":"lfoot","kind":"tube","from":[-2.3,-0.2,0],"to":[1.6,-0.2,0],"r":1.2,"paint":"dark"},
+  {"piece":"rfoot","kind":"tube","from":[2.3,-0.2,0],"to":[-1.6,-0.2,0],"r":1.2,"paint":"dark"},
+  {"piece":"lfoot","kind":"box","at":[0.1,-2.7,-5.6],"size":[2.6,0.9,4.2],"turn":[-33,0,0],"taper":0.85,"paint":"dark"},
+  {"piece":"rfoot","kind":"box","at":[-0.1,-2.7,-5.6],"size":[2.6,0.9,4.2],"turn":[-33,0,0],"taper":0.85,"paint":"dark"}
+ ]
+}

@@ -1,0 +1,23 @@
+{"note": "Shipyard: collars on the posts and on the nano turrets, mooring winches where the girders meet the ring, ties and footings on the lattice legs, a machinery bay and brace under the control tower, eaves over its windows and a locker in its landing deck.",
+ "add": [
+  {"piece": "base", "kind": "tube", "from": [58.5, 17.4, -59], "to": [58.5, 19.8, -59], "r": 4.8, "paint": "dark", "sides": 12, "mirror": 4.6},
+  {"piece": "base", "kind": "tube", "from": [58.5, 26.6, -59], "to": [58.5, 29.0, -59], "r": 4.8, "paint": "dark", "sides": 12, "mirror": 4.6},
+  {"piece": "base", "kind": "tube", "from": [58.5, 17.4, 42], "to": [58.5, 19.8, 42], "r": 4.8, "paint": "dark", "sides": 12, "mirror": 4.6},
+  {"piece": "base", "kind": "tube", "from": [58.5, 26.6, 42], "to": [58.5, 29.0, 42], "r": 4.8, "paint": "dark", "sides": 12, "mirror": 4.6},
+  {"piece": "base", "kind": "box", "at": [32, 2, -22], "size": [5.4, 2.6, 5.4], "paint": "dark", "taper": 0.85, "turn": [0, 45, 0], "mirror": 5.6},
+  {"piece": "base", "kind": "box", "at": [32, 2, 5], "size": [5.4, 2.6, 5.4], "paint": "dark", "taper": 0.85, "turn": [0, 45, 0], "mirror": 5.6},
+  {"piece": "base", "kind": "box", "at": [6, 8.6, -61], "size": [7.4, 2.8, 4], "paint": "dark", "taper": 0.85},
+  {"piece": "base", "kind": "box", "at": [6, 8.6, 44], "size": [7.4, 2.8, 4], "paint": "dark", "taper": 0.85},
+  {"piece": "base", "kind": "tube", "from": [-58.5, 12, 72.3], "to": [-70.8, 12, 64.7], "r": 1.1, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-58.5, 30, 72.3], "to": [-70.8, 30, 64.7], "r": 1.1, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-58.5, 12, 72.3], "to": [-70.8, 30, 64.7], "r": 0.9, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-58.5, 1.2, 72.3], "size": [5, 2.4, 5], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-70.8, 1.2, 64.7], "size": [5, 2.4, 5], "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-49.6, 34, 44.5], "to": [-56, 46, 52], "r": 1.3, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-64.5, 45.4, 67.5], "size": [11, 2.4, 8], "paint": "dark", "turn": [0, -28, 0]},
+  {"piece": "base", "kind": "box", "at": [-62, 49.4, 67], "size": [8, 2, 5.4], "paint": "dark", "turn": [0, -28, 0], "taper": 0.88},
+  {"piece": "base", "kind": "box", "at": [-60.8, 57.5, 49.8], "size": [14.5, 1.2, 1.8], "paint": "dark", "turn": [0, -128, 0]},
+  {"piece": "base", "kind": "box", "at": [-50.3, 57.5, 56.1], "size": [14, 1.2, 1.8], "paint": "dark", "turn": [0, 66.5, 0]},
+  {"piece": "turreta", "kind": "tube", "from": [0, 0.3, 0], "to": [0, 2.5, 0], "r": 5, "paint": "dark", "sides": 12},
+  {"piece": "turretb", "kind": "tube", "from": [0, 0.3, 0], "to": [0, 2.5, 0], "r": 5, "paint": "dark", "sides": 12}
+ ]}

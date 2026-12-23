@@ -1,0 +1,15 @@
+{"note": "Torpedo seaplane: intakes and jet pipes on the two engine pods, canopy at the root of the nose, dorsal spine, radiator louvres in the wings, two torpedoes slung under the belly.",
+ "add": [
+ {"piece":"base","kind":"box","at":[5.7,3.6,6.3],"size":[4.0,1.7,1.0],"taper":0.8,"paint":"dark","mirror":true},
+ {"piece":"base","kind":"box","at":[5.7,3.6,5.9],"size":[3.0,1.0,0.8],"taper":0.8,"paint":"black","mirror":true},
+ {"piece":"base","kind":"tube","from":[5.2,3.2,17.6],"to":[5.2,2.9,20.6],"r":1.4,"r2":1.1,"paint":"dark","mirror":true},
+ {"piece":"base","kind":"tube","from":[5.2,3.0,19.6],"to":[5.2,2.85,21.0],"r":0.8,"paint":"black","mirror":true},
+ {"piece":"base","kind":"box","at":[0,4.1,-4.7],"size":[2.8,0.8,3.6],"taper":0.6,"turn":[12,0,0],"paint":"dark"},
+ {"piece":"base","kind":"box","at":[0,4.15,-5.3],"size":[2.0,1.5,2.6],"taper":0.6,"turn":[12,0,0],"paint":"glass"},
+ {"piece":"base","kind":"box","at":[0,4.7,7.5],"size":[1.2,0.9,8],"taper":0.6,"paint":"dark"},
+ {"piece":"base","kind":"box","at":[0,2.6,21.0],"size":[2.6,1.8,0.8],"paint":"dark"},
+ {"piece":"base","kind":"tube","from":[2.3,0.35,-7],"to":[2.3,0.35,7],"r":0.9,"paint":"dark","mirror":true},
+ {"piece":"base","kind":"tube","from":[2.3,0.35,-7],"to":[2.3,0.35,-8.6],"r":0.9,"r2":0.4,"paint":"steel","mirror":true},
+ {"piece":"wing1L","kind":"louvres","at":[-4.1,0.75,-18.6],"face":"+y","size":[2.6,2.0],"count":3,"paint":"dark"},
+ {"piece":"wing1R","kind":"louvres","at":[4.1,0.75,-18.6],"face":"+y","size":[2.6,2.0],"count":3,"paint":"dark"}
+]}

@@ -1,0 +1,461 @@
+{
+ "off": {
+  "gun": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -2.6,
+    10.9,
+    -43.6
+   ],
+   "to": [
+    2.6,
+    10.9,
+    -43.6
+   ],
+   "r": 1.4,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    3.1,
+    10.7,
+    -43.6
+   ],
+   "size": [
+    1.0,
+    2.4,
+    2.6
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    3.7,
+    10.5,
+    -39
+   ],
+   "size": [
+    7.8,
+    1.9,
+    0.9
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    -22,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    0,
+    9.6,
+    -25
+   ],
+   "to": [
+    0,
+    10.2,
+    -25
+   ],
+   "r": 10.2,
+   "sides": 12,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    13.1,
+    10.0,
+    7.9
+   ],
+   "size": [
+    1.0,
+    1.2,
+    38.6
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    10.0,
+    -11.2
+   ],
+   "size": [
+    25.2,
+    1.2,
+    1.0
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    10.0,
+    27.2
+   ],
+   "size": [
+    25.2,
+    1.2,
+    1.0
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    15.2,
+    10.8,
+    -5
+   ],
+   "to": [
+    15.2,
+    10.8,
+    1.5
+   ],
+   "r": 1.2,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    15.2,
+    10.8,
+    14
+   ],
+   "to": [
+    15.2,
+    10.8,
+    20.5
+   ],
+   "r": 1.2,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    15.2,
+    10.5,
+    7.8
+   ],
+   "size": [
+    2.2,
+    1.7,
+    5
+   ],
+   "paint": "dark",
+   "taper": 0.9,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    22.7,
+    30.0
+   ],
+   "size": [
+    14,
+    1.7,
+    0.9
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    24.3,
+    29.8
+   ],
+   "size": [
+    17.4,
+    0.9,
+    1.7
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    11.8,
+    30.0
+   ],
+   "size": [
+    4.2,
+    4.2,
+    0.9
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    11.6,
+    29.7
+   ],
+   "size": [
+    2.6,
+    3.4,
+    0.8
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    7.3,
+    27.6,
+    37.6
+   ],
+   "to": [
+    7.3,
+    29.3,
+    37.6
+   ],
+   "r": 2.0,
+   "sides": 8,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    25.8,
+    36.2
+   ],
+   "size": [
+    5.2,
+    1.7,
+    3.4
+   ],
+   "paint": "dark",
+   "taper": 0.9
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    0,
+    25,
+    40.8
+   ],
+   "to": [
+    0,
+    32,
+    40.8
+   ],
+   "r": 0.8,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    32.4,
+    40.8
+   ],
+   "size": [
+    5,
+    1.2,
+    1.2
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    10.2,
+    10.6,
+    45
+   ],
+   "size": [
+    3.4,
+    1.8,
+    3.0
+   ],
+   "paint": "dark",
+   "taper": 0.9,
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "from": [
+    6.6,
+    3.4,
+    0.6
+   ],
+   "to": [
+    8.7,
+    3.4,
+    0.6
+   ],
+   "r": 1.9,
+   "sides": 10,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "from": [
+    0,
+    -0.1,
+    -8.6
+   ],
+   "to": [
+    0,
+    -0.1,
+    -11.3
+   ],
+   "r": 1.2,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "from": [
+    0,
+    -0.1,
+    -11
+   ],
+   "to": [
+    0,
+    -0.1,
+    -11.6
+   ],
+   "r": 0.9,
+   "sides": 8,
+   "paint": "black"
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "from": [
+    2.6,
+    -0.1,
+    -8.6
+   ],
+   "to": [
+    2.6,
+    -0.1,
+    -11.3
+   ],
+   "r": 1.2,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "from": [
+    2.6,
+    -0.1,
+    -11
+   ],
+   "to": [
+    2.6,
+    -0.1,
+    -11.6
+   ],
+   "r": 0.9,
+   "sides": 8,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "gun",
+   "kind": "box",
+   "at": [
+    0,
+    0,
+    2.6
+   ],
+   "size": [
+    3.8,
+    2.4,
+    0.7
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "rocket1",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    17.2
+   ],
+   "to": [
+    0,
+    0,
+    18.6
+   ],
+   "r": 0.9,
+   "sides": 8,
+   "paint": "black",
+   "r2": 1.1
+  },
+  {
+   "piece": "rocket2",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    17.2
+   ],
+   "to": [
+    0,
+    0,
+    18.6
+   ],
+   "r": 0.9,
+   "sides": 8,
+   "paint": "black",
+   "r2": 1.1
+  }
+ ]
+}

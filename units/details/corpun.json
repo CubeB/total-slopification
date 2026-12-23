@@ -1,0 +1,159 @@
+{
+ "note": "Plasma battery: traverse ring, trunnions and ready lockers on the turret, recoil gear on the guns, braces on the four feet, loading hatches in the flanks. The emblems stay clear.",
+ "off": {
+  "base": ["plate"]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [0, 14.8, 0],
+   "to": [0, 15.9, 0],
+   "r": 13,
+   "paint": "dark",
+   "sides": 12
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [18.62, 7.04, -0.1],
+   "size": [10.4, 0.9, 10.4],
+   "paint": "black",
+   "turn": [0, 0, -69.2],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [19.02, 6.96, -0.1],
+   "size": [8.8, 0.9, 8.4],
+   "paint": "dark",
+   "turn": [0, 0, -69.2],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [18.71, 8.9, -0.1],
+   "size": [1.2, 0.8, 5],
+   "paint": "black",
+   "turn": [0, 0, -69.2],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [16.79, 12.98, -0.1],
+   "size": [1.8, 2, 11.6],
+   "paint": "dark",
+   "turn": [0, 0, -69.2],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [11.59, 13, -11.59],
+   "to": [17.68, 9.2, -17.68],
+   "r": 1.2,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [17.96, 8.8, -17.96],
+   "size": [4.6, 1.8, 3],
+   "paint": "dark",
+   "turn": [0, -45, 0],
+   "taper": 0.8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [11.59, 13, 11.59],
+   "to": [17.68, 9.2, 17.68],
+   "r": 1.2,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [17.96, 8.8, 17.96],
+   "size": [4.6, 1.8, 3],
+   "paint": "dark",
+   "turn": [0, 45, 0],
+   "taper": 0.8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [6.4, 28.8, 0],
+   "size": [2.2, 0.8, 5.4],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "from": [8.6, 4.2, -4.6],
+   "to": [10.4, 4.2, -4.6],
+   "r": 2.9,
+   "paint": "dark",
+   "sides": 12,
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "from": [10, 4.2, -4.6],
+   "to": [10.7, 4.2, -4.6],
+   "r": 1.5,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [10, 3.8, 2.8],
+   "size": [2.6, 6, 6.6],
+   "paint": "dark",
+   "taper": 0.85,
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [11.2, 4.2, 2.8],
+   "size": [0.6, 3, 4],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "sleeves",
+   "kind": "box",
+   "at": [0, -0.4, -2],
+   "size": [6, 2, 2.6],
+   "paint": "dark"
+  },
+  {
+   "piece": "sleeves",
+   "kind": "box",
+   "at": [4.8, 2.3, -6.4],
+   "size": [2.6, 1, 5],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "sleeves",
+   "kind": "tube",
+   "from": [4.8, -2.6, -9],
+   "to": [4.8, -2.6, 1],
+   "r": 1,
+   "paint": "dark",
+   "mirror": true
+  }
+ ]
+}

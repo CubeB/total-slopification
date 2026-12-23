@@ -1,0 +1,388 @@
+{
+ "add": [
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    16.25,
+    7.6
+   ],
+   "size": [
+    24.4,
+    1.0,
+    0.9
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    16.25,
+    20.1
+   ],
+   "size": [
+    24.4,
+    1.0,
+    0.9
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    11.75,
+    16.25,
+    13.85
+   ],
+   "size": [
+    0.9,
+    1.0,
+    12.2
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    13.2,
+    8.6,
+    9.8
+   ],
+   "to": [
+    12.2,
+    15.2,
+    9.8
+   ],
+   "r": 0.8,
+   "sides": 8,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    13.2,
+    8.6,
+    18
+   ],
+   "to": [
+    12.2,
+    15.2,
+    18
+   ],
+   "r": 0.8,
+   "sides": 8,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    3.4,
+    23.3
+   ],
+   "size": [
+    10,
+    4,
+    1.0
+   ],
+   "paint": "black",
+   "turn": [
+    14,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    5.9,
+    23.0
+   ],
+   "size": [
+    12,
+    1.0,
+    1.8
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    1.4,
+    23.8
+   ],
+   "size": [
+    11,
+    0.9,
+    1.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    11.2,
+    3.5,
+    23.4
+   ],
+   "to": [
+    11.2,
+    12.5,
+    21.2
+   ],
+   "r": 0.9,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    12.8372,
+    -7.8
+   ],
+   "size": [
+    7.4,
+    0.9,
+    2.2
+   ],
+   "paint": "black",
+   "turn": [
+    -34,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    14.3284,
+    -6.2
+   ],
+   "size": [
+    8.6,
+    1.0,
+    1.2
+   ],
+   "paint": "dark",
+   "turn": [
+    -34,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    6.253599999999999,
+    -17.6
+   ],
+   "size": [
+    8.4,
+    1.1,
+    2
+   ],
+   "paint": "dark",
+   "turn": [
+    -34,
+    0,
+    0
+   ],
+   "taper": 0.9
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "from": [
+    12.9,
+    5.6,
+    -7.5
+   ],
+   "to": [
+    12.9,
+    5.6,
+    3.6
+   ],
+   "r": 1.1,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    12.9,
+    5.6,
+    -2
+   ],
+   "size": [
+    2.6,
+    2.7,
+    1.4
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "Door1",
+   "kind": "box",
+   "at": [
+    5.7,
+    0.15,
+    -4.7
+   ],
+   "size": [
+    9.6,
+    0.7,
+    1.1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Door1",
+   "kind": "box",
+   "at": [
+    5.7,
+    0.15,
+    4.7
+   ],
+   "size": [
+    9.6,
+    0.7,
+    1.1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Door2",
+   "kind": "box",
+   "at": [
+    -5.7,
+    0.15,
+    -4.7
+   ],
+   "size": [
+    9.6,
+    0.7,
+    1.1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Door2",
+   "kind": "box",
+   "at": [
+    -5.7,
+    0.15,
+    4.7
+   ],
+   "size": [
+    9.6,
+    0.7,
+    1.1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Door1",
+   "kind": "box",
+   "at": [
+    11.0,
+    0.05,
+    0
+   ],
+   "size": [
+    0.95,
+    0.6,
+    11.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Door2",
+   "kind": "box",
+   "at": [
+    -11.0,
+    0.05,
+    0
+   ],
+   "size": [
+    0.95,
+    0.6,
+    11.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Wheel1",
+   "kind": "tube",
+   "from": [
+    7.8,
+    0,
+    0
+   ],
+   "to": [
+    9.3,
+    0,
+    0
+   ],
+   "r": 2.3,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "Wheel2",
+   "kind": "tube",
+   "from": [
+    -7.8,
+    0,
+    0
+   ],
+   "to": [
+    -9.3,
+    0,
+    0
+   ],
+   "r": 2.3,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "Gun",
+   "kind": "box",
+   "at": [
+    0,
+    2.6,
+    1.4
+   ],
+   "size": [
+    3,
+    1.4,
+    3
+   ],
+   "paint": "dark"
+  }
+ ]
+}

@@ -1,0 +1,339 @@
+{
+ "off": {
+  "nano": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    8.6,
+    17.8,
+    -13.2
+   ],
+   "to": [
+    12.2,
+    10,
+    -13.2
+   ],
+   "r": 0.8,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    8.6,
+    17.8,
+    2.4
+   ],
+   "to": [
+    12.2,
+    10,
+    2.4
+   ],
+   "r": 0.8,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    8.6,
+    17.8,
+    15.6
+   ],
+   "to": [
+    12.2,
+    10,
+    15.6
+   ],
+   "r": 0.8,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    13.0,
+    9.4,
+    2.6
+   ],
+   "size": [
+    1.4,
+    1.6,
+    33
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    9.6,
+    -19.8
+   ],
+   "size": [
+    9.6,
+    1.4,
+    4
+   ],
+   "paint": "dark",
+   "taper": 0.9
+  },
+  {
+   "piece": "base",
+   "kind": "louvres",
+   "at": [
+    8.6,
+    12.2,
+    -15
+   ],
+   "face": "-z",
+   "size": [
+    4.2,
+    3.6
+   ],
+   "count": 3,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    7.9,
+    9.4,
+    23
+   ],
+   "to": [
+    7.9,
+    15.8,
+    20.6
+   ],
+   "r": 1.4,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    7.9,
+    15.4,
+    20.75
+   ],
+   "to": [
+    7.9,
+    16.6,
+    20.3
+   ],
+   "r": 1.0,
+   "paint": "black",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    6.2,
+    24.0
+   ],
+   "size": [
+    12,
+    2.2,
+    1.4
+   ],
+   "paint": "dark",
+   "taper": 0.9
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    8.4,
+    24.0
+   ],
+   "size": [
+    4,
+    1.4,
+    1.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "louvres",
+   "at": [
+    15,
+    8.8,
+    -6.2
+   ],
+   "face": "+y",
+   "size": [
+    3,
+    6
+   ],
+   "count": 3,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "louvres",
+   "at": [
+    15,
+    8.8,
+    15
+   ],
+   "face": "+y",
+   "size": [
+    3,
+    6
+   ],
+   "count": 3,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    11.5,
+    4.4,
+    -6.2
+   ],
+   "to": [
+    13.2,
+    4.4,
+    -6.2
+   ],
+   "r": 2.2,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    11.5,
+    4.4,
+    15
+   ],
+   "to": [
+    13.2,
+    4.4,
+    15
+   ],
+   "r": 2.2,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "door1",
+   "kind": "box",
+   "at": [
+    0.7,
+    0.15,
+    1.25
+   ],
+   "size": [
+    1.4,
+    0.7,
+    32.2
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    0,
+    18
+   ]
+  },
+  {
+   "piece": "door2",
+   "kind": "box",
+   "at": [
+    -0.7,
+    0.15,
+    1.25
+   ],
+   "size": [
+    1.4,
+    0.7,
+    32.2
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    0,
+    -18
+   ]
+  },
+  {
+   "piece": "door1",
+   "kind": "box",
+   "at": [
+    5.2,
+    1.75,
+    1.25
+   ],
+   "size": [
+    1.3,
+    0.6,
+    31.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "arm",
+   "kind": "tube",
+   "from": [
+    1.9,
+    -0.5,
+    2
+   ],
+   "to": [
+    1.9,
+    0.5,
+    12
+   ],
+   "r": 0.6,
+   "paint": "steel",
+   "sides": 8,
+   "mirror": 0.1
+  },
+  {
+   "piece": "nano",
+   "kind": "tube",
+   "from": [
+    0.5,
+    4.75,
+    -5.8
+   ],
+   "to": [
+    0.5,
+    4.8,
+    -4.2
+   ],
+   "r": 2.4,
+   "paint": "dark",
+   "sides": 8
+  }
+ ]
+}

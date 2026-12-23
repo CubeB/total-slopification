@@ -1,0 +1,18 @@
+{"note": "Jammer sub: insulated emitter prongs, power conduits along the spine, transducer grilles on the bow decks, a pump-jet stern.",
+ "off": {"base": ["barrel", "drum"], "fork": ["barrel", "drum"]},
+ "add": [
+  {"piece": "fork", "kind": "box", "at": [2.3, 0, -9.6], "size": [1.9, 1.9, 5.6], "paint": "dark", "mirror": -0.05},
+  {"piece": "fork", "kind": "box", "at": [2.3, 0, -9.6], "size": [2.3, 2.3, 1.6], "paint": "black", "mirror": -0.05},
+  {"piece": "base", "kind": "box", "at": [0, 8.4, -0.3], "size": [4.6, 1.2, 1.8], "taper": 0.8, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [2.9, 8.7, 0.6], "to": [2.9, 8.7, 20.8], "r": 0.6, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [6.2, 8.6, -7.0], "size": [3.0, 0.6, 8.0], "taper": 0.85, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "louvres", "at": [6.2, 8.9, -7.0], "face": "+y", "size": [2.0, 6.4], "count": 4, "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [6.0, 8.6, 5.0], "size": [2.4, 0.8, 5.0], "taper": 0.75, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [4.0, 5.6, 17.2], "size": [1.6, 3.6, 4.0], "taper": 0.8, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "louvres", "at": [4.7, 5.4, 17.2], "face": "+x", "size": [2.6, 2.4], "count": 3, "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [0, 6.3, 25.6], "to": [0, 6.3, 26.7], "r": 4.0, "r2": 3.5, "sides": 12, "paint": "steel"},
+  {"piece": "base", "kind": "tube", "from": [0, 6.3, 26.0], "to": [0, 6.3, 26.75], "r": 2.8, "sides": 12, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [0, 6.3, 26.7], "size": [5.6, 0.7, 0.4], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 6.3, 26.7], "size": [0.7, 5.6, 0.4], "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [0, 6.3, 26.0], "to": [0, 6.3, 26.95], "r": 1.2, "r2": 0.9, "sides": 10, "paint": "steel"}
+ ]}

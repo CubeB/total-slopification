@@ -1,0 +1,23 @@
+{"note": "Phantom: coil bands on the jammer fork, a hatch, winch and lockers on the deck, louvres on the side casing and wheelhouse, and water jets at the stern.",
+ "off": {"fork": ["plate", "barrel", "drum"]},
+ "add": [
+  {"piece": "base", "kind": "box", "at": [-1.2, 3.7, -12.5], "size": [5, 0.9, 9], "paint": "dark", "taper": 0.93},
+  {"piece": "base", "kind": "box", "at": [-1.2, 4.2, -12.5], "size": [3.6, 0.5, 7.4], "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [0, 3.9, -25], "size": [4.6, 1.2, 3.6], "paint": "dark", "taper": 0.85},
+  {"piece": "base", "kind": "tube", "from": [-2.2, 4.9, -25], "to": [2.2, 4.9, -25], "r": 1, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [0, 3.5, -29.2], "size": [1.6, 0.7, 3.6], "paint": "black"},
+  {"piece": "base", "kind": "louvres", "at": [-6.6, 5.9, -7], "face": "+y", "size": [3.6, 8], "count": 5, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [-6.6, 6.2, 5], "size": [3.6, 0.9, 7], "paint": "dark", "taper": 0.88},
+  {"piece": "base", "kind": "box", "at": [1.1, 9.8, 24.2], "size": [8.6, 0.9, 3.2], "paint": "dark", "taper": 0.92},
+  {"piece": "base", "kind": "louvres", "at": [1.1, 10.2, 24.2], "face": "+y", "size": [7, 2.2], "count": 2, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [10, 5, 20.7], "size": [1, 2.6, 8.6], "paint": "dark"},
+  {"piece": "base", "kind": "louvres", "at": [10.5, 5, 20.7], "face": "+x", "size": [7, 2], "count": 3, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [9.8, 4.1, -2], "size": [2.2, 1.6, 9], "paint": "dark", "taper": 0.85},
+  {"piece": "base", "kind": "tube", "from": [4, 1.8, 34.4], "to": [4, 1.8, 35.7], "r": 1.4, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [4, 1.8, 35.3], "to": [4, 1.8, 35.85], "r": 1, "paint": "black", "mirror": true},
+  {"piece": "fork", "kind": "box", "at": [0, 0, -1.5], "size": [3.2, 5, 2.6], "paint": "dark", "taper": 0.88},
+  {"piece": "fork", "kind": "box", "at": [0, 2.95, -12], "size": [2.4, 2.3, 2.2], "paint": "dark"},
+  {"piece": "fork", "kind": "box", "at": [0, -2.95, -12], "size": [2.4, 2.3, 2.2], "paint": "dark"},
+  {"piece": "fork", "kind": "box", "at": [0, 2.95, -22], "size": [2.4, 2.3, 2.2], "paint": "dark"},
+  {"piece": "fork", "kind": "box", "at": [0, -2.95, -22], "size": [2.4, 2.3, 2.2], "paint": "dark"}
+ ]}

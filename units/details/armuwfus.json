@@ -1,0 +1,16 @@
+{"note": "Two reactors joined by a transfer duct, coolant risers, pump and accumulator on the deck, sea water intakes",
+ "add": [
+  {"piece": "base", "kind": "tube", "from": [-9.5, 25, 6.2], "to": [9.5, 25, 6.2], "r": 2, "sides": 10, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-2, 25, 6.2], "to": [2, 25, 6.2], "r": 2.7, "sides": 10, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [17.3, 10.4, -13.4], "to": [17.3, 20, -9.8], "r": 1.2, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [17.3, 23.2, -7], "to": [17.3, 34, -2.6], "r": 1.1, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [17.3, 10.4, 25.8], "to": [17.3, 20, 22.2], "r": 1.2, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [17.3, 23.2, 19.4], "to": [17.3, 34, 15], "r": 1.1, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [17.3, 37.1, 6.2], "to": [17.3, 38.4, 6.2], "r": 5.6, "r2": 5.2, "sides": 12, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [0, 11.9, -10.6], "size": [7, 3.8, 4.6], "taper": 0.85, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-9, 11.6, -11.8], "to": [9, 11.6, -11.8], "r": 1.1, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-4.6, 12.4, 22.8], "to": [4.6, 12.4, 22.8], "r": 2.4, "sides": 10, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [2.6, 11.6, 22.8], "size": [1.4, 3.2, 5.2], "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [17, 5.4, 27.9], "size": [11, 5.6, 1.4], "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "louvres", "at": [17, 5.4, 28.5], "face": "+z", "size": [9, 4], "count": 3, "paint": "black", "mirror": true}
+ ]}

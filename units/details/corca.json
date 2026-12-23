@@ -1,0 +1,21 @@
+{
+ "note": "Core construction aircraft: belly nano emitter and tanks, nacelle exhausts, bay door ribs, wing fairings and a rudder line.",
+ "off": {"winga":["plate"],"wingb":["plate"]},
+ "add": [
+  {"piece":"base","kind":"tube","from":[7,4.1,8.5],"to":[7,4.1,14.4],"r":1.6,"r2":1.3,"paint":"dark","sides":8,"mirror":true},
+  {"piece":"base","kind":"tube","from":[7,4.1,9],"to":[7,4.1,14.55],"r":0.9,"paint":"black","sides":8,"mirror":true},
+  {"piece":"base","kind":"box","at":[6.3,6.4,-8],"size":[2.6,1,2],"paint":"dark","turn":[0,0,-24],"mirror":true},
+  {"piece":"base","kind":"box","at":[11,5,9.6],"size":[5.6,0.7,1.2],"paint":"black","mirror":true},
+  {"piece":"base","kind":"box","at":[11,5.1,0],"size":[2.4,0.8,6],"paint":"dark","taper":0.85,"mirror":true},
+  {"piece":"base","kind":"box","at":[2.6,9.6,15.4],"size":[1.8,0.9,7],"paint":"dark","taper":0.8,"turn":[0,0,-12],"mirror":true},
+  {"piece":"base","kind":"box","at":[0,13.2,20.6],"size":[1.2,5,0.6],"paint":"black","turn":[30,0,0]},
+  {"piece":"base","kind":"tube","from":[0,0.8,-3],"to":[0,-2.4,-3],"r":2.6,"r2":1.7,"paint":"dark","sides":10},
+  {"piece":"base","kind":"tube","from":[3.4,-0.2,-8],"to":[3.4,-0.2,6],"r":1,"paint":"dark","sides":8,"mirror":true},
+  {"piece":"doora","kind":"box","at":[1,0.45,0],"size":[1.2,0.8,17],"paint":"dark","turn":[0,0,12],"taper":0.8},
+  {"piece":"doorb","kind":"box","at":[-1,0.45,0],"size":[1.2,0.8,17],"paint":"dark","turn":[0,0,-12],"taper":0.8},
+  {"piece":"winga","kind":"box","at":[-0.1,3,1.5],"size":[1,1.4,11],"paint":"dark"},
+  {"piece":"winga","kind":"box","at":[-0.1,8.4,6],"size":[0.8,1.1,8],"paint":"dark"},
+  {"piece":"wingb","kind":"box","at":[0.1,3,1.5],"size":[1,1.4,11],"paint":"dark"},
+  {"piece":"wingb","kind":"box","at":[0.1,8.4,6],"size":[0.8,1.1,8],"paint":"dark"}
+ ]
+}

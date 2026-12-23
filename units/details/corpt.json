@@ -1,0 +1,311 @@
+{
+ "off": {
+  "turret": [
+   "plate"
+  ],
+  "sleeve1": [
+   "barrel"
+  ],
+  "sleeve2": [
+   "barrel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    3.1,
+    -9
+   ],
+   "size": [
+    5.4,
+    0.9,
+    5
+   ],
+   "paint": "dark",
+   "taper": 0.88
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    3.6,
+    -9
+   ],
+   "size": [
+    3.4,
+    0.5,
+    3
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    2.3,
+    3.2,
+    -15.6
+   ],
+   "size": [
+    5,
+    1,
+    0.9
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    -28,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    3.1,
+    -21.6
+   ],
+   "size": [
+    3.2,
+    0.8,
+    2.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -1.8,
+    3.7,
+    -21.6
+   ],
+   "to": [
+    1.8,
+    3.7,
+    -21.6
+   ],
+   "r": 0.8,
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    6.6,
+    3.2,
+    -2.5
+   ],
+   "size": [
+    1.6,
+    1,
+    5.4
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    4,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    7,
+    3.2,
+    13
+   ],
+   "size": [
+    1.5,
+    1,
+    6
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    3,
+    24.4
+   ],
+   "size": [
+    4.6,
+    0.7,
+    4.2
+   ],
+   "paint": "dark",
+   "taper": 0.9
+  },
+  {
+   "piece": "base",
+   "kind": "louvres",
+   "at": [
+    0,
+    3.3,
+    24.4
+   ],
+   "face": "+y",
+   "size": [
+    3.4,
+    3
+   ],
+   "count": 3,
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    4.6,
+    2.9,
+    23.4
+   ],
+   "to": [
+    4.6,
+    1.7,
+    29
+   ],
+   "r": 0.95,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    0,
+    7.9,
+    2.5
+   ],
+   "size": [
+    6.2,
+    0.9,
+    1.4
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    4.9,
+    5.5,
+    2.9
+   ],
+   "size": [
+    1.9,
+    1.1,
+    2.4
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "mirror": true
+  },
+  {
+   "piece": "sleeve1",
+   "kind": "tube",
+   "from": [
+    -4,
+    -0.9,
+    -8
+   ],
+   "to": [
+    -4,
+    -0.9,
+    2.4
+   ],
+   "r": 0.75,
+   "paint": "dark"
+  },
+  {
+   "piece": "sleeve1",
+   "kind": "box",
+   "at": [
+    -1.9,
+    0.2,
+    -8.3
+   ],
+   "size": [
+    4.2,
+    4.4,
+    1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "sleeve1",
+   "kind": "louvres",
+   "at": [
+    -1.9,
+    2.2,
+    2
+   ],
+   "face": "+y",
+   "size": [
+    2.4,
+    2.8
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "sleeve2",
+   "kind": "tube",
+   "from": [
+    4,
+    -0.9,
+    -8
+   ],
+   "to": [
+    4,
+    -0.9,
+    2.4
+   ],
+   "r": 0.75,
+   "paint": "dark"
+  },
+  {
+   "piece": "sleeve2",
+   "kind": "box",
+   "at": [
+    1.9,
+    0.2,
+    -8.3
+   ],
+   "size": [
+    4.2,
+    4.4,
+    1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "sleeve2",
+   "kind": "louvres",
+   "at": [
+    1.9,
+    2.2,
+    2
+   ],
+   "face": "+y",
+   "size": [
+    2.4,
+    2.8
+   ],
+   "count": 3,
+   "paint": "dark"
+  }
+ ]
+}

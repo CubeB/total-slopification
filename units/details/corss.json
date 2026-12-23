@@ -1,0 +1,11 @@
+{
+ "off": {"*": ["plate", "drum", "barrel"]},
+ "add": [
+  {"piece": "tailfin", "kind": "tube", "from": [0, 0.8, -1], "to": [0, 0.8, 6.8], "r": 0.6, "r2": 0.4, "sides": 6, "paint": "black"},
+  {"piece": "tailfin", "kind": "tube", "from": [0.5, 0.8, -1], "to": [4.2, 0.8, 6.2], "r": 0.6, "r2": 0.4, "sides": 6, "paint": "black", "mirror": true},
+  {"piece": "lgill", "kind": "tube", "from": [0.6, 0.6, 0.8], "to": [7, 1.2, 9.2], "r": 0.6, "r2": 0.4, "sides": 6, "paint": "black"},
+  {"piece": "lgill", "kind": "tube", "from": [0.6, 0.6, 0.8], "to": [5.4, 3.2, 6.7], "r": 0.6, "r2": 0.4, "sides": 6, "paint": "black"},
+  {"piece": "rgill", "kind": "tube", "from": [-0.6, 0.6, 0.8], "to": [-7, 1.2, 9.2], "r": 0.6, "r2": 0.4, "sides": 6, "paint": "black"},
+  {"piece": "rgill", "kind": "tube", "from": [-0.6, 0.6, 0.8], "to": [-5.4, 3.2, 6.7], "r": 0.6, "r2": 0.4, "sides": 6, "paint": "black"}
+ ]
+}

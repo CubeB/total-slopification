@@ -1,0 +1,314 @@
+{
+ "add": [
+  {
+   "piece": "pelvis",
+   "kind": "tube",
+   "from": [
+    0,
+    4,
+    0
+   ],
+   "to": [
+    0,
+    6.7,
+    0
+   ],
+   "r": 3.8,
+   "sides": 10,
+   "paint": "dark"
+  },
+  {
+   "piece": "pelvis",
+   "kind": "tube",
+   "from": [
+    0,
+    4.6,
+    0
+   ],
+   "to": [
+    0,
+    5.6,
+    0
+   ],
+   "r": 4.4,
+   "sides": 10,
+   "paint": "black"
+  },
+  {
+   "piece": "lleg",
+   "kind": "tube",
+   "from": [
+    0,
+    2.9,
+    -5.6
+   ],
+   "to": [
+    0,
+    2.9,
+    5.6
+   ],
+   "r": 1.0,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "lleg",
+   "kind": "box",
+   "at": [
+    0,
+    2.9,
+    0.1
+   ],
+   "size": [
+    2.6,
+    1.8,
+    3.2
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "rleg",
+   "kind": "tube",
+   "from": [
+    0,
+    2.9,
+    -5.6
+   ],
+   "to": [
+    0,
+    2.9,
+    5.6
+   ],
+   "r": 1.0,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "rleg",
+   "kind": "box",
+   "at": [
+    0,
+    2.9,
+    0.1
+   ],
+   "size": [
+    2.6,
+    1.8,
+    3.2
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "gunbase",
+   "kind": "box",
+   "at": [
+    0,
+    2.5,
+    -2.1
+   ],
+   "size": [
+    7.0,
+    6.0,
+    1.3
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "gunbase",
+   "kind": "box",
+   "at": [
+    0,
+    -3.0,
+    -2.5
+   ],
+   "size": [
+    7.0,
+    5.0,
+    1.3
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "gunbase",
+   "kind": "tube",
+   "from": [
+    2.6,
+    -2.4,
+    6.2
+   ],
+   "to": [
+    2.6,
+    -3.2,
+    8.6
+   ],
+   "r": 1.35,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "gunbase",
+   "kind": "tube",
+   "from": [
+    2.6,
+    -3.1,
+    8.2
+   ],
+   "to": [
+    2.6,
+    -3.3,
+    8.9
+   ],
+   "r": 0.95,
+   "sides": 8,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "gunbase",
+   "kind": "box",
+   "at": [
+    0,
+    6.3,
+    2.2
+   ],
+   "size": [
+    4.6,
+    1.0,
+    3.2
+   ],
+   "paint": "dark",
+   "turn": [
+    16,
+    0,
+    0
+   ],
+   "taper": 0.9
+  },
+  {
+   "piece": "gunbase",
+   "kind": "box",
+   "at": [
+    0,
+    6.75,
+    2.2
+   ],
+   "size": [
+    3.4,
+    0.6,
+    1.0
+   ],
+   "paint": "black",
+   "turn": [
+    16,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "gunbase",
+   "kind": "box",
+   "at": [
+    4.6,
+    2.6,
+    3.6
+   ],
+   "size": [
+    1.3,
+    2.8,
+    3.4
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "from": [
+    7.3,
+    0,
+    5.0
+   ],
+   "to": [
+    7.3,
+    0,
+    6.6
+   ],
+   "r": 1.6,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "from": [
+    7.3,
+    0,
+    6.0
+   ],
+   "to": [
+    7.3,
+    0,
+    6.9
+   ],
+   "r": 1.1,
+   "sides": 8,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    7.1,
+    0,
+    -8.7
+   ],
+   "size": [
+    1.5,
+    3.6,
+    0.7
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "gun1",
+   "kind": "tube",
+   "from": [
+    2.7,
+    -1.2,
+    -1.6
+   ],
+   "to": [
+    2.0,
+    -0.9,
+    -7.4
+   ],
+   "r": 0.6,
+   "sides": 8,
+   "paint": "black",
+   "mirror": -0.1
+  },
+  {
+   "piece": "gun2",
+   "kind": "tube",
+   "from": [
+    2.7,
+    -1.5,
+    -1.6
+   ],
+   "to": [
+    2.0,
+    -1.2,
+    -7.4
+   ],
+   "r": 0.6,
+   "sides": 8,
+   "paint": "black",
+   "mirror": -0.1
+  }
+ ]
+}

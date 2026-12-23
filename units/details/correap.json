@@ -1,0 +1,18 @@
+{"off": {"turret":["plate"]},
+ "add": [
+  {"piece":"base","kind":"tube","from":[0,9,8.5],"to":[0,9.75,8.5],"r":9.6,"paint":"dark","sides":12},
+  {"piece":"base","kind":"box","at":[0,9.5,-9.6],"size":[4.6,1,4],"paint":"dark","taper":0.85},
+  {"piece":"base","kind":"box","at":[0,9.9,-11.3],"size":[3,0.7,0.7],"paint":"black"},
+  {"piece":"base","kind":"louvres","at":[7.4,9.35,-7.6],"face":"+y","size":[3.8,5],"count":3,"paint":"black","mirror":true},
+  {"piece":"base","kind":"box","at":[8,9.6,19],"size":[3.6,1.2,2.8],"paint":"dark","taper":0.8,"mirror":true},
+  {"piece":"base","kind":"box","at":[0,8,21.9],"size":[9.4,3,0.9],"paint":"dark","turn":[-47,0,0]},
+  {"piece":"base","kind":"tube","from":[7.6,6,21],"to":[7.6,6,23.7],"r":1.4,"paint":"dark","sides":10,"mirror":true},
+  {"piece":"base","kind":"tube","from":[7.6,6,22.6],"to":[7.6,6,23.9],"r":0.9,"paint":"black","sides":10,"mirror":true},
+  {"piece":"base","kind":"box","at":[13.9,8,9.5],"size":[3.6,1.9,10],"paint":"dark","taper":0.85,"mirror":true},
+  {"piece":"base","kind":"box","at":[0,4.6,-23.1],"size":[8,1.6,1.4],"paint":"dark"},
+  {"piece":"turret","kind":"box","at":[0,5.3,2.6],"size":[2.6,0.9,3.6],"paint":"dark","taper":0.8},
+  {"piece":"turret","kind":"box","at":[8.8,1.7,1.4],"size":[1,2,5],"paint":"dark","taper":0.8,"mirror":true},
+  {"piece":"sleeves","kind":"tube","from":[-6.4,0,-0.4],"to":[6.4,0,-0.4],"r":1.9,"paint":"dark","sides":10},
+  {"piece":"sleeves","kind":"box","at":[4.1,1.2,-5.2],"size":[3.6,0.9,1.4],"paint":"dark","turn":[-5,0,-12],"mirror":true},
+  {"piece":"sleeves","kind":"box","at":[4.05,1,-7.8],"size":[3.2,0.9,1.2],"paint":"dark","turn":[-5,0,-12],"mirror":true}
+ ]}

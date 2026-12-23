@@ -1,0 +1,267 @@
+{
+ "off": {
+  "door1": [
+   "close",
+   "bevel"
+  ],
+  "door2": [
+   "close",
+   "bevel"
+  ],
+  "door3": [
+   "close",
+   "bevel"
+  ],
+  "door4": [
+   "close",
+   "bevel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -0.3,
+    4.88,
+    22.69
+   ],
+   "size": [
+    8,
+    0.9,
+    6
+   ],
+   "paint": "black",
+   "turn": [
+    60.1,
+    0.0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -0.3,
+    4.77,
+    23.1
+   ],
+   "size": [
+    6.4,
+    0.9,
+    4.2
+   ],
+   "paint": "dark",
+   "turn": [
+    60.1,
+    0.0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -0.3,
+    6.09,
+    22.63
+   ],
+   "size": [
+    4.4,
+    0.6,
+    1
+   ],
+   "paint": "black",
+   "turn": [
+    60.1,
+    0.0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    21.64,
+    4.96,
+    0.3
+   ],
+   "size": [
+    10,
+    0.9,
+    5.4
+   ],
+   "paint": "black",
+   "turn": [
+    60.1,
+    90.0,
+    0
+   ],
+   "mirror": -0.5
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    22.84,
+    3.58,
+    0.3
+   ],
+   "size": [
+    8.8,
+    0.9,
+    0.9
+   ],
+   "paint": "dark",
+   "turn": [
+    60.1,
+    90.0,
+    0
+   ],
+   "mirror": -0.5
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    21.94,
+    5.14,
+    0.3
+   ],
+   "size": [
+    8.8,
+    0.9,
+    0.9
+   ],
+   "paint": "dark",
+   "turn": [
+    60.1,
+    90.0,
+    0
+   ],
+   "mirror": -0.5
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    21.04,
+    6.7,
+    0.3
+   ],
+   "size": [
+    8.8,
+    0.9,
+    0.9
+   ],
+   "paint": "dark",
+   "turn": [
+    60.1,
+    90.0,
+    0
+   ],
+   "mirror": -0.5
+  },
+  {
+   "piece": "stand",
+   "kind": "tube",
+   "to": [
+    8.8,
+    5.4,
+    8.7
+   ],
+   "r": 1.7,
+   "paint": "dark",
+   "from": [
+    8.8,
+    -0.2,
+    8.7
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "stand",
+   "kind": "tube",
+   "to": [
+    8.8,
+    5.4,
+    -8.9
+   ],
+   "r": 1.7,
+   "paint": "dark",
+   "from": [
+    8.8,
+    -0.2,
+    -8.9
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "to": [
+    8.9,
+    15.6,
+    0.2
+   ],
+   "r": 2.6,
+   "paint": "dark",
+   "from": [
+    7,
+    15.6,
+    0.2
+   ],
+   "mirror": 0.05,
+   "sides": 12
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "to": [
+    2.4,
+    2.3,
+    -17
+   ],
+   "r": 0.95,
+   "paint": "dark",
+   "from": [
+    2.4,
+    2.9,
+    -9.5
+   ],
+   "mirror": 0.2
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "to": [
+    0.2,
+    0,
+    -18.4
+   ],
+   "r": 2.7,
+   "paint": "dark",
+   "from": [
+    0.2,
+    0,
+    -16.2
+   ]
+  },
+  {
+   "piece": "barrel",
+   "kind": "tube",
+   "to": [
+    0,
+    0,
+    -19.7
+   ],
+   "r": 1.95,
+   "paint": "steel",
+   "from": [
+    0,
+    0,
+    -15.8
+   ]
+  }
+ ]
+}

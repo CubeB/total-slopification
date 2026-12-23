@@ -1,0 +1,9 @@
+{
+ "note": "black skirt round the dome with four broad anchors tucked into it; the outline stays a round dome",
+ "off": {"base": ["plate"]},
+ "add": [
+  {"piece": "base", "kind": "tube", "from": [0, 0.1, 0], "to": [0, 0.8, 0], "r": 6.2, "r2": 5.9, "sides": 12, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [3.8, 0.9, 3.8], "size": [3.0, 1.6, 2.2], "turn": [0, 45, 0], "taper": 0.7, "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [3.8, 0.9, -3.8], "size": [3.0, 1.6, 2.2], "turn": [0, -45, 0], "taper": 0.7, "paint": "black", "mirror": true}
+ ]
+}

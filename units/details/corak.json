@@ -1,0 +1,24 @@
+{
+ "off": {"lleg": ["drum"], "rleg": ["drum"], "lfoot": ["drum", "plate", "barrel"], "rfoot": ["drum", "plate", "barrel"], "head": ["drum"]},
+ "add": [
+  {"piece": "head", "kind": "box", "at": [0.25, 1.6, -7.5], "size": [3.6, 1.2, 1.2], "paint": "black"},
+  {"piece": "head", "kind": "box", "at": [2.9, 3.4, 2.2], "size": [1, 3, 4], "taper": 0.8, "paint": "dark", "mirror": 0.25},
+  {"piece": "head", "kind": "louvres", "at": [0.25, 3.4, 6.2], "face": "+z", "size": [3, 2.6], "count": 3, "paint": "black"},
+  {"piece": "torso", "kind": "box", "at": [0, 0.2, -1.2], "size": [4.6, 1.2, 7], "paint": "dark"},
+  {"piece": "torso", "kind": "box", "at": [0, 0.7, 4.4], "size": [5, 1, 0.8], "paint": "dark"},
+  {"piece": "luparm", "kind": "box", "at": [4.3, -2.6, 0.2], "size": [3.4, 1.4, 3.4], "paint": "dark"},
+  {"piece": "ruparm", "kind": "box", "at": [-4.3, -2.6, 0.2], "size": [3.4, 1.4, 3.4], "paint": "dark"},
+  {"piece": "lloarm", "kind": "box", "at": [0, 0.6, -6], "size": [2, 2.4, 3.6], "taper": 0.7, "paint": "dark"},
+  {"piece": "rloarm", "kind": "box", "at": [0, 0.6, -6], "size": [2, 2.4, 3.6], "taper": 0.7, "paint": "dark"},
+  {"piece": "lloarm", "kind": "louvres", "at": [0, -1.2, -3.7], "face": "+z", "size": [3, 2.4], "count": 2, "paint": "dark"},
+  {"piece": "rloarm", "kind": "louvres", "at": [0, -1.2, -3.7], "face": "+z", "size": [3, 2.4], "count": 2, "paint": "dark"},
+  {"piece": "lleg", "kind": "tube", "from": [-1.8, -2, 0.2], "to": [1.8, -2, 0.2], "r": 1.4, "paint": "dark"},
+  {"piece": "rleg", "kind": "tube", "from": [-1.8, -2, 0.2], "to": [1.8, -2, 0.2], "r": 1.4, "paint": "dark"},
+  {"piece": "lleg", "kind": "tube", "from": [0, -2.4, 1.6], "to": [0, -7.4, -1.4], "r": 0.7, "sides": 6, "paint": "steel"},
+  {"piece": "rleg", "kind": "tube", "from": [0, -2.4, 1.6], "to": [0, -7.4, -1.4], "r": 0.7, "sides": 6, "paint": "steel"},
+  {"piece": "lfoot", "kind": "tube", "from": [-1.6, -0.6, -0.8], "to": [1.8, -0.6, -0.8], "r": 1.2, "paint": "dark"},
+  {"piece": "rfoot", "kind": "tube", "from": [-1.8, -0.6, -0.8], "to": [1.6, -0.6, -0.8], "r": 1.2, "paint": "dark"},
+  {"piece": "lfoot", "kind": "box", "at": [0.1, -3, -7], "size": [4.4, 1.6, 1.6], "taper": 0.8, "paint": "dark"},
+  {"piece": "rfoot", "kind": "box", "at": [-0.1, -3, -7], "size": [4.4, 1.6, 1.6], "taper": 0.8, "paint": "dark"}
+ ]
+}

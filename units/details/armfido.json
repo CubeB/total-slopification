@@ -1,0 +1,21 @@
+{"off": {"lhand":["plate"],"rhand":["plate"],"gauss":["barrel"]},
+ "add": [
+  {"piece":"pelvis","kind":"tube","from":[3.2,1.4,12.4],"to":[3.2,1.7,14.9],"r":1.2,"paint":"dark","mirror":true},
+  {"piece":"pelvis","kind":"tube","from":[3.2,1.4,12.6],"to":[3.2,1.7,15.05],"r":0.8,"paint":"black","mirror":true},
+  {"piece":"torso","kind":"box","at":[4.1,4.2,-1],"size":[2.2,1.2,6.4],"turn":[-19,0,0],"taper":0.8,"paint":"dark","mirror":true},
+  {"piece":"torso","kind":"box","at":[0,1.8,-6.4],"size":[10.6,0.8,1.5],"turn":[-20,0,0],"paint":"dark"},
+  {"piece":"torso","kind":"box","at":[0,-6.9,-9.4],"size":[8.4,1.5,1.7],"taper":0.9,"paint":"dark"},
+  {"piece":"gauss","kind":"box","at":[2.45,-0.4,-5.4],"size":[0.8,1.1,12],"turn":[0,2.4,0],"paint":"dark","mirror":true},
+  {"piece":"gauss","kind":"box","at":[0,3.2,0.4],"size":[2.8,1.2,5],"taper":0.8,"paint":"dark"},
+  {"piece":"gauss","kind":"tube","from":[0,-2.1,-2.5],"to":[0,-2.1,-11.5],"r":0.9,"paint":"dark"},
+  {"piece":"gauss","kind":"louvres","at":[0,0,4.7],"face":"+z","size":[4,2.2],"count":3,"paint":"dark"},
+  {"piece":"turret","kind":"box","at":[0,2.4,3.3],"size":[5,2.6,1.4],"turn":[-21,0,0],"taper":0.8,"paint":"dark"},
+  {"piece":"lloarm","kind":"tube","from":[-0.5,-0.9,0.7],"to":[-0.5,-4.6,-0.3],"r":0.9,"paint":"dark"},
+  {"piece":"rloarm","kind":"tube","from":[0.5,-0.9,0.7],"to":[0.5,-4.6,-0.3],"r":0.9,"paint":"dark"},
+  {"piece":"lloarm","kind":"tube","from":[-0.5,-4.4,-0.25],"to":[-0.5,-7.8,-1.2],"r":0.5,"sides":6,"paint":"steel"},
+  {"piece":"rloarm","kind":"tube","from":[0.5,-4.4,-0.25],"to":[0.5,-7.8,-1.2],"r":0.5,"sides":6,"paint":"steel"},
+  {"piece":"lhand","kind":"box","at":[-1.7,-1.2,-3.9],"size":[0.6,0.7,5.2],"turn":[-23,0,0],"paint":"black"},
+  {"piece":"rhand","kind":"box","at":[1.7,-1.2,-3.9],"size":[0.6,0.7,5.2],"turn":[-23,0,0],"paint":"black"},
+  {"piece":"lhand","kind":"box","at":[0.2,-1.2,-3.9],"size":[0.6,0.7,5.2],"turn":[-23,0,0],"paint":"black"},
+  {"piece":"rhand","kind":"box","at":[-0.2,-1.2,-3.9],"size":[0.6,0.7,5.2],"turn":[-23,0,0],"paint":"black"}
+ ]}

@@ -1,0 +1,23 @@
+{
+ "note": "Torpedo launcher: twin tube mouths by the nose, air bottles and loading hatches on the hulls, lift rams on the gantry, vented control house.",
+ "off": {"turret":["barrel"],"launcher":["barrel"]},
+ "add": [
+  {"piece":"base","kind":"box","at":[0,30.4,-2.2],"size":[7.6,1,5],"taper":0.9,"paint":"dark"},
+  {"piece":"base","kind":"box","at":[0,30.4,4.2],"size":[9,0.6,4.6],"paint":"black"},
+  {"piece":"base","kind":"louvres","at":[0,30.6,4.2],"face":"+y","size":[8.2,4],"count":3,"paint":"dark"},
+  {"piece":"base","kind":"box","at":[7.8,27,0.5],"size":[1.4,3.8,8],"taper":0.9,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"louvres","at":[8.5,27,0.5],"face":"+x","size":[6,2.6],"count":3,"paint":"black","mirror":true},
+  {"piece":"turret","kind":"box","at":[10,-0.9,0],"size":[2.2,3,5],"paint":"dark","mirror":true},
+  {"piece":"turret","kind":"tube","from":[20.4,-2.4,-2.5],"to":[15.6,-8.6,-2.5],"r":1.4,"paint":"dark","mirror":true},
+  {"piece":"turret","kind":"tube","from":[15.6,-8.6,-2.5],"to":[10.6,-14.8,-2.5],"r":0.8,"paint":"steel","mirror":true},
+  {"piece":"turret","kind":"tube","from":[20.4,-2.4,2.5],"to":[15.6,-8.6,2.5],"r":1.4,"paint":"dark","mirror":true},
+  {"piece":"turret","kind":"tube","from":[15.6,-8.6,2.5],"to":[10.6,-14.8,2.5],"r":0.8,"paint":"steel","mirror":true},
+  {"piece":"turret","kind":"box","at":[6.2,-11.6,-10.6],"size":[3.8,1,7],"taper":0.9,"paint":"steel","mirror":true},
+  {"piece":"turret","kind":"tube","from":[6.4,-11,4.8],"to":[6.4,-11,14.6],"r":1.4,"paint":"dark","mirror":true},
+  {"piece":"turret","kind":"box","at":[6.4,-10.9,9.7],"size":[3.4,3,1.2],"paint":"steel","mirror":true},
+  {"piece":"launcher","kind":"tube","from":[5.7,-0.1,-34.6],"to":[5.7,-0.1,-37.4],"r":1.7,"paint":"steel","mirror":true},
+  {"piece":"launcher","kind":"tube","from":[5.7,-0.1,-34.6],"to":[5.7,-0.1,-37.6],"r":1.1,"paint":"black","mirror":true},
+  {"piece":"launcher","kind":"tube","from":[0.2,0.4,-0.8],"to":[0.2,0.4,0.6],"r":2.2,"paint":"steel"},
+  {"piece":"launcher","kind":"tube","from":[0.2,0.4,-0.8],"to":[0.2,0.4,0.8],"r":1.5,"paint":"black"}
+ ]
+}

@@ -55,12 +55,23 @@ Press `;` or click the `SLOP` tab in a match for the slider and a switch for eac
 </details>
 
 <details>
+<summary><b>High-fidelity units</b></summary>
+
+Made from your own copy of the game, for all 278 units. They hold the game's art, so keep them to yourself.
+
+    python units/sharpen.py --all --game "GAME"   # a mod of its own: prints a second digest for --client-mod
+    python units/serve.py --game "GAME"           # compare with the originals at http://127.0.0.1:8137
+
+</details>
+
+<details>
 <summary><b>Working on it</b></summary>
 
 | Path | |
 | --- | --- |
 | `lua/` | the effects, one script each; tune them by the numbers at the top |
 | `data/` | files that replace the game's, at the same paths: `data/objects3d/<unit>.3do` is that unit's model |
+| `units/` | the unit sharpener, its viewer, and each unit's own fittings in `units/details/`; see `units/STYLE.md` |
 | `tools/test.lua` | the tests: `lua tools/test.lua` (Lua 5.4) |
 | `tools/make_logo.py` | draws the title art in `art/` |
 

@@ -1,0 +1,259 @@
+{
+ "off": {
+  "torso": ["plate"],
+  "luparm": ["plate", "drum"],
+  "ruparm": ["plate", "drum"],
+  "ltoes": ["drum"],
+  "rtoes": ["drum"],
+  "lheel": ["drum"],
+  "rheel": ["drum"]
+ },
+ "add": [
+  {
+   "piece": "torso",
+   "kind": "box",
+   "at": [5.9, 15.4, -10.2],
+   "size": [11.6, 1.5, 1],
+   "paint": "dark",
+   "turn": [0, -11.3, 0],
+   "mirror": true
+  },
+  {
+   "piece": "torso",
+   "kind": "box",
+   "at": [5.9, 8.6, -10.2],
+   "size": [11.6, 1.5, 1],
+   "paint": "dark",
+   "turn": [0, -11.3, 0],
+   "mirror": true
+  },
+  {
+   "piece": "torso",
+   "kind": "box",
+   "at": [8, 19.3, -5.4],
+   "size": [5, 0.8, 4.5],
+   "paint": "dark",
+   "turn": [0, 0, 11.3],
+   "mirror": true
+  },
+  {
+   "piece": "hips",
+   "kind": "box",
+   "at": [0, 31.3, -4.9],
+   "size": [7, 5, 1.2],
+   "paint": "dark",
+   "turn": [-17, 0, 0]
+  },
+  {
+   "piece": "mpack",
+   "kind": "box",
+   "at": [8.8, 5.2, 3.2],
+   "size": [4.6, 1, 3.8],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [4.1, 6.8, -3.4],
+   "size": [1.1, 2.6, 5],
+   "paint": "dark",
+   "turn": [0, -16, 0],
+   "mirror": true
+  },
+  {
+   "piece": "luparm",
+   "kind": "box",
+   "at": [3, 8, 2],
+   "size": [3.4, 1, 8.5],
+   "paint": "dark"
+  },
+  {
+   "piece": "ruparm",
+   "kind": "box",
+   "at": [-3, 8, 2],
+   "size": [3.4, 1, 8.5],
+   "paint": "dark"
+  },
+  {
+   "piece": "luparm",
+   "kind": "box",
+   "at": [4.5, 6.9, -6.1],
+   "size": [6, 1, 1.6],
+   "paint": "dark",
+   "turn": [0, -23, 0]
+  },
+  {
+   "piece": "ruparm",
+   "kind": "box",
+   "at": [-4.5, 6.9, -6.1],
+   "size": [6, 1, 1.6],
+   "paint": "dark",
+   "turn": [0, 23, 0]
+  },
+  {
+   "piece": "larm",
+   "kind": "box",
+   "at": [-0.65, -22.8, -3.8],
+   "size": [8.1, 1.6, 8.4],
+   "paint": "dark"
+  },
+  {
+   "piece": "rarm",
+   "kind": "box",
+   "at": [0.65, -22.8, -3.8],
+   "size": [8.1, 1.6, 8.4],
+   "paint": "dark"
+  },
+  {
+   "piece": "larm",
+   "kind": "tube",
+   "from": [-2.3, -25, -4.4],
+   "to": [-2.3, -27.8, -4.4],
+   "r": 1.3,
+   "paint": "black",
+   "sides": 8
+  },
+  {
+   "piece": "rarm",
+   "kind": "tube",
+   "from": [2.3, -25, -4.4],
+   "to": [2.3, -27.8, -4.4],
+   "r": 1.3,
+   "paint": "black",
+   "sides": 8
+  },
+  {
+   "piece": "larm",
+   "kind": "tube",
+   "from": [1.1, -25, -4.4],
+   "to": [1.1, -27.8, -4.4],
+   "r": 1.3,
+   "paint": "black",
+   "sides": 8
+  },
+  {
+   "piece": "rarm",
+   "kind": "tube",
+   "from": [-1.1, -25, -4.4],
+   "to": [-1.1, -27.8, -4.4],
+   "r": 1.3,
+   "paint": "black",
+   "sides": 8
+  },
+  {
+   "piece": "lthigh",
+   "kind": "tube",
+   "from": [4.2, -3, 5],
+   "to": [1.2, -11.5, 0],
+   "r": 1.1,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "rthigh",
+   "kind": "tube",
+   "from": [-4.2, -3, 5],
+   "to": [-1.2, -11.5, 0],
+   "r": 1.1,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "lleg",
+   "kind": "tube",
+   "from": [-3, -1, -8],
+   "to": [3.8, -1, -8],
+   "r": 1.5,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "rleg",
+   "kind": "tube",
+   "from": [3, -1, -8],
+   "to": [-3.8, -1, -8],
+   "r": 1.5,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "lleg",
+   "kind": "tube",
+   "from": [5, -1.6, 5.2],
+   "to": [6.3, -9.6, 5.2],
+   "r": 1.3,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "rleg",
+   "kind": "tube",
+   "from": [-5, -1.6, 5.2],
+   "to": [-6.3, -9.6, 5.2],
+   "r": 1.3,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "lleg",
+   "kind": "tube",
+   "from": [6.3, -9.6, 5.2],
+   "to": [7.4, -16.5, 5.2],
+   "r": 0.7,
+   "paint": "steel",
+   "sides": 8
+  },
+  {
+   "piece": "rleg",
+   "kind": "tube",
+   "from": [-6.3, -9.6, 5.2],
+   "to": [-7.4, -16.5, 5.2],
+   "r": 0.7,
+   "paint": "steel",
+   "sides": 8
+  },
+  {
+   "piece": "lleg",
+   "kind": "box",
+   "at": [2, -18.6, -12.6],
+   "size": [11.2, 1.8, 1.4],
+   "paint": "dark"
+  },
+  {
+   "piece": "rleg",
+   "kind": "box",
+   "at": [-2, -18.6, -12.6],
+   "size": [11.2, 1.8, 1.4],
+   "paint": "dark"
+  },
+  {
+   "piece": "lmissle2",
+   "kind": "box",
+   "at": [-0.25, 6, 0],
+   "size": [10.1, 1.8, 10.1],
+   "paint": "dark"
+  },
+  {
+   "piece": "rmissle2",
+   "kind": "box",
+   "at": [0.25, 6, 0],
+   "size": [10.1, 1.8, 10.1],
+   "paint": "dark"
+  },
+  {
+   "piece": "lmissle2",
+   "kind": "box",
+   "at": [-0.25, 21, 0],
+   "size": [8.8, 1.8, 8.8],
+   "paint": "dark"
+  },
+  {
+   "piece": "rmissle2",
+   "kind": "box",
+   "at": [0.25, 21, 0],
+   "size": [8.8, 1.8, 8.8],
+   "paint": "dark"
+  }
+ ]
+}

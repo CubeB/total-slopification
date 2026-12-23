@@ -1,0 +1,17 @@
+{"note":"Avenger: dark canopy, dorsal intake and engine deck, tailpipe collar, flap and rudder lines, missile rails under the wing roots.",
+ "off":{"winga":["plate"],"wingb":["plate"]},
+ "add":[
+  {"piece":"base","kind":"box","at":[0,4.4,-2.7],"size":[2.8,1.4,5],"paint":"black","taper":0.7,"turn":[32,0,0]},
+  {"piece":"base","kind":"box","at":[0,5.2,2.6],"size":[3,1.4,3],"paint":"dark","taper":0.8},
+  {"piece":"base","kind":"box","at":[0,5.3,1.1],"size":[2.2,0.8,0.5],"paint":"black"},
+  {"piece":"base","kind":"louvres","at":[0,4.95,7.6],"face":"+y","size":[3,4],"count":3,"paint":"dark"},
+  {"piece":"base","kind":"box","at":[0,4.3,13.6],"size":[3.8,0.8,1.2],"paint":"dark"},
+  {"piece":"base","kind":"box","at":[10.6,2.1,8.7],"size":[4.6,0.6,0.7],"paint":"black","mirror":true},
+  {"piece":"base","kind":"box","at":[10.4,2.4,0.4],"size":[2.4,0.9,4.4],"paint":"dark","taper":0.75,"mirror":true},
+  {"piece":"base","kind":"box","at":[6.8,1,-1.4],"size":[1.8,1.2,5.4],"paint":"dark","taper":0.8,"mirror":true},
+  {"piece":"base","kind":"tube","from":[6.8,0.5,-5],"to":[6.8,0.5,1.4],"r":0.7,"sides":8,"paint":"dark","mirror":true},
+  {"piece":"winga","kind":"box","at":[0.2,4.6,6.2],"size":[0.9,6.4,0.7],"paint":"black"},
+  {"piece":"wingb","kind":"box","at":[-0.2,4.6,6.2],"size":[0.9,6.4,0.7],"paint":"black"},
+  {"piece":"winga","kind":"box","at":[0.3,1.1,1.4],"size":[1.5,1.8,7],"paint":"dark","taper":0.7},
+  {"piece":"wingb","kind":"box","at":[-0.3,1.1,1.4],"size":[1.5,1.8,7],"paint":"dark","taper":0.7}
+ ]}

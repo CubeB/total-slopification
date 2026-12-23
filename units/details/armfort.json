@@ -1,0 +1,189 @@
+{
+ "off": {
+  "*": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    13.5,
+    16.6,
+    0.25
+   ],
+   "size": [
+    5.5,
+    1.3,
+    8
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    13.5,
+    29.9,
+    0.25
+   ],
+   "size": [
+    5.5,
+    1,
+    8
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    16,
+    23.2,
+    0.25
+   ],
+   "size": [
+    0.6,
+    6,
+    1.6
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    -13.5,
+    16.6,
+    0.25
+   ],
+   "size": [
+    5.5,
+    1.3,
+    8
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    -13.5,
+    29.9,
+    0.25
+   ],
+   "size": [
+    5.5,
+    1,
+    8
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    -16,
+    23.2,
+    0.25
+   ],
+   "size": [
+    0.6,
+    6,
+    1.6
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0.25,
+    16.6,
+    13.5
+   ],
+   "size": [
+    8,
+    1.3,
+    5.5
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0.25,
+    29.9,
+    13.5
+   ],
+   "size": [
+    8,
+    1,
+    5.5
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0.25,
+    23.2,
+    16
+   ],
+   "size": [
+    1.6,
+    6,
+    0.6
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0.25,
+    16.6,
+    -13.5
+   ],
+   "size": [
+    8,
+    1.3,
+    5.5
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0.25,
+    29.9,
+    -13.5
+   ],
+   "size": [
+    8,
+    1,
+    5.5
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0.25,
+    23.2,
+    -16
+   ],
+   "size": [
+    1.6,
+    6,
+    0.6
+   ],
+   "paint": "black"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "note": "Cobra: jacketed barrels with flash hiders, recoil cylinders under them, a slewing ring, cable trunks up the column, a cooler at the back of the gun house.",
+ "off": {"gun1": ["barrel", "drum"], "gun2": ["barrel", "drum"], "turret": ["drum", "barrel"], "turret2": ["barrel", "drum"]},
+ "add": [
+  {"piece": "gun1", "kind": "tube", "from": [-0.2, 0, -1.0], "to": [-0.2, 0, -8.6], "r": 1.7, "r2": 1.5, "paint": "steel"},
+  {"piece": "gun2", "kind": "tube", "from": [0.2, 0, -1.0], "to": [0.2, 0, -8.6], "r": 1.7, "r2": 1.5, "paint": "steel"},
+  {"piece": "gun1", "kind": "tube", "from": [0, -0.1, -18.2], "to": [0, -0.1, -20.6], "r": 1.05, "paint": "dark"},
+  {"piece": "gun2", "kind": "tube", "from": [0, -0.1, -18.2], "to": [0, -0.1, -20.6], "r": 1.05, "paint": "dark"},
+  {"piece": "gun1", "kind": "tube", "from": [0, -0.1, -18.9], "to": [0, -0.1, -20.8], "r": 0.65, "paint": "black"},
+  {"piece": "gun2", "kind": "tube", "from": [0, -0.1, -18.9], "to": [0, -0.1, -20.8], "r": 0.65, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [0, 23.8, 0.1], "to": [0, 27.8, 0.1], "r": 3.4, "sides": 12, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 9.2, 5.8], "size": [1.8, 9.0, 1.4], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 18.6, 4.4], "size": [1.8, 10.4, 1.4], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 13.4, 5.0], "size": [3.6, 1.8, 2.6], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 7.6, -4.2], "size": [2.8, 5.6, 1.0], "paint": "dark"},
+  {"piece": "turret2", "kind": "box", "at": [0, 3.6, 15.5], "size": [5.6, 2.8, 1.4], "paint": "dark", "taper": 0.85},
+  {"piece": "turret2", "kind": "louvres", "at": [0, 3.6, 16.2], "face": "+z", "size": [4.2, 1.8], "count": 3, "paint": "black"},
+  {"piece": "turret2", "kind": "box", "at": [8.5, 3.6, 5.8], "size": [2.6, 1.0, 5.6], "paint": "dark", "taper": 0.85, "mirror": true}
+ ]
+}

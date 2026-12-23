@@ -1,0 +1,18 @@
+{
+ "note": "Flakker: jacketed barrels with muzzle brakes, recoil cylinders, ammunition drums behind the breech, coolers on the cheeks.",
+ "off": {"Barrel1": ["barrel", "drum"], "Barrel2": ["barrel", "drum"], "YTurret": ["drum", "barrel"], "XTurret": ["drum"]},
+ "add": [
+  {"piece": "Barrel1", "kind": "tube", "from": [0.1, 0, -0.4], "to": [0.1, 0, -6.6], "r": 1.35, "paint": "steel"},
+  {"piece": "Barrel1", "kind": "tube", "from": [0.1, 0, -17.2], "to": [0.1, 0, -19.2], "r": 1.3, "paint": "dark"},
+  {"piece": "Barrel1", "kind": "tube", "from": [0.1, 0, -18.4], "to": [0.1, 0, -19.8], "r": 0.6, "paint": "black"},
+  {"piece": "Barrel2", "kind": "tube", "from": [-0.1, 0, -0.4], "to": [-0.1, 0, -6.6], "r": 1.35, "paint": "steel"},
+  {"piece": "Barrel2", "kind": "tube", "from": [-0.1, 0, -17.2], "to": [-0.1, 0, -19.2], "r": 1.3, "paint": "dark"},
+  {"piece": "Barrel2", "kind": "tube", "from": [-0.1, 0, -18.4], "to": [-0.1, 0, -19.8], "r": 0.6, "paint": "black"},
+  {"piece": "YTurret", "kind": "tube", "from": [4.5, 0, -2.8], "to": [4.5, 0, -10.4], "r": 0.85, "paint": "dark", "mirror": true},
+  {"piece": "XTurret", "kind": "box", "at": [0, 1.0, 6.2], "size": [9.6, 1.6, 3.0], "paint": "dark"},
+  {"piece": "XTurret", "kind": "tube", "from": [-4.6, 2.5, 6.2], "to": [-0.5, 2.5, 6.2], "r": 1.5, "paint": "steel", "sides": 10},
+  {"piece": "XTurret", "kind": "tube", "from": [0.5, 2.5, 6.2], "to": [4.6, 2.5, 6.2], "r": 1.5, "paint": "steel", "sides": 10},
+  {"piece": "XTurret", "kind": "box", "at": [10.0, 3.0, 0], "size": [2.4, 3.2, 4.4], "paint": "dark", "taper": 0.8, "mirror": true},
+  {"piece": "XTurret", "kind": "louvres", "at": [11.1, 2.8, 0], "face": "+x", "size": [2.8, 2.0], "count": 3, "paint": "black", "mirror": true}
+ ]
+}

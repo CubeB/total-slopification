@@ -1,0 +1,191 @@
+{
+ "note": "Missile silo: raised coaming and hinges round the hatch, blast door in front, intakes on the corners, vent wells on the deck, switchgear on the sides.",
+ "off": {},
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [12.1, 13.6, -3.2],
+   "size": [1.4, 1, 13.4],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [6.1, 13.6, -13.75],
+   "size": [13.4, 1, 1.4],
+   "paint": "dark",
+   "turn": [0, -30.3, 0],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [6.1, 13.6, 7.25],
+   "size": [13.4, 1, 1.4],
+   "paint": "dark",
+   "turn": [0, 30.3, 0],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [12.5, 14, -8.4],
+   "to": [12.5, 14, -5],
+   "r": 1.1,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [12.5, 14, -1.4],
+   "to": [12.5, 14, 2],
+   "r": 1.1,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [14.6, 13, -14.9],
+   "to": [14.6, 14, -14.9],
+   "r": 3.3,
+   "paint": "dark",
+   "sides": 12,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [14.6, 13.5, -14.9],
+   "to": [14.6, 14.2, -14.9],
+   "r": 2.3,
+   "paint": "black",
+   "sides": 12,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [14.6, 14.2, -14.9],
+   "size": [4.8, 0.6, 1.2],
+   "paint": "dark",
+   "turn": [0, -49.1, 0],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [0, 5.6, -22.9],
+   "size": [9.4, 10.4, 1.2],
+   "paint": "black",
+   "turn": [8.6, 0, 0]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [0, 5.3, -23.2],
+   "size": [7, 8.6, 1.2],
+   "paint": "dark",
+   "turn": [8.6, 0, 0]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [0, 11.4, -22.6],
+   "size": [10.6, 1.4, 2.6],
+   "paint": "dark",
+   "turn": [8.6, 0, 0]
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [8.4, 0.6, -23.6],
+   "to": [8.4, 12.6, -21.8],
+   "r": 0.9,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [19.5, 7.6, -16.2],
+   "size": [11, 6.6, 1],
+   "paint": "black",
+   "turn": [0, -49.1, 0],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [19.65, 9.6, -16.33],
+   "size": [10, 1.1, 1.2],
+   "paint": "dark",
+   "turn": [0, -49.1, 0],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [19.65, 7.6, -16.33],
+   "size": [10, 1.1, 1.2],
+   "paint": "dark",
+   "turn": [0, -49.1, 0],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [19.65, 5.6, -16.33],
+   "size": [10, 1.1, 1.2],
+   "paint": "dark",
+   "turn": [0, -49.1, 0],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [24.9, 6.4, 10.4],
+   "size": [1.2, 8, 6],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "louvres",
+   "at": [25.5, 7, 10.4],
+   "face": "+x",
+   "size": [4.4, 5],
+   "count": 3,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [0, 12.2, 16.4],
+   "size": [13, 1.4, 1.8],
+   "paint": "dark"
+  },
+  {
+   "piece": "missile",
+   "kind": "tube",
+   "from": [0, 19.6, 0],
+   "to": [0, 21, 0],
+   "r": 2.8,
+   "paint": "black",
+   "sides": 6
+  },
+  {
+   "piece": "lnchpad",
+   "kind": "tube",
+   "from": [-2.2, 0.2, -0.1],
+   "to": [-2.2, 1, -0.1],
+   "r": 4,
+   "paint": "dark",
+   "sides": 12
+  }
+ ]
+}

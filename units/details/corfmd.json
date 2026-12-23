@@ -1,0 +1,23 @@
+{
+ "note": "Fortitude: coolant tanks and feed pipes on the two plain corners, steps at the two marked doors, wall vents, roof vents and a tracking mast. The missile's side of the roof stays clear.",
+ "off": {"base": ["plate"]},
+ "add": [
+  {"piece": "base", "kind": "box", "at": [17.4, 6.4, -17.4], "size": [10.5, 1.2, 6.0], "turn": [0, -45, 0], "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [14.3, 8.7, -20.5], "to": [20.5, 8.7, -14.3], "r": 2.4, "sides": 10, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-17.4, 6.4, 17.4], "size": [10.5, 1.2, 6.0], "turn": [0, -45, 0], "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [-14.3, 8.7, 20.5], "to": [-20.5, 8.7, 14.3], "r": 2.4, "sides": 10, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [17.4, 8.7, -17.4], "to": [9.6, 8.7, -9.6], "r": 1.1, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-17.4, 8.7, 17.4], "to": [-9.6, 8.7, 9.6], "r": 1.1, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [9.9, 17.5, -9.9], "size": [5.0, 23.0, 1.6], "turn": [0, -45, 0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-9.9, 17.5, 9.9], "size": [5.0, 23.0, 1.6], "turn": [0, -45, 0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [12.0, 6.4, 12.0], "size": [7.0, 1.2, 5.0], "turn": [0, 45, 0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [-12.0, 6.4, -12.0], "size": [7.0, 1.2, 5.0], "turn": [0, 45, 0], "paint": "dark"},
+  {"piece": "base", "kind": "louvres", "at": [0, 24.5, 13.9], "face": "+z", "size": [6.5, 5.0], "count": 4, "paint": "black"},
+  {"piece": "base", "kind": "louvres", "at": [0, 24.5, -13.9], "face": "-z", "size": [6.5, 5.0], "count": 4, "paint": "black"},
+  {"piece": "base", "kind": "louvres", "at": [13.9, 24.5, 0], "face": "+x", "size": [6.5, 5.0], "count": 4, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [8.0, 30.3, 8.0], "size": [5.0, 1.2, 3.2], "turn": [0, 45, 0], "paint": "dark", "taper": 0.85},
+  {"piece": "base", "kind": "box", "at": [8.0, 30.6, -8.0], "size": [4.2, 1.8, 3.4], "turn": [0, -45, 0], "paint": "dark", "taper": 0.8},
+  {"piece": "base", "kind": "tube", "from": [8.0, 31, -8.0], "to": [8.0, 36.5, -8.0], "r": 0.6, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [8.0, 36.6, -8.0], "size": [4.4, 2.0, 1.2], "turn": [0, -45, 0], "paint": "dark"}
+ ]
+}

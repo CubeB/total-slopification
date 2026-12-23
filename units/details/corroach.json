@@ -1,0 +1,303 @@
+{
+ "note": "legs given their width back, charge canisters along the sides, a trigger roller in the nose and a vent behind",
+ "off": {
+  "base": [
+   "plate"
+  ],
+  "*": [
+   "drum"
+  ]
+ },
+ "add": [
+  {
+   "piece": "lega1",
+   "kind": "tube",
+   "from": [
+    0.2,
+    0,
+    -0.05
+   ],
+   "to": [
+    -2,
+    0.95,
+    -0.95
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "lega2",
+   "kind": "tube",
+   "from": [
+    0.2,
+    0,
+    -0.05
+   ],
+   "to": [
+    -2,
+    1.4,
+    -0.05
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "lega3",
+   "kind": "tube",
+   "from": [
+    0.2,
+    0,
+    0
+   ],
+   "to": [
+    -2,
+    1.4,
+    0
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "lega4",
+   "kind": "tube",
+   "from": [
+    0.2,
+    0,
+    0.05
+   ],
+   "to": [
+    -2,
+    -0.95,
+    0.95
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "lega5",
+   "kind": "tube",
+   "from": [
+    0.2,
+    0,
+    0.05
+   ],
+   "to": [
+    -2,
+    -1.4,
+    0.05
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "lega6",
+   "kind": "tube",
+   "from": [
+    0.2,
+    0,
+    0
+   ],
+   "to": [
+    -2,
+    -1.4,
+    0
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "legb1",
+   "kind": "tube",
+   "from": [
+    -0.2,
+    0,
+    -0.05
+   ],
+   "to": [
+    2,
+    0.95,
+    -0.95
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "legb2",
+   "kind": "tube",
+   "from": [
+    -0.2,
+    0,
+    -0.05
+   ],
+   "to": [
+    2,
+    1.4,
+    -0.05
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "legb3",
+   "kind": "tube",
+   "from": [
+    -0.2,
+    0,
+    0
+   ],
+   "to": [
+    2,
+    1.4,
+    0
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "legb4",
+   "kind": "tube",
+   "from": [
+    -0.2,
+    0,
+    0.05
+   ],
+   "to": [
+    2,
+    -0.95,
+    0.95
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "legb5",
+   "kind": "tube",
+   "from": [
+    -0.2,
+    0,
+    0.05
+   ],
+   "to": [
+    2,
+    -1.4,
+    0.05
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "legb6",
+   "kind": "tube",
+   "from": [
+    -0.2,
+    0,
+    0
+   ],
+   "to": [
+    2,
+    -1.4,
+    0
+   ],
+   "r": 0.45,
+   "paint": "steel",
+   "r2": 0.4,
+   "sides": 6
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    4.8,
+    2.8,
+    -2.1
+   ],
+   "to": [
+    4.8,
+    2.8,
+    3.7
+   ],
+   "r": 0.6,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -1.5,
+    3.1,
+    -5.2
+   ],
+   "to": [
+    1.5,
+    3.1,
+    -5.2
+   ],
+   "r": 0.7,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    4.3,
+    6.6
+   ],
+   "size": [
+    3.2,
+    0.7,
+    2.4
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "turn": [
+    45,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    4.55,
+    6.85
+   ],
+   "size": [
+    2,
+    0.5,
+    1
+   ],
+   "paint": "black",
+   "turn": [
+    45,
+    0,
+    0
+   ]
+  }
+ ]
+}

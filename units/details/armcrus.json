@@ -1,0 +1,570 @@
+{
+ "note": "winch and hatch forward, ventilators, funnels, stern launchers, radar; grille, lockers and barrel jackets on the turret",
+ "off": {
+  "base": [
+   "barrel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -2.2,
+    15.3,
+    -24
+   ],
+   "to": [
+    2.6,
+    15.3,
+    -24
+   ],
+   "r": 1.3,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -2.7,
+    15,
+    -24
+   ],
+   "size": [
+    1,
+    2.6,
+    3
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    3.1,
+    15,
+    -24
+   ],
+   "size": [
+    1,
+    2.6,
+    3
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0.2,
+    14.3,
+    -19.4
+   ],
+   "size": [
+    6,
+    1,
+    3.4
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    4.4,
+    13.8,
+    20.6
+   ],
+   "to": [
+    4.4,
+    20.4,
+    22.4
+   ],
+   "r": 1.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -4.0,
+    13.8,
+    20.6
+   ],
+   "to": [
+    -4.0,
+    20.4,
+    22.4
+   ],
+   "r": 1.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    4.4,
+    20.3,
+    22.4
+   ],
+   "to": [
+    4.4,
+    21.0,
+    22.6
+   ],
+   "r": 1.05,
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -4.0,
+    20.3,
+    22.4
+   ],
+   "to": [
+    -4.0,
+    21.0,
+    22.6
+   ],
+   "r": 1.05,
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    0,
+    18,
+    34.2
+   ],
+   "to": [
+    0,
+    21.6,
+    34.2
+   ],
+   "r": 0.8,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    22.2,
+    34.2
+   ],
+   "size": [
+    6.4,
+    1.8,
+    1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    10.6,
+    14.4,
+    30.5
+   ],
+   "size": [
+    3.8,
+    1.2,
+    6.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    9.6,
+    15.9,
+    25.5
+   ],
+   "to": [
+    9.6,
+    15.9,
+    35
+   ],
+   "r": 1.0,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    11.6,
+    15.9,
+    25.5
+   ],
+   "to": [
+    11.6,
+    15.9,
+    35
+   ],
+   "r": 1.0,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    10.8,
+    15.0,
+    3
+   ],
+   "size": [
+    3,
+    2.4,
+    5
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    10.8,
+    15.1,
+    0.4
+   ],
+   "size": [
+    2,
+    1.3,
+    0.8
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    20.1,
+    7.6,
+    5.7
+   ],
+   "size": [
+    1,
+    1.1,
+    19.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    15.7,
+    7.6,
+    33.4
+   ],
+   "size": [
+    1,
+    1.1,
+    18.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    8.5,
+    3.4,
+    6.6
+   ],
+   "size": [
+    1.6,
+    4,
+    5.4
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -10.2,
+    14.4,
+    30.5
+   ],
+   "size": [
+    3.8,
+    1.2,
+    6.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -9.2,
+    15.9,
+    25.5
+   ],
+   "to": [
+    -9.2,
+    15.9,
+    35
+   ],
+   "r": 1.0,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -11.2,
+    15.9,
+    25.5
+   ],
+   "to": [
+    -11.2,
+    15.9,
+    35
+   ],
+   "r": 1.0,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -10.4,
+    15.0,
+    3
+   ],
+   "size": [
+    3,
+    2.4,
+    5
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -10.4,
+    15.1,
+    0.4
+   ],
+   "size": [
+    2,
+    1.3,
+    0.8
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -19.7,
+    7.6,
+    5.7
+   ],
+   "size": [
+    1,
+    1.1,
+    19.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -15.3,
+    7.6,
+    33.4
+   ],
+   "size": [
+    1,
+    1.1,
+    18.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    -8.1,
+    3.4,
+    6.6
+   ],
+   "size": [
+    1.6,
+    4,
+    5.4
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    7.4,
+    6.4,
+    -37.2
+   ],
+   "size": [
+    3.6,
+    3,
+    1.2
+   ],
+   "paint": "black",
+   "turn": [
+    0,
+    -61.2,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -6.5,
+    6.4,
+    -37.2
+   ],
+   "size": [
+    3.6,
+    3,
+    1.2
+   ],
+   "paint": "black",
+   "turn": [
+    0,
+    63.9,
+    0
+   ]
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    -3.4,
+    10.7,
+    5.4
+   ],
+   "size": [
+    5,
+    1.1,
+    4.6
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "turn": [
+    11,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    0.2,
+    3.8,
+    10.6
+   ],
+   "size": [
+    9,
+    4.4,
+    1.2
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    0.2,
+    2.6,
+    11.1
+   ],
+   "size": [
+    7.4,
+    0.7,
+    0.6
+   ],
+   "paint": "steel"
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    0.2,
+    3.9,
+    11.1
+   ],
+   "size": [
+    7.4,
+    0.7,
+    0.6
+   ],
+   "paint": "steel"
+  },
+  {
+   "piece": "turret",
+   "kind": "box",
+   "at": [
+    0.2,
+    5.2,
+    11.1
+   ],
+   "size": [
+    7.4,
+    0.7,
+    0.6
+   ],
+   "paint": "steel"
+  },
+  {
+   "piece": "barrel1",
+   "kind": "tube",
+   "from": [
+    0.1,
+    -0.1,
+    -0.2
+   ],
+   "to": [
+    0.1,
+    -0.1,
+    -3.2
+   ],
+   "r": 2.5,
+   "paint": "dark",
+   "r2": 2.2
+  },
+  {
+   "piece": "barrel2",
+   "kind": "tube",
+   "from": [
+    -0.1,
+    -0.1,
+    -0.2
+   ],
+   "to": [
+    -0.1,
+    -0.1,
+    -3.2
+   ],
+   "r": 2.5,
+   "paint": "dark",
+   "r2": 2.2
+  }
+ ]
+}

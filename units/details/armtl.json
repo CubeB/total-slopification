@@ -1,0 +1,12 @@
+{"note": "Torpedo launcher: turntable hub and radial braces, tie-down pads and pipes on the float ring, breech housing and compressed-air bottles on the tube.",
+ "add": [
+  {"piece": "base", "kind": "tube", "from": [0, 15.2, 0], "to": [0, 16.3, 0], "r": 1.2, "r2": 1.0, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [5.4, 13.0, 0], "size": [6.6, 1.2, 1.8], "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [0, 13.0, -5.3], "size": [1.8, 1.2, 6.0], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [7.0, 15.45, -6.7], "size": [3.4, 0.7, 1.6], "turn": [0, -45, 0], "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [7.0, 15.45, 6.7], "size": [3.4, 0.7, 1.6], "turn": [0, 45, 0], "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [10.2, 16.0, -3.2], "to": [10.2, 16.0, 3.2], "r": 0.8, "paint": "dark", "mirror": true},
+  {"piece": "gun", "kind": "box", "at": [0, 0.0, 6.0], "size": [3.4, 1.0, 7.0], "taper": 0.8, "paint": "dark"},
+  {"piece": "gun", "kind": "tube", "from": [4.1, -2.6, 1.8], "to": [4.1, -2.6, 9.6], "r": 1.0, "paint": "dark", "mirror": true},
+  {"piece": "gun", "kind": "box", "at": [4.0, -2.6, 5.7], "size": [2.6, 2.6, 1.2], "paint": "steel", "mirror": true}
+ ]}

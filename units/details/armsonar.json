@@ -1,0 +1,222 @@
+{
+ "off": {
+  "bouy": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -0.1,
+    5.8,
+    0.2
+   ],
+   "to": [
+    -0.1,
+    7.4,
+    0.2
+   ],
+   "r": 5.9,
+   "sides": 12,
+   "r2": 5.4,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -0.1,
+    18.2,
+    0
+   ],
+   "to": [
+    -0.1,
+    19.3,
+    0
+   ],
+   "r": 3.9,
+   "sides": 12,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    0,
+    36,
+    0
+   ],
+   "to": [
+    0,
+    37.1,
+    0
+   ],
+   "r": 2.2,
+   "paint": "steel"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    10,
+    3.6,
+    0.1
+   ],
+   "size": [
+    4.4,
+    2,
+    4.4
+   ],
+   "taper": 0.8,
+   "turn": [
+    0,
+    0,
+    -28
+   ],
+   "mirror": true,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    5,
+    6.6,
+    0.1
+   ],
+   "to": [
+    9,
+    4.6,
+    0.1
+   ],
+   "r": 0.8,
+   "mirror": true,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    11.5,
+    3.1,
+    0.1
+   ],
+   "to": [
+    14.6,
+    1.5,
+    0.1
+   ],
+   "r": 0.8,
+   "mirror": true,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    10.6,
+    5
+   ],
+   "size": [
+    2.6,
+    4.4,
+    0.9
+   ],
+   "turn": [
+    -9,
+    0,
+    0
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    10.6,
+    -4.6
+   ],
+   "size": [
+    2.6,
+    4.4,
+    0.9
+   ],
+   "turn": [
+    9,
+    0,
+    0
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "bouy",
+   "kind": "tube",
+   "from": [
+    -0.15,
+    26.3,
+    0.15
+   ],
+   "to": [
+    -0.15,
+    27.8,
+    0.15
+   ],
+   "r": 9.2,
+   "sides": 12,
+   "paint": "dark"
+  },
+  {
+   "piece": "bouy",
+   "kind": "box",
+   "at": [
+    9,
+    27.05,
+    0.15
+   ],
+   "size": [
+    1.4,
+    3.4,
+    3
+   ],
+   "taper": 0.8,
+   "mirror": true,
+   "paint": "steel"
+  },
+  {
+   "piece": "bouy",
+   "kind": "box",
+   "at": [
+    -0.15,
+    27.05,
+    9.2
+   ],
+   "size": [
+    3,
+    3.4,
+    1.4
+   ],
+   "taper": 0.8,
+   "paint": "steel"
+  },
+  {
+   "piece": "bouy",
+   "kind": "box",
+   "at": [
+    -0.15,
+    27.05,
+    -8.9
+   ],
+   "size": [
+    3,
+    3.4,
+    1.4
+   ],
+   "taper": 0.8,
+   "paint": "steel"
+  }
+ ]
+}

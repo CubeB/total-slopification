@@ -1,0 +1,23 @@
+{"note": "Spider: hip housings, a dorsal conduit from the cab to the abdomen, power-pack grilles, a sensor nose, and a muzzle collar and cooling jacket for each paralyser barrel.",
+ "off": {"leg1":["barrel"],"leg2":["barrel"],"leg3":["barrel"],"leg4":["barrel"],"leg5":["barrel"],"leg6":["barrel"]},
+ "add": [
+  {"piece":"base","kind":"tube","from":[7.1,10,1.9],"to":[7.1,11.6,1.9],"r":1.35,"r2":1.15,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"tube","from":[7.1,10,-3],"to":[7.1,11.6,-3],"r":1.35,"r2":1.15,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"tube","from":[7.1,10,-7.9],"to":[7.1,11.6,-7.9],"r":1.35,"r2":1.15,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"box","at":[0,13.2,1.8],"size":[4.4,1.6,3.4],"taper":0.85,"paint":"dark"},
+  {"piece":"base","kind":"box","at":[0,7.9,-22.9],"size":[3.2,1.6,2],"taper":0.8,"paint":"black"},
+  {"piece":"base","kind":"box","at":[0,15.6,22.4],"size":[7,4,1.4],"taper":0.9,"turn":[-26,0,0],"paint":"dark"},
+  {"piece":"barrel1","kind":"box","at":[0,0,-2],"size":[1.7,1.7,3.4],"paint":"dark"},
+  {"piece":"barrel2","kind":"box","at":[0,0,-2],"size":[1.7,1.7,3.4],"paint":"dark"},
+  {"piece":"turret","kind":"box","at":[3.9,1.3,-1.2],"size":[1.2,1.8,4],"taper":0.8,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"box","at":[7,9.9,-3.4],"size":[2.6,1.1,13.4],"paint":"dark","mirror":true},
+  {"piece":"base","kind":"box","at":[0,15.16,23.49],"size":[5.2,0.6,0.6],"turn":[-26,0,0],"paint":"black"},
+  {"piece":"base","kind":"box","at":[0,16.2,23],"size":[5.2,0.6,0.6],"turn":[-26,0,0],"paint":"black"},
+  {"piece":"base","kind":"box","at":[0,17.23,22.51],"size":[5.2,0.6,0.6],"turn":[-26,0,0],"paint":"black"},
+  {"piece":"leg1","kind":"tube","from":[-10.55,5.8,8.95],"to":[-12.05,5.8,6.55],"r":0.8,"paint":"dark"},
+  {"piece":"leg4","kind":"tube","from":[10.55,5.8,8.95],"to":[12.05,5.8,6.55],"r":0.8,"paint":"dark"},
+  {"piece":"leg2","kind":"tube","from":[-13.5,5.8,-1.5],"to":[-13.5,5.8,1.3],"r":0.8,"paint":"dark"},
+  {"piece":"leg5","kind":"tube","from":[13.5,5.8,-1.5],"to":[13.5,5.8,1.3],"r":0.8,"paint":"dark"},
+  {"piece":"leg3","kind":"tube","from":[-12.05,5.8,-6.55],"to":[-10.55,5.8,-8.95],"r":0.8,"paint":"dark"},
+  {"piece":"leg6","kind":"tube","from":[12.05,5.8,-6.55],"to":[10.55,5.8,-8.95],"r":0.8,"paint":"dark"}
+ ]}

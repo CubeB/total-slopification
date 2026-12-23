@@ -1,0 +1,362 @@
+{
+ "off": {
+  "*": [
+   "drum"
+  ],
+  "head": [
+   "barrel",
+   "drum"
+  ],
+  "Ldish": [
+   "plate",
+   "drum",
+   "barrel"
+  ],
+  "Rdish": [
+   "plate",
+   "drum",
+   "barrel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    0,
+    6.3,
+    -6.9
+   ],
+   "size": [
+    3.6,
+    0.9,
+    1.1
+   ],
+   "paint": "black",
+   "turn": [
+    -53,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "head",
+   "kind": "tube",
+   "from": [
+    -3.4,
+    0.8,
+    2.9
+   ],
+   "to": [
+    -3.4,
+    4.8,
+    2.9
+   ],
+   "r": 0.9,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "head",
+   "kind": "box",
+   "at": [
+    0,
+    -1.9,
+    0
+   ],
+   "size": [
+    5.4,
+    1.2,
+    3.4
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "Ldish",
+   "kind": "tube",
+   "from": [
+    0.1,
+    0,
+    -0.2
+   ],
+   "to": [
+    1.7,
+    0,
+    -0.2
+   ],
+   "r": 1.6,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "Ldish",
+   "kind": "box",
+   "at": [
+    5.4,
+    4.4,
+    -1.45
+   ],
+   "size": [
+    1.1,
+    4.0,
+    0.8
+   ],
+   "paint": "dark",
+   "turn": [
+    -29,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Ldish",
+   "kind": "box",
+   "at": [
+    5.4,
+    -4.3,
+    -1.45
+   ],
+   "size": [
+    1.1,
+    4.0,
+    0.8
+   ],
+   "paint": "dark",
+   "turn": [
+    29,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Ldish",
+   "kind": "box",
+   "at": [
+    5.4,
+    0.1,
+    -1.2
+   ],
+   "size": [
+    3.4,
+    1.2,
+    0.9
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "Lthigh",
+   "kind": "tube",
+   "from": [
+    1.6,
+    -0.6,
+    0.2
+   ],
+   "to": [
+    2.9,
+    -0.6,
+    0.2
+   ],
+   "r": 1.4,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "Lshin",
+   "kind": "box",
+   "at": [
+    -0.7,
+    1.0,
+    0.1
+   ],
+   "size": [
+    4.6,
+    1.0,
+    5.2
+   ],
+   "paint": "black",
+   "taper": 0.9
+  },
+  {
+   "piece": "Lshin",
+   "kind": "box",
+   "at": [
+    -0.9,
+    0.0,
+    -4.05
+   ],
+   "size": [
+    3.8,
+    0.9,
+    1.8
+   ],
+   "paint": "dark",
+   "turn": [
+    -45,
+    0,
+    0
+   ],
+   "taper": 0.85
+  },
+  {
+   "piece": "Lfoot",
+   "kind": "box",
+   "at": [
+    0.1,
+    -3.2,
+    1.1
+   ],
+   "size": [
+    4.2,
+    1.8,
+    1.4
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "Rdish",
+   "kind": "tube",
+   "from": [
+    -0.1,
+    0,
+    -0.2
+   ],
+   "to": [
+    -1.7,
+    0,
+    -0.2
+   ],
+   "r": 1.6,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "Rdish",
+   "kind": "box",
+   "at": [
+    -5.4,
+    4.4,
+    -1.45
+   ],
+   "size": [
+    1.1,
+    4.0,
+    0.8
+   ],
+   "paint": "dark",
+   "turn": [
+    -29,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Rdish",
+   "kind": "box",
+   "at": [
+    -5.4,
+    -4.3,
+    -1.45
+   ],
+   "size": [
+    1.1,
+    4.0,
+    0.8
+   ],
+   "paint": "dark",
+   "turn": [
+    29,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Rdish",
+   "kind": "box",
+   "at": [
+    -5.4,
+    0.1,
+    -1.2
+   ],
+   "size": [
+    3.4,
+    1.2,
+    0.9
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "Rthigh",
+   "kind": "tube",
+   "from": [
+    -1.6,
+    -0.6,
+    0.2
+   ],
+   "to": [
+    -2.9,
+    -0.6,
+    0.2
+   ],
+   "r": 1.4,
+   "sides": 8,
+   "paint": "dark"
+  },
+  {
+   "piece": "Rshin",
+   "kind": "box",
+   "at": [
+    0.7,
+    1.0,
+    0.1
+   ],
+   "size": [
+    4.6,
+    1.0,
+    5.2
+   ],
+   "paint": "black",
+   "taper": 0.9
+  },
+  {
+   "piece": "Rshin",
+   "kind": "box",
+   "at": [
+    0.9,
+    0.0,
+    -4.05
+   ],
+   "size": [
+    3.8,
+    0.9,
+    1.8
+   ],
+   "paint": "dark",
+   "turn": [
+    -45,
+    0,
+    0
+   ],
+   "taper": 0.85
+  },
+  {
+   "piece": "Rfoot",
+   "kind": "box",
+   "at": [
+    -0.1,
+    -3.2,
+    1.1
+   ],
+   "size": [
+    4.2,
+    1.8,
+    1.4
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  }
+ ]
+}

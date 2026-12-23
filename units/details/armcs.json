@@ -1,0 +1,367 @@
+{
+ "off": {
+  "nano": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0.4,
+    7.7,
+    -22.6
+   ],
+   "size": [
+    7.5,
+    0.9,
+    4.6
+   ],
+   "paint": "dark",
+   "taper": 0.9
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -1.8,
+    8.4,
+    -27.4
+   ],
+   "to": [
+    2.6,
+    8.4,
+    -27.4
+   ],
+   "r": 1.2,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0.4,
+    7.6,
+    -33.4
+   ],
+   "size": [
+    1.6,
+    1,
+    4.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -6.6,
+    13.8,
+    -10.2
+   ],
+   "to": [
+    -6.6,
+    18.2,
+    -10.2
+   ],
+   "r": 0.8,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -6.6,
+    17.4,
+    -10.5
+   ],
+   "size": [
+    5,
+    1.3,
+    1.2
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "louvres",
+   "at": [
+    10.3,
+    9.7,
+    -10.6
+   ],
+   "face": "+x",
+   "size": [
+    2.8,
+    3.6
+   ],
+   "count": 3,
+   "paint": "dark",
+   "mirror": 0.5
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    8.6,
+    8.5,
+    -3.8
+   ],
+   "size": [
+    3.6,
+    2.4,
+    5
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "mirror": 0.3
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    8.4,
+    7.3,
+    32
+   ],
+   "to": [
+    8.4,
+    11.4,
+    33.2
+   ],
+   "r": 1.5,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": 0.3
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    8.4,
+    11.0,
+    33.08
+   ],
+   "to": [
+    8.4,
+    11.8,
+    33.32
+   ],
+   "r": 1.1,
+   "paint": "black",
+   "sides": 8,
+   "mirror": 0.3
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -2.4,
+    8.4,
+    37.7
+   ],
+   "to": [
+    3.0,
+    8.4,
+    37.7
+   ],
+   "r": 1.1,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    15.9,
+    5.7,
+    4.1
+   ],
+   "size": [
+    1.2,
+    1.3,
+    16.4
+   ],
+   "paint": "dark",
+   "mirror": 0.35
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    15.1,
+    5.7,
+    20.2
+   ],
+   "size": [
+    1.2,
+    1.3,
+    16.4
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    -5.6,
+    0
+   ],
+   "mirror": 0.35
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    11.2,
+    8,
+    2.6
+   ],
+   "to": [
+    8.4,
+    16.3,
+    2.6
+   ],
+   "r": 0.7,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": 0.2
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    11.2,
+    8,
+    14.5
+   ],
+   "to": [
+    8.4,
+    16.3,
+    14.5
+   ],
+   "r": 0.7,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": 0.2
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    11.2,
+    8,
+    26.4
+   ],
+   "to": [
+    8.4,
+    16.3,
+    26.4
+   ],
+   "r": 0.7,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": 0.2
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0.2,
+    17.9,
+    28.0
+   ],
+   "size": [
+    10,
+    2.6,
+    0.8
+   ],
+   "paint": "dark",
+   "taper": 0.45
+  },
+  {
+   "piece": "door1",
+   "kind": "box",
+   "at": [
+    7.7,
+    2.75,
+    -0.5
+   ],
+   "size": [
+    1.5,
+    0.7,
+    26.8
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "door1",
+   "kind": "tube",
+   "from": [
+    0.1,
+    0.1,
+    -13.8
+   ],
+   "to": [
+    0.1,
+    0.1,
+    12.8
+   ],
+   "r": 0.75,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "door2",
+   "kind": "tube",
+   "from": [
+    -0.1,
+    0.1,
+    -13.8
+   ],
+   "to": [
+    -0.1,
+    0.1,
+    12.8
+   ],
+   "r": 0.75,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "arm",
+   "kind": "tube",
+   "from": [
+    1.8,
+    -0.5,
+    2
+   ],
+   "to": [
+    1.8,
+    0.5,
+    12
+   ],
+   "r": 0.6,
+   "paint": "steel",
+   "sides": 8,
+   "mirror": -0.05
+  },
+  {
+   "piece": "nano",
+   "kind": "tube",
+   "from": [
+    0.4,
+    4.75,
+    -5.8
+   ],
+   "to": [
+    0.4,
+    4.8,
+    -4.2
+   ],
+   "r": 2.4,
+   "paint": "dark",
+   "sides": 8
+  }
+ ]
+}

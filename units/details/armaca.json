@@ -1,0 +1,21 @@
+{"note": "Construction aircraft: cockpit slit, chin nanolathe nozzle, sponson intakes, engine deck vents, twin exhausts, wing flaps.",
+ "off": {"base": ["plate"]},
+ "add": [
+  {"piece": "base", "kind": "box", "at": [0, 7.5, -16.1], "size": [4.6, 1.5, 0.9], "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [0, 7.5, -16.4], "size": [3.6, 0.7, 0.8], "paint": "glass"},
+  {"piece": "base", "kind": "box", "at": [0, 9.4, -7], "size": [1.5, 1.2, 9], "taper": 0.6, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [2.7, 8.25, 9.2], "size": [4.2, 0.8, 6], "turn": [0, 0, -27.4], "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [2.8, 8.5, 7.4], "size": [3.2, 0.9, 1.0], "turn": [0, 0, -27.4], "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [2.8, 8.5, 9.2], "size": [3.2, 0.9, 1.0], "turn": [0, 0, -27.4], "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [2.8, 8.5, 11], "size": [3.2, 0.9, 1.0], "turn": [0, 0, -27.4], "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [5.3, 6.8, -15.4], "to": [5.3, 6.8, 13.4], "r": 0.5, "sides": 6, "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [5.1, 3.6, -15.6], "size": [1.2, 6.2, 1.2], "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [6.9, 2.3, -13.1], "size": [4.2, 2.6, 0.9], "turn": [0, -60, 0], "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "box", "at": [7.0, 2.3, -13.2], "size": [3.2, 1.6, 1.1], "turn": [0, -60, 0], "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [4.4, 3.8, 13], "to": [4.4, 3.8, 16.6], "r": 1.7, "r2": 1.4, "paint": "dark", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [4.4, 3.8, 16], "to": [4.4, 3.8, 16.7], "r": 1.0, "paint": "black", "mirror": true},
+  {"piece": "base", "kind": "tube", "from": [-0.1, 1.6, -21.6], "to": [-0.1, 1.6, -24.4], "r": 1.2, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [-0.1, 1.6, -23], "to": [-0.1, 1.6, -24.5], "r": 0.7, "paint": "black"},
+  {"piece": "wing1", "kind": "box", "at": [-6.5, -0.1, 4.7], "size": [9, 1.8, 1.2], "turn": [0, -16, 0], "paint": "dark"},
+  {"piece": "wing2", "kind": "box", "at": [6.5, -0.1, 4.7], "size": [9, 1.8, 1.2], "turn": [0, 16, 0], "paint": "dark"}
+ ]}

@@ -1,0 +1,22 @@
+{
+ "off": {"*": ["plate", "drum", "barrel"]},
+ "add": [
+  {"piece": "ssbutt", "kind": "box", "at": [4.35, 6.7, 6], "size": [8.4, 1.0, 1.9], "paint": "steel", "turn": [-10, 0, -20], "taper": 0.85, "mirror": true},
+  {"piece": "ssbutt", "kind": "box", "at": [4.25, 7.38, 9.6], "size": [8.2, 1.0, 1.9], "paint": "steel", "turn": [-10, 0, -20], "taper": 0.85, "mirror": true},
+  {"piece": "ssbutt", "kind": "box", "at": [3.35, 8.31, 13], "size": [6.4, 1.0, 1.9], "paint": "steel", "turn": [-10, 0, -20], "taper": 0.85, "mirror": true},
+  {"piece": "sshead", "kind": "box", "at": [0, 4.85, -2.9], "size": [1.8, 1.2, 5.4], "paint": "light", "turn": [-20.5, 0, 0], "taper": 0.6},
+  {"piece": "sshead", "kind": "box", "at": [3.9, 4.55, -3.3], "size": [4.2, 0.9, 1.3], "paint": "light", "turn": [-20, -28, -12], "taper": 0.7, "mirror": true},
+  {"piece": "ssmidarm4", "kind": "tube", "from": [0.29, -0.2, -0.15], "to": [3.42, -2.4, -1.8], "r": 1.0, "paint": "dark", "r2": 0.7, "sides": 6},
+  {"piece": "ssbotarm4", "kind": "tube", "from": [0.97, 2.29, -0.45], "to": [0.22, -2.0, -0.12], "r": 0.42, "paint": "dark", "r2": 1.0, "sides": 6},
+  {"piece": "ssmidarm1", "kind": "tube", "from": [-0.29, -0.2, -0.15], "to": [-3.42, -2.4, -1.8], "r": 1.0, "paint": "dark", "r2": 0.7, "sides": 6},
+  {"piece": "ssbotarm1", "kind": "tube", "from": [-0.97, 2.29, -0.45], "to": [-0.22, -2.0, -0.12], "r": 0.42, "paint": "dark", "r2": 1.0, "sides": 6},
+  {"piece": "ssmidarm5", "kind": "tube", "from": [0.32, -0.2, 0.0], "to": [3.84, -2.4, 0.0], "r": 1.0, "paint": "dark", "r2": 0.7, "sides": 6},
+  {"piece": "ssbotarm5", "kind": "tube", "from": [1.06, 2.29, 0.0], "to": [0.23, -2.0, 0.0], "r": 0.42, "paint": "dark", "r2": 1.0, "sides": 6},
+  {"piece": "ssmidarm2", "kind": "tube", "from": [-0.32, -0.2, 0.0], "to": [-3.84, -2.4, 0.0], "r": 1.0, "paint": "dark", "r2": 0.7, "sides": 6},
+  {"piece": "ssbotarm2", "kind": "tube", "from": [-1.06, 2.29, 0.0], "to": [-0.23, -2.0, 0.0], "r": 0.42, "paint": "dark", "r2": 1.0, "sides": 6},
+  {"piece": "ssmidarm6", "kind": "tube", "from": [0.28, -0.2, 0.16], "to": [3.3, -2.4, 1.86], "r": 1.0, "paint": "dark", "r2": 0.7, "sides": 6},
+  {"piece": "ssbotarm6", "kind": "tube", "from": [0.89, 2.29, 0.53], "to": [0.2, -2.0, 0.1], "r": 0.42, "paint": "dark", "r2": 1.0, "sides": 6},
+  {"piece": "ssmidarm3", "kind": "tube", "from": [-0.28, -0.2, 0.16], "to": [-3.3, -2.4, 1.86], "r": 1.0, "paint": "dark", "r2": 0.7, "sides": 6},
+  {"piece": "ssbotarm3", "kind": "tube", "from": [-0.89, 2.29, 0.53], "to": [-0.2, -2.0, 0.1], "r": 0.42, "paint": "dark", "r2": 1.0, "sides": 6}
+ ]
+}

@@ -1,0 +1,13 @@
+{"add": [
+  {"piece":"base","kind":"box","at":[9,9,-16.6],"size":[8,1.9,3.6],"turn":[0,35,0],"taper":0.72,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"box","at":[11,9,16],"size":[7,1.9,3.6],"turn":[0,-45,0],"taper":0.72,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"louvres","at":[17,8.4,0.8],"face":"+y","size":[2.4,7],"count":4,"paint":"black","mirror":true},
+  {"piece":"base","kind":"tube","from":[4.6,10.4,18.4],"to":[4.6,10.4,22.6],"r":1.5,"sides":8,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"tube","from":[4.6,10.4,21],"to":[4.6,10.4,22.8],"r":1,"sides":8,"paint":"black","mirror":true},
+  {"piece":"arm1","kind":"tube","from":[-2.4,3.4,10.8],"to":[2.4,3.4,10.8],"r":1.2,"paint":"dark"},
+  {"piece":"launcher","kind":"box","at":[0,2.3,-3.4],"size":[5.4,1.2,2.6],"paint":"dark"},
+  {"piece":"launcher","kind":"tube","from":[5.7,0.2,-16.6],"to":[5.7,0.2,-20.4],"r":1.7,"r2":0.6,"sides":8,"paint":"steel","mirror":true},
+  {"piece":"launcher","kind":"box","at":[9.1,0.2,-11.6],"size":[1.2,1.8,13],"paint":"dark","mirror":true},
+  {"piece":"launcher","kind":"box","at":[5.7,2.95,-1.6],"size":[3.8,0.7,5],"taper":0.85,"paint":"dark","mirror":true},
+  {"piece":"launcher","kind":"louvres","at":[5.7,3.2,-1.6],"face":"+y","size":[2.4,3.6],"count":3,"paint":"black","mirror":true}
+]}

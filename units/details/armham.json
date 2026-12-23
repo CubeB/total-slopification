@@ -1,0 +1,21 @@
+{"off": {"canbase": ["drum"], "lcannon": ["drum", "barrel"], "rcannon": ["drum", "barrel"], "locase": ["drum"], "upcase2": ["drum"], "lfoot": ["drum"], "rfoot": ["drum"]},
+ "add": [
+  {"piece":"torso","kind":"box","at":[0,2.9,-4.4],"size":[4.2,1,1.6],"turn":[-45,0,0],"paint":"dark"},
+  {"piece":"torso","kind":"box","at":[0,3.2,-4.7],"size":[3,0.9,0.8],"turn":[-45,0,0],"paint":"glass"},
+  {"piece":"torso","kind":"tube","from":[1.6,3.8,1.9],"to":[1.6,5.8,2.2],"r":0.9,"paint":"dark","mirror":true},
+  {"piece":"torso","kind":"tube","from":[1.6,4.5,2.02],"to":[1.6,5.95,2.2],"r":0.6,"r2":0.6,"paint":"black","mirror":true},
+  {"piece":"canbase","kind":"tube","from":[1,-0.1,0.8],"to":[5.4,-0.1,0.8],"r":1.5,"paint":"dark","mirror":true},
+  {"piece":"canbase","kind":"box","at":[4.3,1.7,1],"size":[3.4,1.2,2.6],"turn":[0,0,-14],"paint":"dark","mirror":true},
+  {"piece":"lcannon","kind":"tube","from":[-0.1,0.1,-6.3],"to":[-0.1,0.1,-7.8],"r":3,"paint":"dark"},
+  {"piece":"rcannon","kind":"tube","from":[0.1,0.1,-6.3],"to":[0.1,0.1,-7.8],"r":3,"paint":"dark"},
+  {"piece":"lcannon","kind":"tube","from":[-0.1,0.1,-0.2],"to":[-0.1,0.1,-1.6],"r":3,"paint":"dark"},
+  {"piece":"rcannon","kind":"tube","from":[0.1,0.1,-0.2],"to":[0.1,0.1,-1.6],"r":3,"paint":"dark"},
+  {"piece":"lcannon","kind":"tube","from":[-1.9,1.8,-1.2],"to":[-1.9,1.8,-6.8],"r":0.7,"sides":6,"paint":"steel"},
+  {"piece":"rcannon","kind":"tube","from":[1.9,1.8,-1.2],"to":[1.9,1.8,-6.8],"r":0.7,"sides":6,"paint":"steel"},
+  {"piece":"locase","kind":"tube","from":[8,3.4,-6],"to":[8,3.4,-7.4],"r":2.1,"paint":"dark","mirror":true},
+  {"piece":"locase","kind":"tube","from":[8,3.4,-6],"to":[8,3.4,-7.5],"r":1.4,"paint":"black","mirror":true},
+  {"piece":"lleg","kind":"tube","from":[2.6,-0.8,1.2],"to":[2.6,-5.2,-0.6],"r":0.6,"sides":6,"paint":"dark"},
+  {"piece":"rleg","kind":"tube","from":[-2.6,-0.8,1.2],"to":[-2.6,-5.2,-0.6],"r":0.6,"sides":6,"paint":"dark"},
+  {"piece":"lfoot","kind":"box","at":[0.8,-2.3,3],"size":[5.4,1.8,1.4],"taper":0.8,"paint":"dark"},
+  {"piece":"rfoot","kind":"box","at":[-0.8,-2.3,3],"size":[5.4,1.8,1.4],"taper":0.8,"paint":"dark"}
+ ]}

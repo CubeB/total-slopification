@@ -1,0 +1,43 @@
+{
+ "note": "Dragon's teeth: a footing collar under the spikes, a floor to the footing and nothing else: it is a wall.",
+ "off": {
+  "*": [
+   "plate",
+   "close"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    0,
+    1.6,
+    0
+   ],
+   "to": [
+    0,
+    3.2,
+    0
+   ],
+   "r": 4.2,
+   "r2": 3.2,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    0.25,
+    0
+   ],
+   "size": [
+    17.6,
+    0.4,
+    17.6
+   ],
+   "paint": "dark"
+  }
+ ]
+}

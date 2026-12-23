@@ -1,0 +1,500 @@
+{
+ "note": "a cage on the power pack, collar and power lines, elbows, a laser barrel on the nano arm, heavy gun cooling, shin plates and calf rams",
+ "off": {
+  "bigflsh": [
+   "plate",
+   "drum",
+   "barrel"
+  ],
+  "mlasflsh": [
+   "plate",
+   "drum",
+   "barrel"
+  ],
+  "lfoot": [
+   "barrel",
+   "drum"
+  ],
+  "rfoot": [
+   "barrel",
+   "drum"
+  ],
+  "lthigh": [
+   "drum"
+  ],
+  "rthigh": [
+   "drum"
+  ]
+ },
+ "add": [
+  {
+   "piece": "torso",
+   "kind": "box",
+   "at": [
+    4,
+    6.1,
+    10.5
+   ],
+   "size": [
+    1.2,
+    13.4,
+    1
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "torso",
+   "kind": "box",
+   "at": [
+    4,
+    12.8,
+    7.9
+   ],
+   "size": [
+    1.2,
+    1,
+    5.9
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "torso",
+   "kind": "box",
+   "at": [
+    0,
+    0.3,
+    8
+   ],
+   "size": [
+    15,
+    2.2,
+    5.8
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "torso",
+   "kind": "tube",
+   "from": [
+    0,
+    9,
+    0
+   ],
+   "to": [
+    0,
+    10,
+    0
+   ],
+   "r": 4,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "torso",
+   "kind": "box",
+   "at": [
+    0.3,
+    0.6,
+    -5.2
+   ],
+   "size": [
+    9,
+    1.6,
+    1.2
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "torso",
+   "kind": "tube",
+   "from": [
+    5.8,
+    9.3,
+    -3.5
+   ],
+   "to": [
+    5.8,
+    9.3,
+    5.6
+   ],
+   "r": 0.9,
+   "paint": "dark",
+   "mirror": 0.27
+  },
+  {
+   "piece": "luparm",
+   "kind": "tube",
+   "from": [
+    0.9,
+    -5.2,
+    0
+   ],
+   "to": [
+    6.9,
+    -5.2,
+    0
+   ],
+   "r": 1.9,
+   "paint": "dark"
+  },
+  {
+   "piece": "luparm",
+   "kind": "box",
+   "at": [
+    3.9,
+    5.1,
+    0.8
+   ],
+   "size": [
+    4.2,
+    1.2,
+    5.6
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "ruparm",
+   "kind": "tube",
+   "from": [
+    -0.9,
+    -5.2,
+    0
+   ],
+   "to": [
+    -6.9,
+    -5.2,
+    0
+   ],
+   "r": 1.9,
+   "paint": "dark"
+  },
+  {
+   "piece": "ruparm",
+   "kind": "box",
+   "at": [
+    -3.9,
+    5.1,
+    0.8
+   ],
+   "size": [
+    4.2,
+    1.2,
+    5.6
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "nanogun",
+   "kind": "box",
+   "at": [
+    -0.1,
+    0.3,
+    -10.9
+   ],
+   "size": [
+    7.3,
+    7.4,
+    1.3
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "nanogun",
+   "kind": "tube",
+   "from": [
+    -0.1,
+    4.1,
+    -3
+   ],
+   "to": [
+    -0.1,
+    3.8,
+    -12.4
+   ],
+   "r": 1.1,
+   "paint": "dark"
+  },
+  {
+   "piece": "nanogun",
+   "kind": "tube",
+   "from": [
+    -0.1,
+    3.8,
+    -11.2
+   ],
+   "to": [
+    -0.1,
+    3.8,
+    -12.7
+   ],
+   "r": 0.6,
+   "paint": "black"
+  },
+  {
+   "piece": "nanogun",
+   "kind": "box",
+   "at": [
+    -0.1,
+    4,
+    -4.3
+   ],
+   "size": [
+    3.4,
+    1.9,
+    4.6
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "biggun",
+   "kind": "box",
+   "at": [
+    3.5,
+    -0.3,
+    -5
+   ],
+   "size": [
+    1.2,
+    1.5,
+    7.4
+   ],
+   "paint": "dark",
+   "mirror": -0.05
+  },
+  {
+   "piece": "biggun",
+   "kind": "box",
+   "at": [
+    3.5,
+    -2.6,
+    -5
+   ],
+   "size": [
+    1.2,
+    1.5,
+    7.4
+   ],
+   "paint": "dark",
+   "mirror": -0.05
+  },
+  {
+   "piece": "biggun",
+   "kind": "tube",
+   "from": [
+    0,
+    -4,
+    -2.2
+   ],
+   "to": [
+    0,
+    -4,
+    -14
+   ],
+   "r": 1.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "biggun",
+   "kind": "tube",
+   "from": [
+    0,
+    0,
+    -0.6
+   ],
+   "to": [
+    0,
+    0,
+    0.7
+   ],
+   "r": 2.7,
+   "paint": "dark"
+  },
+  {
+   "piece": "pelvis",
+   "kind": "tube",
+   "from": [
+    0,
+    4.6,
+    0.2
+   ],
+   "to": [
+    0,
+    6.6,
+    0.2
+   ],
+   "r": 5.2,
+   "paint": "dark",
+   "sides": 10
+  },
+  {
+   "piece": "pelvis",
+   "kind": "box",
+   "at": [
+    0.1,
+    0,
+    -5.6
+   ],
+   "size": [
+    5,
+    5,
+    1.3
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "lleg",
+   "kind": "tube",
+   "from": [
+    -3.6,
+    -12,
+    0.3
+   ],
+   "to": [
+    3.6,
+    -12,
+    0.3
+   ],
+   "r": 1.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "lleg",
+   "kind": "box",
+   "at": [
+    0.1,
+    -8.2,
+    -4.95
+   ],
+   "size": [
+    3.6,
+    6,
+    1.2
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "turn": [
+    14.5,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "lleg",
+   "kind": "tube",
+   "from": [
+    0.1,
+    -1.8,
+    4
+   ],
+   "to": [
+    0.1,
+    -10.4,
+    4.2
+   ],
+   "r": 1.2,
+   "paint": "dark"
+  },
+  {
+   "piece": "lfoot",
+   "kind": "box",
+   "at": [
+    0,
+    -0.3,
+    -5.3
+   ],
+   "size": [
+    3.6,
+    0.9,
+    6
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "turn": [
+    -23.6,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "rleg",
+   "kind": "tube",
+   "from": [
+    -3.6,
+    -12,
+    0.3
+   ],
+   "to": [
+    3.6,
+    -12,
+    0.3
+   ],
+   "r": 1.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "rleg",
+   "kind": "box",
+   "at": [
+    -0.1,
+    -8.2,
+    -4.95
+   ],
+   "size": [
+    3.6,
+    6,
+    1.2
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "turn": [
+    14.5,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "rleg",
+   "kind": "tube",
+   "from": [
+    -0.1,
+    -1.8,
+    4
+   ],
+   "to": [
+    -0.1,
+    -10.4,
+    4.2
+   ],
+   "r": 1.2,
+   "paint": "dark"
+  },
+  {
+   "piece": "rfoot",
+   "kind": "box",
+   "at": [
+    0,
+    -0.3,
+    -5.3
+   ],
+   "size": [
+    3.6,
+    0.9,
+    6
+   ],
+   "paint": "dark",
+   "taper": 0.85,
+   "turn": [
+    -23.6,
+    0,
+    0
+   ]
+  }
+ ]
+}

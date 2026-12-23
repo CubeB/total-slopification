@@ -1,0 +1,26 @@
+{
+ "note": "Swatter: a lift fan in each foredeck, thrust turbines beside the fins, three launch cells under a hood.",
+ "off": {"Box": ["drum"]},
+ "add": [
+  {"piece": "Base", "kind": "tube", "from": [14.2, 13.3, -7.5], "to": [14.2, 14.4, -7.5], "r": 3.8, "paint": "dark", "r2": 3.5, "sides": 12, "mirror": true},
+  {"piece": "Base", "kind": "tube", "from": [14.2, 14.0, -7.5], "to": [14.2, 14.55, -7.5], "r": 2.9, "paint": "black", "sides": 12, "mirror": true},
+  {"piece": "Base", "kind": "box", "at": [14.2, 14.5, -8.7], "size": [5.0, 0.5, 0.8], "paint": "dark", "mirror": true},
+  {"piece": "Base", "kind": "box", "at": [14.2, 14.5, -6.3], "size": [5.0, 0.5, 0.8], "paint": "dark", "mirror": true},
+  {"piece": "Base", "kind": "tube", "from": [10.4, 14.8, 6.5], "to": [10.4, 14.8, 16], "r": 1.8, "paint": "dark", "sides": 10, "mirror": true},
+  {"piece": "Base", "kind": "tube", "from": [10.4, 14.8, 16], "to": [10.4, 14.6, 19.2], "r": 1.5, "paint": "black", "r2": 1.1, "sides": 10, "mirror": true},
+  {"piece": "Base", "kind": "tube", "from": [10.4, 14.8, 6.6], "to": [10.4, 14.8, 5.2], "r": 1.8, "paint": "black", "r2": 1.4, "sides": 10, "mirror": true},
+  {"piece": "Box", "kind": "tube", "from": [-3.9, 2.2, -10.4], "to": [-3.9, 2.2, -11.7], "r": 1.8, "paint": "steel", "sides": 10},
+  {"piece": "Box", "kind": "tube", "from": [0, 2.2, -10.4], "to": [0, 2.2, -11.7], "r": 1.8, "paint": "steel", "sides": 10},
+  {"piece": "Box", "kind": "tube", "from": [3.9, 2.2, -10.4], "to": [3.9, 2.2, -11.7], "r": 1.8, "paint": "steel", "sides": 10},
+  {"piece": "Box", "kind": "tube", "from": [-3.9, 2.2, -11.2], "to": [-3.9, 2.2, -11.8], "r": 1.25, "paint": "black", "sides": 10},
+  {"piece": "Box", "kind": "tube", "from": [0, 2.2, -11.2], "to": [0, 2.2, -11.8], "r": 1.25, "paint": "black", "sides": 10},
+  {"piece": "Box", "kind": "tube", "from": [3.9, 2.2, -11.2], "to": [3.9, 2.2, -11.8], "r": 1.25, "paint": "black", "sides": 10},
+  {"piece": "Box", "kind": "box", "at": [0, 5.65, -9.2], "size": [11.8, 0.9, 3.0], "paint": "steel", "turn": [16.1, 0, 0]},
+  {"piece": "Box", "kind": "box", "at": [0, 0.75, 8.3], "size": [14.2, 0.9, 3.0], "paint": "steel", "turn": [16.1, 0, 0]},
+  {"piece": "Box", "kind": "box", "at": [-6.0, 3.05, -0.4], "size": [1.7, 0.9, 16.4], "paint": "steel", "turn": [16.1, 3.6, 0]},
+  {"piece": "Box", "kind": "box", "at": [6.0, 3.05, -0.4], "size": [1.7, 0.9, 16.4], "paint": "steel", "turn": [16.1, -3.6, 0]},
+  {"piece": "Base", "kind": "box", "at": [0, 15.9, -9.9], "size": [8.4, 0.9, 3.8], "paint": "dark", "turn": [-39.3, 0, 0]},
+  {"piece": "Base", "kind": "box", "at": [0, 16.0, -10.1], "size": [5.8, 1.2, 1.4], "paint": "glass", "turn": [-39.3, 0, 0]},
+  {"piece": "Base", "kind": "box", "at": [0, 18.6, -5.0], "size": [6.0, 0.8, 3.0], "paint": "dark", "turn": [-16, 0, 0], "taper": 0.8}
+ ]
+}

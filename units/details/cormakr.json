@@ -1,0 +1,325 @@
+{
+ "note": "rear exhaust grille and risers, coolant mains along both rims, feed line and clamps on the pylon, lid vents, amber heater panes",
+ "off": {
+  "base": [
+   "plate"
+  ],
+  "plug": [
+   "plate"
+  ],
+  "glow": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    5.6,
+    15.1
+   ],
+   "size": [
+    14,
+    1,
+    7.4
+   ],
+   "turn": [
+    64,
+    0,
+    0
+   ],
+   "taper": 0.92,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    5.7,
+    15.35
+   ],
+   "size": [
+    12,
+    1,
+    5.6
+   ],
+   "turn": [
+    64,
+    0,
+    0
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    7.3,
+    14.85
+   ],
+   "size": [
+    11,
+    0.9,
+    0.9
+   ],
+   "turn": [
+    64,
+    0,
+    0
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    5.8,
+    15.6
+   ],
+   "size": [
+    11,
+    0.9,
+    0.9
+   ],
+   "turn": [
+    64,
+    0,
+    0
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    4.3,
+    16.35
+   ],
+   "size": [
+    11,
+    0.9,
+    0.9
+   ],
+   "turn": [
+    64,
+    0,
+    0
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    10.6,
+    0.8,
+    17.4
+   ],
+   "to": [
+    10.6,
+    11.6,
+    12.3
+   ],
+   "r": 1.1,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    10.6,
+    1.4,
+    17
+   ],
+   "size": [
+    3.6,
+    2.4,
+    2.2
+   ],
+   "taper": 0.85,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    13.8,
+    12.3,
+    -2
+   ],
+   "to": [
+    13.8,
+    12.3,
+    10.6
+   ],
+   "r": 0.9,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    13.7,
+    12.3,
+    10.4
+   ],
+   "size": [
+    2.2,
+    1.8,
+    3
+   ],
+   "taper": 0.85,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "plug",
+   "kind": "tube",
+   "from": [
+    10.9,
+    0.3,
+    8.3
+   ],
+   "to": [
+    5.5,
+    11,
+    8.3
+   ],
+   "r": 1.1,
+   "paint": "dark"
+  },
+  {
+   "piece": "plug",
+   "kind": "box",
+   "at": [
+    9.1,
+    3.2,
+    8.3
+   ],
+   "size": [
+    1.6,
+    1.8,
+    6
+   ],
+   "turn": [
+    0,
+    0,
+    -63
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "plug",
+   "kind": "box",
+   "at": [
+    6.7,
+    8,
+    8.3
+   ],
+   "size": [
+    1.6,
+    1.8,
+    4.8
+   ],
+   "turn": [
+    0,
+    0,
+    -63
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "plug",
+   "kind": "box",
+   "at": [
+    8.8,
+    0.3,
+    2.2
+   ],
+   "size": [
+    5,
+    0.8,
+    2.4
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "plug",
+   "kind": "box",
+   "at": [
+    8.8,
+    0.3,
+    14.4
+   ],
+   "size": [
+    5,
+    0.8,
+    2.4
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "glow",
+   "kind": "tube",
+   "from": [
+    -1.05,
+    17.1,
+    4.67
+   ],
+   "to": [
+    -2.1,
+    21.5,
+    3.91
+   ],
+   "r": 2.2,
+   "r2": 0.5,
+   "sides": 4,
+   "paint": "amber"
+  },
+  {
+   "piece": "glow",
+   "kind": "tube",
+   "from": [
+    -4.72,
+    17.1,
+    4.19
+   ],
+   "to": [
+    -3.5,
+    21.5,
+    3.73
+   ],
+   "r": 2.2,
+   "r2": 0.5,
+   "sides": 4,
+   "paint": "amber"
+  },
+  {
+   "piece": "glow",
+   "kind": "tube",
+   "from": [
+    -2.5,
+    17.1,
+    1.37
+   ],
+   "to": [
+    -2.65,
+    21.5,
+    2.66
+   ],
+   "r": 2.2,
+   "r2": 0.5,
+   "sides": 4,
+   "paint": "amber"
+  }
+ ]
+}

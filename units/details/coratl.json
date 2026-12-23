@@ -1,0 +1,24 @@
+{
+ "note": "Torpedo launcher: a reload torpedo in its cradle, power cables along the arms, a cooling grille and hatches on the generator, thrusters behind it, a breech lock, guide rails at the mouth, a sonar cap and a mooring leg.",
+ "off": {},
+ "add": [
+  {"piece":"launcher","kind":"box","at":[17.6,5.1,0],"size":[4.6,0.8,7],"paint":"black"},
+  {"piece":"launcher","kind":"louvres","at":[17.6,5.4,0],"face":"+y","size":[3.8,6],"count":4,"paint":"dark"},
+  {"piece":"launcher","kind":"box","at":[15,5.1,-6.1],"size":[3.2,0.9,5.4],"paint":"dark","turn":[0,45,0]},
+  {"piece":"launcher","kind":"box","at":[15,5.1,6.2],"size":[3.2,0.9,5.4],"paint":"dark","turn":[0,-45,0]},
+  {"piece":"launcher","kind":"tube","from":[8,1.1,2.1],"to":[13.2,1.1,2.1],"r":0.9,"paint":"dark"},
+  {"piece":"launcher","kind":"tube","from":[8,1.1,-2.1],"to":[13.2,1.1,-2.1],"r":0.9,"paint":"dark"},
+  {"piece":"launcher","kind":"tube","from":[-9.9,2,-5.2],"to":[-9.9,2,5],"r":1.35,"paint":"steel"},
+  {"piece":"launcher","kind":"tube","from":[-9.9,2,-5.2],"to":[-9.9,2,-7.4],"r":1.35,"paint":"dark","r2":0.6},
+  {"piece":"launcher","kind":"box","at":[-9.9,1.3,-3.6],"size":[3.2,1.6,1.6],"paint":"dark"},
+  {"piece":"launcher","kind":"box","at":[-9.9,1.3,1.8],"size":[3.2,1.6,1.6],"paint":"dark"},
+  {"piece":"launcher","kind":"box","at":[-9.9,2,5.4],"size":[3.6,0.7,1.8],"paint":"dark"},
+  {"piece":"launcher","kind":"box","at":[-9.9,2,5.4],"size":[0.7,3.6,1.8],"paint":"dark"},
+  {"piece":"launcher","kind":"tube","from":[20,2.2,3.6],"to":[22,2.2,3.6],"r":1.5,"paint":"dark"},
+  {"piece":"launcher","kind":"tube","from":[20,2.2,-3.6],"to":[22,2.2,-3.6],"r":1.5,"paint":"dark"},
+  {"piece":"launcher","kind":"tube","from":[-15.75,2,11.2],"to":[-15.75,2,12.8],"r":1.7,"paint":"dark"},
+  {"piece":"launcher","kind":"box","at":[-12.6,1,-12],"size":[1.4,1.6,7],"paint":"dark","mirror":-15.75},
+  {"piece":"base","kind":"tube","from":[-0.1,9.6,0],"to":[-0.1,10.5,0],"r":1.8,"paint":"dark"},
+  {"piece":"base","kind":"tube","from":[-0.1,0.3,0],"to":[-0.1,4.2,0],"r":4,"paint":"dark"}
+ ]
+}

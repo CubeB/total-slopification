@@ -1,0 +1,402 @@
+{
+ "off": {
+  "base": [
+   "barrel"
+  ],
+  "Lgun": [
+   "barrel",
+   "plate"
+  ],
+  "Rgun": [
+   "plate"
+  ],
+  "Lturret": [
+   "bevel",
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0.1,
+    5,
+    12.6
+   ],
+   "size": [
+    9,
+    0.9,
+    3.8
+   ],
+   "turn": [
+    36,
+    0,
+    0
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0.1,
+    6.35,
+    11.75
+   ],
+   "size": [
+    8,
+    0.5,
+    0.6
+   ],
+   "turn": [
+    36,
+    0,
+    0
+   ],
+   "paint": "steel"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0.1,
+    5.6,
+    12.75
+   ],
+   "size": [
+    8,
+    0.5,
+    0.6
+   ],
+   "turn": [
+    36,
+    0,
+    0
+   ],
+   "paint": "steel"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0.1,
+    4.85,
+    13.75
+   ],
+   "size": [
+    8,
+    0.5,
+    0.6
+   ],
+   "turn": [
+    36,
+    0,
+    0
+   ],
+   "paint": "steel"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    7.2,
+    6.7,
+    8.4
+   ],
+   "to": [
+    7.2,
+    6.7,
+    11.6
+   ],
+   "r": 1.1,
+   "mirror": true,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    7.2,
+    6.7,
+    11.5
+   ],
+   "to": [
+    7.2,
+    6.5,
+    13.2
+   ],
+   "r": 0.8,
+   "mirror": true,
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    5.6,
+    7.1,
+    -6.6
+   ],
+   "size": [
+    3.8,
+    0.9,
+    3
+   ],
+   "taper": 0.8,
+   "mirror": true,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    5.6,
+    7.2,
+    -8.1
+   ],
+   "size": [
+    2.8,
+    0.6,
+    0.6
+   ],
+   "mirror": true,
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    13,
+    5.95,
+    6.4
+   ],
+   "size": [
+    3,
+    1.3,
+    5.6
+   ],
+   "taper": 0.85,
+   "turn": [
+    0,
+    0,
+    -24
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -12.8,
+    5.95,
+    6.4
+   ],
+   "size": [
+    3,
+    1.3,
+    5.6
+   ],
+   "taper": 0.85,
+   "turn": [
+    0,
+    0,
+    24
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Lturret",
+   "kind": "tube",
+   "from": [
+    -4.2,
+    0.1,
+    4.5
+   ],
+   "to": [
+    4.2,
+    0.1,
+    4.5
+   ],
+   "r": 1.2,
+   "paint": "dark"
+  },
+  {
+   "piece": "Lturret",
+   "kind": "tube",
+   "from": [
+    -1.4,
+    0.1,
+    4.5
+   ],
+   "to": [
+    1.4,
+    0.1,
+    4.5
+   ],
+   "r": 1.5,
+   "paint": "steel"
+  },
+  {
+   "piece": "Lturret",
+   "kind": "louvres",
+   "at": [
+    0,
+    1.65,
+    -3.2
+   ],
+   "face": "+y",
+   "size": [
+    5,
+    1.8
+   ],
+   "count": 2,
+   "paint": "dark"
+  },
+  {
+   "piece": "Lgun",
+   "kind": "tube",
+   "from": [
+    0.1,
+    0,
+    -2.6
+   ],
+   "to": [
+    0.1,
+    0,
+    -3.6
+   ],
+   "r": 2,
+   "paint": "dark"
+  },
+  {
+   "piece": "Lgun",
+   "kind": "tube",
+   "from": [
+    0.1,
+    0,
+    -4.9
+   ],
+   "to": [
+    0.1,
+    0,
+    -5.6
+   ],
+   "r": 1.7,
+   "paint": "dark"
+  },
+  {
+   "piece": "Lgun",
+   "kind": "tube",
+   "from": [
+    1.9,
+    1.9,
+    -2.2
+   ],
+   "to": [
+    1,
+    1,
+    -5.5
+   ],
+   "r": 0.45,
+   "sides": 6,
+   "paint": "steel"
+  },
+  {
+   "piece": "Lgun",
+   "kind": "tube",
+   "from": [
+    -1.7,
+    1.9,
+    -2.2
+   ],
+   "to": [
+    -0.8,
+    1,
+    -5.5
+   ],
+   "r": 0.45,
+   "sides": 6,
+   "paint": "steel"
+  },
+  {
+   "piece": "Rturret",
+   "kind": "tube",
+   "from": [
+    -2.3,
+    2.6,
+    3.9
+   ],
+   "to": [
+    2.3,
+    2.6,
+    3.9
+   ],
+   "r": 0.9,
+   "paint": "dark"
+  },
+  {
+   "piece": "Rturret",
+   "kind": "tube",
+   "from": [
+    0,
+    0.4,
+    -1.4
+   ],
+   "to": [
+    0,
+    0.4,
+    1.6
+   ],
+   "r": 1,
+   "paint": "dark"
+  },
+  {
+   "piece": "Rgun",
+   "kind": "box",
+   "at": [
+    3.4,
+    1.2,
+    0.3
+   ],
+   "size": [
+    0.8,
+    1.3,
+    6.5
+   ],
+   "mirror": true,
+   "paint": "dark"
+  },
+  {
+   "piece": "Rgun",
+   "kind": "box",
+   "at": [
+    1.4,
+    1.2,
+    4.8
+   ],
+   "size": [
+    2,
+    1.4,
+    0.6
+   ],
+   "mirror": true,
+   "paint": "black"
+  },
+  {
+   "piece": "Rgun",
+   "kind": "box",
+   "at": [
+    0,
+    2.45,
+    3.3
+   ],
+   "size": [
+    4.4,
+    0.6,
+    1.4
+   ],
+   "paint": "dark"
+  }
+ ]
+}

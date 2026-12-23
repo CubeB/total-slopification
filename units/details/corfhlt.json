@@ -1,0 +1,20 @@
+{"note":"Floating heavy laser tower: fenders on the floats, power conduits to the turret ring, capacitor deck and sight on the housing, heat sinks on the lasers.",
+ "off":{"turret1":["barrel"],"turret2":["barrel"]},
+ "add":[
+  {"piece":"base","kind":"box","at":[0,4.1,-19],"size":[5.6,2,1],"paint":"dark"},
+  {"piece":"base","kind":"box","at":[13.8,4.1,17.3],"size":[5.6,2,1],"paint":"dark","mirror":true},
+  {"piece":"base","kind":"box","at":[19.1,4.1,14.2],"size":[5.6,2,1],"paint":"dark","turn":[0,60,0],"mirror":true},
+  {"piece":"base","kind":"box","at":[19.1,4.1,7.9],"size":[5.6,2,1],"paint":"dark","turn":[0,-60,0],"mirror":true},
+  {"piece":"base","kind":"box","at":[5.4,4.1,-15.8],"size":[5.6,2,1],"paint":"dark","turn":[0,-60,0],"mirror":true},
+  {"piece":"base","kind":"tube","from":[3,11.6,4.8],"to":[12.6,8.4,10.4],"r":0.9,"sides":8,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"tube","from":[0,11.6,0],"to":[0,8.4,-11],"r":0.9,"sides":8,"paint":"dark"},
+  {"piece":"base","kind":"tube","from":[0,14,3],"to":[0,15.4,3],"r":4.6,"sides":10,"paint":"dark"},
+  {"piece":"turret1","kind":"louvres","at":[0.3,8.9,6.6],"face":"+y","size":[5.4,6],"count":3,"paint":"dark"},
+  {"piece":"turret1","kind":"box","at":[0.3,8.9,-2.6],"size":[5.4,1.2,5.6],"paint":"dark","taper":0.8},
+  {"piece":"turret1","kind":"box","at":[0.2,4.4,-13.9],"size":[5,1.4,4.6],"paint":"dark","taper":0.8,"turn":[45,0,0]},
+  {"piece":"turret1","kind":"box","at":[0.2,4.9,-14.4],"size":[3,0.8,2],"paint":"black","turn":[45,0,0]},
+  {"piece":"turret2","kind":"box","at":[-11.3,-2.2,4],"size":[1,2.2,8],"paint":"dark"},
+  {"piece":"turret2","kind":"box","at":[-5.7,1.2,-0.6],"size":[1,1.4,7],"paint":"dark"},
+  {"piece":"turret2","kind":"box","at":[-2.8,3,-8],"size":[2.6,1.2,2.6],"paint":"dark"},
+  {"piece":"turret2","kind":"box","at":[-8.4,0.7,-4.6],"size":[2.6,1.2,2.6],"paint":"dark"}
+ ]}

@@ -1,0 +1,306 @@
+{
+ "note": "slim shins: a thin spine, small knee and ankle; charge under the belly, arming hatch on top",
+ "off": {
+  "leg1": [
+   "plate"
+  ],
+  "leg2": [
+   "plate"
+  ],
+  "leg3": [
+   "plate"
+  ],
+  "leg4": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    0,
+    2.2,
+    -3.6
+   ],
+   "to": [
+    0,
+    2.2,
+    3.8
+   ],
+   "r": 1.2,
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    6.75,
+    0.1
+   ],
+   "size": [
+    1.7,
+    0.7,
+    3.0
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    7.0,
+    0.1
+   ],
+   "size": [
+    0.8,
+    0.5,
+    1.8
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    5.85,
+    -4.45
+   ],
+   "size": [
+    1.7,
+    0.6,
+    1.1
+   ],
+   "paint": "black",
+   "turn": [
+    -24.6,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    0,
+    5.9,
+    4.6
+   ],
+   "size": [
+    1.7,
+    0.6,
+    1.4
+   ],
+   "paint": "dark",
+   "turn": [
+    24.6,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "leg1",
+   "kind": "tube",
+   "from": [
+    4.7,
+    1.5,
+    0
+   ],
+   "to": [
+    4.7,
+    -3.7,
+    0
+   ],
+   "r": 0.4,
+   "sides": 6,
+   "paint": "steel"
+  },
+  {
+   "piece": "leg1",
+   "kind": "tube",
+   "from": [
+    4.7,
+    1.6,
+    -0.6
+   ],
+   "to": [
+    4.7,
+    1.6,
+    0.6
+   ],
+   "r": 0.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "leg1",
+   "kind": "tube",
+   "from": [
+    4.7,
+    -3.8,
+    0
+   ],
+   "to": [
+    4.7,
+    -2.5,
+    0
+   ],
+   "r": 0.6,
+   "r2": 0.4,
+   "paint": "dark"
+  },
+  {
+   "piece": "leg2",
+   "kind": "tube",
+   "from": [
+    -4.7,
+    1.5,
+    0
+   ],
+   "to": [
+    -4.7,
+    -3.7,
+    0
+   ],
+   "r": 0.4,
+   "sides": 6,
+   "paint": "steel"
+  },
+  {
+   "piece": "leg2",
+   "kind": "tube",
+   "from": [
+    -4.7,
+    1.6,
+    -0.6
+   ],
+   "to": [
+    -4.7,
+    1.6,
+    0.6
+   ],
+   "r": 0.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "leg2",
+   "kind": "tube",
+   "from": [
+    -4.7,
+    -3.8,
+    0
+   ],
+   "to": [
+    -4.7,
+    -2.5,
+    0
+   ],
+   "r": 0.6,
+   "r2": 0.4,
+   "paint": "dark"
+  },
+  {
+   "piece": "leg3",
+   "kind": "tube",
+   "from": [
+    -4.7,
+    1.5,
+    0
+   ],
+   "to": [
+    -4.7,
+    -3.7,
+    0
+   ],
+   "r": 0.4,
+   "sides": 6,
+   "paint": "steel"
+  },
+  {
+   "piece": "leg3",
+   "kind": "tube",
+   "from": [
+    -4.7,
+    1.6,
+    -0.6
+   ],
+   "to": [
+    -4.7,
+    1.6,
+    0.6
+   ],
+   "r": 0.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "leg3",
+   "kind": "tube",
+   "from": [
+    -4.7,
+    -3.8,
+    0
+   ],
+   "to": [
+    -4.7,
+    -2.5,
+    0
+   ],
+   "r": 0.6,
+   "r2": 0.4,
+   "paint": "dark"
+  },
+  {
+   "piece": "leg4",
+   "kind": "tube",
+   "from": [
+    4.7,
+    1.5,
+    0
+   ],
+   "to": [
+    4.7,
+    -3.7,
+    0
+   ],
+   "r": 0.4,
+   "sides": 6,
+   "paint": "steel"
+  },
+  {
+   "piece": "leg4",
+   "kind": "tube",
+   "from": [
+    4.7,
+    1.6,
+    -0.6
+   ],
+   "to": [
+    4.7,
+    1.6,
+    0.6
+   ],
+   "r": 0.5,
+   "paint": "dark"
+  },
+  {
+   "piece": "leg4",
+   "kind": "tube",
+   "from": [
+    4.7,
+    -3.8,
+    0
+   ],
+   "to": [
+    4.7,
+    -2.5,
+    0
+   ],
+   "r": 0.6,
+   "r2": 0.4,
+   "paint": "dark"
+  }
+ ]
+}

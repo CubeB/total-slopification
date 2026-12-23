@@ -1,0 +1,19 @@
+{
+ "note": "Tornado: gun mouths in the boom noses, scoops and jet pipes on the booms, planing keels below for the water, flap lines.",
+ "off": {"Base": ["barrel", "drum"], "LWing": ["drum", "barrel"], "RWing": ["drum", "barrel"]},
+ "add": [
+  {"piece": "Base", "kind": "box", "at": [0, 4.6, -2.6], "size": [2.2, 0.6, 5], "turn": [-10, 0, 0], "taper": 0.8, "paint": "dark"},
+  {"piece": "Base", "kind": "box", "at": [0, 4.8, -2.8], "size": [1.4, 0.6, 1.9], "turn": [-10, 0, 0], "taper": 0.8, "paint": "glass"},
+  {"piece": "Base", "kind": "tube", "from": [4.4, 1.9, -17.6], "to": [4.4, 1.9, -19.0], "r": 1.0, "r2": 0.9, "paint": "dark", "mirror": true},
+  {"piece": "Base", "kind": "tube", "from": [4.4, 1.9, -18.6], "to": [4.4, 1.9, -19.1], "r": 0.9, "r2": 0.6, "paint": "black", "mirror": true},
+  {"piece": "Base", "kind": "box", "at": [5.5, 3.9, 2.6], "size": [2.4, 1.4, 5.0], "turn": [0, 0, -11.5], "taper": 0.75, "paint": "dark", "mirror": true},
+  {"piece": "Base", "kind": "box", "at": [5.5, 3.95, 0], "size": [1.9, 0.8, 0.7], "turn": [0, 0, -11.5], "paint": "black", "mirror": true},
+  {"piece": "Base", "kind": "box", "at": [4.4, 3.55, -9.5], "size": [1.0, 0.5, 9], "turn": [0, 0, -11.5], "paint": "dark", "mirror": true},
+  {"piece": "Base", "kind": "louvres", "at": [4.5, 3.5, 10.6], "face": "+y", "size": [2.2, 3.4], "count": 3, "paint": "dark", "mirror": true},
+  {"piece": "Base", "kind": "tube", "from": [4.6, 1.9, 13], "to": [4.6, 1.9, 16.6], "r": 1.4, "r2": 1.1, "sides": 10, "paint": "dark", "mirror": true},
+  {"piece": "Base", "kind": "tube", "from": [4.6, 1.9, 16.2], "to": [4.6, 1.9, 16.8], "r": 0.95, "r2": 0.8, "sides": 10, "paint": "black", "mirror": true},
+  {"piece": "Base", "kind": "box", "at": [4.7, 0, -7], "size": [1.0, 1.4, 16], "paint": "dark", "mirror": true},
+  {"piece": "LWing", "kind": "box", "at": [3.4, 0.45, -4.6], "size": [5.4, 0.5, 0.6], "turn": [0, 41, 0], "paint": "dark"},
+  {"piece": "RWing", "kind": "box", "at": [-3.4, 0.45, -4.6], "size": [5.4, 0.5, 0.6], "turn": [0, -41, 0], "paint": "dark"}
+ ]
+}

@@ -1,0 +1,384 @@
+{
+ "off": {
+  "Head": [
+   "barrel"
+  ],
+  "Launcher": [
+   "plate",
+   "barrel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    4.8,
+    5.35,
+    -8
+   ],
+   "size": [
+    0.9,
+    0.9,
+    21
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    0,
+    5.35,
+    0
+   ],
+   "size": [
+    7,
+    0.8,
+    5.6
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    0,
+    5.6,
+    -1.2
+   ],
+   "size": [
+    5.6,
+    0.8,
+    1.1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    0,
+    5.6,
+    1.2
+   ],
+   "size": [
+    5.6,
+    0.8,
+    1.1
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    8,
+    3.85,
+    -20
+   ],
+   "size": [
+    6,
+    1.1,
+    1.5
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    8,
+    -3,
+    -20
+   ],
+   "size": [
+    6,
+    1.1,
+    1.5
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    7.9,
+    3.7,
+    5.7
+   ],
+   "size": [
+    5.6,
+    1,
+    1.3
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    13,
+    -0.6,
+    -9
+   ],
+   "size": [
+    1.4,
+    2.4,
+    13
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    13,
+    0.6,
+    1.2
+   ],
+   "size": [
+    1,
+    3.6,
+    4
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    13.25,
+    -0.4,
+    1.2
+   ],
+   "size": [
+    1,
+    0.8,
+    3.2
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Launcher",
+   "kind": "box",
+   "at": [
+    13.25,
+    1.6,
+    1.2
+   ],
+   "size": [
+    1,
+    0.8,
+    3.2
+   ],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "Head",
+   "kind": "box",
+   "at": [
+    0,
+    23.65,
+    -12.9
+   ],
+   "size": [
+    7.4,
+    0.8,
+    3
+   ],
+   "paint": "black",
+   "turn": [
+    -38.7,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Head",
+   "kind": "box",
+   "at": [
+    0,
+    23.85,
+    -13.05
+   ],
+   "size": [
+    2.4,
+    0.8,
+    0.8
+   ],
+   "paint": "glass",
+   "turn": [
+    -38.7,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Head",
+   "kind": "box",
+   "at": [
+    0,
+    20,
+    -15.4
+   ],
+   "size": [
+    6,
+    1.4,
+    0.8
+   ],
+   "paint": "black",
+   "turn": [
+    -25,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Thigh1",
+   "kind": "tube",
+   "from": [
+    -3.1,
+    -1.6,
+    -1.6
+   ],
+   "to": [
+    -3.1,
+    -3.4,
+    7.6
+   ],
+   "r": 0.9,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "Leg1",
+   "kind": "tube",
+   "from": [
+    0,
+    -2.7,
+    2.2
+   ],
+   "to": [
+    0,
+    -6.5,
+    -1.1
+   ],
+   "r": 0.95,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "Foot1",
+   "kind": "box",
+   "at": [
+    0.05,
+    -1,
+    -0.8
+   ],
+   "size": [
+    8.6,
+    1.6,
+    7
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Foot1",
+   "kind": "box",
+   "at": [
+    0.05,
+    -0.9,
+    -5.4
+   ],
+   "size": [
+    6,
+    0.9,
+    1.6
+   ],
+   "paint": "dark",
+   "turn": [
+    -12,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "Thigh2",
+   "kind": "tube",
+   "from": [
+    3.1,
+    -1.6,
+    -1.6
+   ],
+   "to": [
+    3.1,
+    -3.4,
+    7.6
+   ],
+   "r": 0.9,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "Leg2",
+   "kind": "tube",
+   "from": [
+    0,
+    -2.7,
+    2.2
+   ],
+   "to": [
+    0,
+    -6.5,
+    -1.1
+   ],
+   "r": 0.95,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "Foot2",
+   "kind": "box",
+   "at": [
+    0.05,
+    -1,
+    -0.8
+   ],
+   "size": [
+    8.6,
+    1.6,
+    7
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "Foot2",
+   "kind": "box",
+   "at": [
+    0.05,
+    -0.9,
+    -5.4
+   ],
+   "size": [
+    6,
+    0.9,
+    1.6
+   ],
+   "paint": "dark",
+   "turn": [
+    -12,
+    0,
+    0
+   ]
+  }
+ ]
+}

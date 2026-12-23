@@ -1,0 +1,23 @@
+{"note": "Pop-up laser: pit frame, lift conduits on the stand, coolant and power runs between the fins, jacketed barrel. The doors carry only a seam strip so they can open.",
+ "add": [
+ {"piece":"base","kind":"box","at":[0,1.6,7.9],"size":[14.6,1.4,1.2],"paint":"dark"},
+ {"piece":"base","kind":"box","at":[0,1.6,-7.9],"size":[14.6,1.4,1.2],"paint":"dark"},
+ {"piece":"base","kind":"box","at":[14.3,1.6,0],"size":[1.2,1.4,14.6],"paint":"dark","mirror":true},
+ {"piece":"door1","kind":"box","at":[6.7,-0.1,0],"size":[0.9,0.6,14.2],"paint":"dark"},
+ {"piece":"door2","kind":"box","at":[-6.7,-0.1,0],"size":[0.9,0.6,14.2],"paint":"dark"},
+ {"piece":"stand","kind":"tube","from":[6.3,2,0.2],"to":[6.3,30.6,0.2],"r":0.95,"paint":"dark","mirror":true},
+ {"piece":"stand","kind":"tube","from":[0,30.4,0.2],"to":[0,32.6,0.2],"r":7,"sides":12,"paint":"dark"},
+ {"piece":"stand","kind":"tube","from":[0,15.4,0.2],"to":[0,17,0.2],"r":6.9,"sides":12,"paint":"dark"},
+ {"piece":"stand","kind":"tube","from":[0,0.6,0.2],"to":[0,2.6,0.2],"r":7,"r2":6.9,"sides":12,"paint":"dark"},
+ {"piece":"turret1","kind":"box","at":[-0.5,12,2],"size":[4.6,0.9,7],"taper":0.9,"paint":"dark"},
+ {"piece":"turret1","kind":"louvres","at":[-0.5,12.2,2],"face":"+y","size":[3.2,5],"count":3,"paint":"black"},
+ {"piece":"turret1","kind":"tube","from":[5.4,6.6,-5],"to":[5.4,6.6,6],"r":1.5,"paint":"steel"},
+ {"piece":"turret1","kind":"tube","from":[7.8,3.4,-5],"to":[7.8,3.4,6],"r":1.5,"paint":"dark"},
+ {"piece":"turret1","kind":"box","at":[-0.5,8,-7],"size":[4,3.2,1.4],"paint":"black"},
+ {"piece":"turret1","kind":"box","at":[-0.5,8.2,-7.6],"size":[2.6,1.2,0.6],"paint":"glass"},
+ {"piece":"turret2","kind":"tube","from":[-3.2,4,-8],"to":[-3.2,4,8],"r":1.6,"paint":"dark"},
+ {"piece":"turret2","kind":"tube","from":[-6.6,1.4,-8],"to":[-6.6,1.4,8],"r":1.4,"paint":"steel"},
+ {"piece":"turret2","kind":"box","at":[-3.8,2.8,10.8],"size":[4.6,4,1.6],"taper":0.8,"paint":"dark"},
+ {"piece":"turret2","kind":"box","at":[-4,0.2,-11.6],"size":[2.8,1.8,5],"paint":"dark"},
+ {"piece":"barrel","kind":"tube","from":[0,0,-0.6],"to":[0,0,-5],"r":2,"r2":1.7,"paint":"dark"}
+ ]}

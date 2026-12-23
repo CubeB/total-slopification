@@ -1,0 +1,84 @@
+{
+ "off": {},
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [22.3, 0.9, 0],
+   "size": [3.4, 1.8, 7.6],
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [0, 0.9, 22.3],
+   "size": [7.6, 1.8, 3.4],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [0, 0.9, -22.3],
+   "size": [7.6, 1.8, 3.4],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [13, 18.75, 0],
+   "to": [20, 15, 0],
+   "r": 1,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [0, 18.75, 13],
+   "to": [0, 15, 20],
+   "r": 1,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [16, 1.8, 3],
+   "to": [3, 1.8, 16],
+   "r": 1.3,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [0, 18.75, -13],
+   "to": [0, 15, -20],
+   "r": 1,
+   "paint": "dark",
+   "sides": 8
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [16, 1.8, -3],
+   "to": [3, 1.8, -16],
+   "r": 1.3,
+   "paint": "dark",
+   "sides": 8,
+   "mirror": true
+  },
+  {
+   "piece": "fan",
+   "kind": "tube",
+   "from": [0, -1, 0],
+   "to": [0, 2.4, 0],
+   "r": 1.9,
+   "paint": "dark",
+   "sides": 8
+  }
+ ]
+}

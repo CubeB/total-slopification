@@ -1,0 +1,436 @@
+{
+ "off": {
+  "lupleg": [
+   "drum"
+  ],
+  "lleg": [
+   "drum"
+  ],
+  "lfoot": [
+   "drum"
+  ],
+  "lhippivot": [
+   "drum"
+  ],
+  "rupleg": [
+   "drum"
+  ],
+  "rleg": [
+   "drum"
+  ],
+  "rfoot": [
+   "drum"
+  ],
+  "rhippivot": [
+   "drum"
+  ],
+  "pontoons": [
+   "barrel",
+   "drum"
+  ],
+  "misturret": [
+   "drum",
+   "barrel",
+   "plate"
+  ],
+  "lasturret": [
+   "drum"
+  ],
+  "body": [
+   "drum",
+   "barrel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "pontoons",
+   "kind": "box",
+   "at": [
+    6.13,
+    13.15,
+    -9.6
+   ],
+   "size": [
+    3,
+    0.9,
+    0.8
+   ],
+   "paint": "black",
+   "turn": [
+    5.16,
+    0,
+    -32.74
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "pontoons",
+   "kind": "box",
+   "at": [
+    6.13,
+    12.98,
+    -8.0
+   ],
+   "size": [
+    3,
+    0.9,
+    0.8
+   ],
+   "paint": "black",
+   "turn": [
+    5.16,
+    0,
+    -32.74
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "pontoons",
+   "kind": "box",
+   "at": [
+    6.13,
+    12.8,
+    -6.4
+   ],
+   "size": [
+    3,
+    0.9,
+    0.8
+   ],
+   "paint": "black",
+   "turn": [
+    5.16,
+    0,
+    -32.74
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "pontoons",
+   "kind": "tube",
+   "r": 1.5,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    5.8,
+    11.8,
+    -4.6
+   ],
+   "to": [
+    5.8,
+    11.8,
+    -2.6
+   ],
+   "r2": 1.1,
+   "mirror": true
+  },
+  {
+   "piece": "pontoons",
+   "kind": "tube",
+   "r": 0.95,
+   "paint": "black",
+   "sides": 8,
+   "from": [
+    5.8,
+    11.8,
+    -2.7
+   ],
+   "to": [
+    5.8,
+    11.8,
+    -2.2
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "body",
+   "kind": "box",
+   "at": [
+    4.9,
+    0.9,
+    1.5
+   ],
+   "size": [
+    1.6,
+    2.6,
+    7
+   ],
+   "paint": "steel",
+   "taper": 0.8,
+   "mirror": true
+  },
+  {
+   "piece": "body",
+   "kind": "louvres",
+   "at": [
+    5.7,
+    0.9,
+    1.5
+   ],
+   "face": "+x",
+   "size": [
+    5,
+    2
+   ],
+   "count": 3,
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "body",
+   "kind": "tube",
+   "r": 1.1,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    1.6,
+    1.6,
+    11.5
+   ],
+   "to": [
+    1.6,
+    1.6,
+    15
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "misturret",
+   "kind": "box",
+   "at": [
+    0,
+    0.6,
+    2.8
+   ],
+   "size": [
+    7.6,
+    0.9,
+    1.6
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "misturret",
+   "kind": "tube",
+   "r": 1.1,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    4.3,
+    2,
+    6.6
+   ],
+   "to": [
+    4.3,
+    2,
+    7.7
+   ],
+   "r2": 0.7,
+   "mirror": true
+  },
+  {
+   "piece": "lasturret",
+   "kind": "box",
+   "at": [
+    0,
+    4,
+    0.4
+   ],
+   "size": [
+    2.4,
+    1.4,
+    2.8
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "lasbarrel",
+   "kind": "tube",
+   "r": 0.5,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    1.5,
+    0.2,
+    -0.5
+   ],
+   "to": [
+    1.0,
+    0.5,
+    -6
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "lupleg",
+   "kind": "tube",
+   "r": 1.4,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    -1.0,
+    -0.9,
+    -0.4
+   ],
+   "to": [
+    2.6,
+    -0.9,
+    -0.4
+   ]
+  },
+  {
+   "piece": "lupleg",
+   "kind": "tube",
+   "r": 0.7,
+   "paint": "steel",
+   "sides": 8,
+   "from": [
+    2.0,
+    -1.8,
+    0.3
+   ],
+   "to": [
+    2.2,
+    -6.6,
+    0.9
+   ]
+  },
+  {
+   "piece": "lleg",
+   "kind": "tube",
+   "r": 1.4,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    -2.4,
+    0.2,
+    0.2
+   ],
+   "to": [
+    2.9,
+    0.2,
+    0.2
+   ]
+  },
+  {
+   "piece": "lleg",
+   "kind": "tube",
+   "r": 0.7,
+   "paint": "steel",
+   "sides": 8,
+   "from": [
+    1.2,
+    -1.2,
+    2.4
+   ],
+   "to": [
+    0.2,
+    -7,
+    -3.6
+   ]
+  },
+  {
+   "piece": "lfoot",
+   "kind": "tube",
+   "r": 1,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    -1.5,
+    0.9,
+    -0.9
+   ],
+   "to": [
+    1.5,
+    0.9,
+    -0.9
+   ]
+  },
+  {
+   "piece": "rupleg",
+   "kind": "tube",
+   "r": 1.4,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    1.0,
+    -0.9,
+    -0.4
+   ],
+   "to": [
+    -2.6,
+    -0.9,
+    -0.4
+   ]
+  },
+  {
+   "piece": "rupleg",
+   "kind": "tube",
+   "r": 0.7,
+   "paint": "steel",
+   "sides": 8,
+   "from": [
+    -2.0,
+    -1.8,
+    0.3
+   ],
+   "to": [
+    -2.2,
+    -6.6,
+    0.9
+   ]
+  },
+  {
+   "piece": "rleg",
+   "kind": "tube",
+   "r": 1.4,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    2.4,
+    0.2,
+    0.2
+   ],
+   "to": [
+    -2.9,
+    0.2,
+    0.2
+   ]
+  },
+  {
+   "piece": "rleg",
+   "kind": "tube",
+   "r": 0.7,
+   "paint": "steel",
+   "sides": 8,
+   "from": [
+    -1.2,
+    -1.2,
+    2.4
+   ],
+   "to": [
+    -0.2,
+    -7,
+    -3.6
+   ]
+  },
+  {
+   "piece": "rfoot",
+   "kind": "tube",
+   "r": 1,
+   "paint": "dark",
+   "sides": 8,
+   "from": [
+    1.5,
+    0.9,
+    -0.9
+   ],
+   "to": [
+    -1.5,
+    0.9,
+    -0.9
+   ]
+  }
+ ]
+}

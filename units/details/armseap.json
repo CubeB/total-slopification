@@ -1,0 +1,15 @@
+{"note": "Albatross: canopy, wing-root intakes, aileron lines, fin root fairings, exhaust collar, torpedo in keel cradles.",
+ "off": {"base": ["plate"], "LWing": ["plate"], "RWing": ["plate"]},
+ "add": [
+  {"piece": "base", "kind": "box", "at": [0.2, 3.1, -9.6], "size": [2.6, 0.8, 4.6], "turn": [-25, 0, 0], "taper": 0.7, "paint": "glass"},
+  {"piece": "base", "kind": "box", "at": [5.0, 4.3, -3.5], "size": [2.6, 1.6, 7.0], "taper": 0.7, "paint": "dark", "mirror": 0.2},
+  {"piece": "base", "kind": "box", "at": [5.0, 4.25, -7.1], "size": [2.0, 1.0, 0.6], "paint": "black", "mirror": 0.2},
+  {"piece": "base", "kind": "box", "at": [3.4, 4.7, 14.0], "size": [1.2, 0.9, 13.0], "taper": 0.7, "paint": "dark", "mirror": 0.2},
+  {"piece": "base", "kind": "box", "at": [0.2, 4.4, 21.2], "size": [4.6, 0.6, 1.4], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0.2, 0.3, 21.2], "size": [4.6, 0.6, 1.4], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [6.6, 3.5, 13.1], "size": [10.0, 0.6, 0.8], "turn": [0, 53, -14], "paint": "dark", "mirror": 0.2},
+  {"piece": "base", "kind": "tube", "from": [0.2, 0.42, -5.0], "to": [0.2, 0.42, 11.0], "r": 1.15, "paint": "light"},
+  {"piece": "base", "kind": "tube", "from": [0.2, 0.42, -5.0], "to": [0.2, 0.42, -7.0], "r": 1.15, "r2": 0.5, "paint": "black"},
+  {"piece": "base", "kind": "box", "at": [0.2, 0.0, -1.5], "size": [3.6, 1.0, 1.2], "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0.2, 0.0, 7.0], "size": [3.6, 1.0, 1.2], "paint": "dark"}
+ ]}

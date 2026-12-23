@@ -1,0 +1,6 @@
+{"off": {},
+ "add": [
+  {"piece":"Base","kind":"tube","from":[0,0.3,0],"to":[0,1.1,0],"r":5.6,"paint":"black"},
+  {"piece":"Base","kind":"tube","from":[0,2,-1.5],"to":[0,2,-4],"r":0.8,"paint":"dark"},
+  {"piece":"Base","kind":"tube","from":[1.4,2,0.6],"to":[3.6,2,1.7],"r":0.8,"paint":"dark","mirror":true}
+ ]}

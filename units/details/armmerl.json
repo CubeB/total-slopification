@@ -1,0 +1,443 @@
+{
+ "off": {
+  "door1": [
+   "plate"
+  ],
+  "door2": [
+   "plate"
+  ]
+ },
+ "add": [
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -3.8,
+    17.4,
+    -13.5
+   ],
+   "size": [
+    11,
+    0.9,
+    1.8
+   ],
+   "paint": "dark",
+   "turn": [
+    -34,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -8.2,
+    11.5,
+    -22.2
+   ],
+   "size": [
+    2.6,
+    1.0,
+    2.2
+   ],
+   "paint": "dark",
+   "turn": [
+    -34,
+    0,
+    0
+   ],
+   "taper": 0.85,
+   "mirror": -3.8
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -3.8,
+    8.6,
+    -24.0
+   ],
+   "size": [
+    5.5,
+    1.5,
+    1.2
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -6.2,
+    16.0,
+    7.5
+   ],
+   "size": [
+    5.8,
+    0.8,
+    4.4
+   ],
+   "paint": "dark",
+   "turn": [
+    37,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -6.2,
+    16.89,
+    7.03
+   ],
+   "size": [
+    4.8,
+    0.6,
+    0.9
+   ],
+   "paint": "black",
+   "turn": [
+    37,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -6.2,
+    15.810000000000002,
+    8.47
+   ],
+   "size": [
+    4.8,
+    0.6,
+    0.9
+   ],
+   "paint": "black",
+   "turn": [
+    37,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -6.2,
+    16.0,
+    16.3
+   ],
+   "size": [
+    5.8,
+    0.8,
+    4.4
+   ],
+   "paint": "dark",
+   "turn": [
+    37,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -6.2,
+    16.89,
+    15.83
+   ],
+   "size": [
+    4.8,
+    0.6,
+    0.9
+   ],
+   "paint": "black",
+   "turn": [
+    37,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -6.2,
+    15.810000000000002,
+    17.27
+   ],
+   "size": [
+    4.8,
+    0.6,
+    0.9
+   ],
+   "paint": "black",
+   "turn": [
+    37,
+    0,
+    0
+   ]
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -8.8,
+    7.2,
+    23.5
+   ],
+   "to": [
+    -8.8,
+    13.6,
+    20.8
+   ],
+   "r": 1.0,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": -6.25
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    -11.0,
+    11.2,
+    5
+   ],
+   "to": [
+    -11.0,
+    11.2,
+    17
+   ],
+   "r": 1.2,
+   "sides": 8,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -11.0,
+    11.2,
+    8
+   ],
+   "size": [
+    2.7,
+    2.7,
+    1.2
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -11.0,
+    11.2,
+    14
+   ],
+   "size": [
+    2.7,
+    2.7,
+    1.2
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -11.2,
+    11.2,
+    -9
+   ],
+   "size": [
+    2.6,
+    2.4,
+    7.5
+   ],
+   "paint": "dark",
+   "taper": 0.88,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    -11.4,
+    6.6,
+    0
+   ],
+   "size": [
+    3.2,
+    3.4,
+    2.2
+   ],
+   "paint": "black",
+   "mirror": true
+  },
+  {
+   "piece": "door1",
+   "kind": "box",
+   "at": [
+    0.45,
+    0,
+    -0.46
+   ],
+   "size": [
+    0.9,
+    0.6,
+    36
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "door1",
+   "kind": "box",
+   "at": [
+    5.68,
+    0,
+    -0.46
+   ],
+   "size": [
+    0.85,
+    0.6,
+    36
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "door2",
+   "kind": "box",
+   "at": [
+    -0.45,
+    0,
+    -0.46
+   ],
+   "size": [
+    0.9,
+    0.6,
+    36
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "door2",
+   "kind": "box",
+   "at": [
+    -5.68,
+    0,
+    -0.46
+   ],
+   "size": [
+    0.85,
+    0.6,
+    36
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "door1",
+   "kind": "box",
+   "at": [
+    3.2,
+    0.15,
+    -0.5
+   ],
+   "size": [
+    4.4,
+    0.6,
+    1.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "door2",
+   "kind": "box",
+   "at": [
+    -3.2,
+    0.15,
+    -0.5
+   ],
+   "size": [
+    4.4,
+    0.6,
+    1.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    10,
+    13.35,
+    5.6
+   ],
+   "size": [
+    0.9,
+    1.5,
+    36
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    3.8,
+    13.35,
+    23.7
+   ],
+   "size": [
+    12.4,
+    1.5,
+    0.9
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "arm",
+   "kind": "box",
+   "at": [
+    0,
+    0.8,
+    -1.2
+   ],
+   "size": [
+    2.4,
+    1.5,
+    2.4
+   ],
+   "paint": "dark"
+  },
+  {
+   "piece": "rocket",
+   "kind": "tube",
+   "from": [
+    0,
+    0.05,
+    14.8
+   ],
+   "to": [
+    0,
+    0.05,
+    16
+   ],
+   "r": 0.9,
+   "sides": 8,
+   "paint": "black",
+   "r2": 1.1
+  }
+ ]
+}

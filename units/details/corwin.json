@@ -1,0 +1,19 @@
+{"note": "Generator nacelle behind the hub, blade root sleeves, yaw ring, mast cable, clamps on the yoke, conduits and a door canopy on the tower",
+ "off": {"base":["plate"],"cradle":["plate"],"fan":["plate","barrel"]},
+ "add": [
+  {"piece":"fan","kind":"tube","from":[0.31,-2.98,-3.1],"to":[1.15,-10.94,-3.1],"r":2.4,"paint":"dark","r2":1.5},
+  {"piece":"fan","kind":"tube","from":[-2.77,1.16,-3.1],"to":[-10.14,4.26,-3.1],"r":2.4,"paint":"dark","r2":1.5},
+  {"piece":"fan","kind":"tube","from":[2.39,1.82,-3.1],"to":[8.76,6.66,-3.1],"r":2.4,"paint":"dark","r2":1.5},
+  {"piece":"cradle","kind":"tube","from":[0,57,14.6],"to":[0,57,19.4],"r":3.3,"paint":"dark","sides":10},
+  {"piece":"cradle","kind":"tube","from":[0,57,18.4],"to":[0,57,22.8],"r":3.5,"paint":"dark","r2":2.8,"sides":10},
+  {"piece":"cradle","kind":"tube","from":[0,57,19.6],"to":[0,57,20.8],"r":3.8,"paint":"black","sides":10},
+  {"piece":"cradle","kind":"tube","from":[0,6,19],"to":[0,54,19],"r":1,"paint":"dark"},
+  {"piece":"cradle","kind":"box","at":[0,8,12.1],"size":[8.2,1.8,8.6],"paint":"dark","taper":0.9},
+  {"piece":"cradle","kind":"box","at":[24.8,25.6,12.1],"size":[2,4.8,7],"paint":"dark","turn":[0,0,38],"mirror":true},
+  {"piece":"cradle","kind":"box","at":[5.5,3.6,6.5],"size":[1.2,4,11],"paint":"dark","turn":[0,-4.7,0],"mirror":true},
+  {"piece":"cradle","kind":"louvres","at":[6,3.6,6.5],"face":"+x","size":[8.6,2.8],"count":3,"paint":"black","mirror":true},
+  {"piece":"base","kind":"tube","from":[0,33.3,0],"to":[0,34.7,0],"r":9.2,"paint":"dark","r2":8.6,"sides":12},
+  {"piece":"base","kind":"tube","from":[10.8,1.2,-21],"to":[8.8,32,-16.2],"r":1.1,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"tube","from":[10.8,1.2,21],"to":[8.8,32,16.2],"r":1.1,"paint":"dark","mirror":true},
+  {"piece":"base","kind":"box","at":[0,25.4,-17],"size":[14,1.6,2.6],"paint":"dark"}
+ ]}

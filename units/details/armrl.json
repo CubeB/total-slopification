@@ -1,0 +1,29 @@
+{
+ "note": "Defender: shod legs with braces to the column, a power unit on the rear leg feeding the head by conduit, trunnions on the yoke, sights, cooling grilles and a blast nozzle on the launcher.",
+ "off": {"base": ["plate"], "launcher": ["barrel"]},
+ "add": [
+  {"piece": "base", "kind": "box", "at": [16.4, 1.1, 0.3], "size": [6, 2.2, 10.4], "taper": 0.85, "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 1.1, -15.2], "size": [10.4, 2.2, 6], "taper": 0.85, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 1.1, 15.8], "size": [10.4, 2.2, 6], "taper": 0.85, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [18.7, 10.5, 0.3], "size": [1, 9, 5], "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 10.5, -17.3], "size": [5, 9, 1], "paint": "dark"},
+  {"piece": "base", "kind": "louvres", "at": [19.1, 11.5, 0.3], "face": "+x", "size": [3.4, 5], "count": 3, "mirror": true, "paint": "black"},
+  {"piece": "base", "kind": "louvres", "at": [0, 11.5, -17.7], "face": "-z", "size": [3.4, 5], "count": 3, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [4, 32.4, 0.3], "to": [13, 23.6, 0.3], "r": 1.1, "mirror": true, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [0, 32.4, -3.7], "to": [0, 23.6, -12.4], "r": 1.1, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 9.4, 19.2], "size": [6.6, 9, 3.4], "taper": 0.9, "paint": "dark"},
+  {"piece": "base", "kind": "louvres", "at": [0, 8.4, 20.8], "face": "+z", "size": [4.4, 5], "count": 3, "paint": "black"},
+  {"piece": "base", "kind": "tube", "from": [0, 13, 18.8], "to": [0, 19.2, 18.8], "r": 1.1, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [0, 18.8, 19], "to": [0, 26.3, 10.4], "r": 1.1, "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [0, 26, 11], "to": [0, 33.6, 4.6], "r": 1.1, "paint": "dark"},
+  {"piece": "base", "kind": "box", "at": [0, 26.1, 0.3], "size": [10.6, 1.6, 10.6], "paint": "dark"},
+  {"piece": "base", "kind": "tube", "from": [0, 40.4, 0.3], "to": [0, 41.6, 0.3], "r": 6.9, "sides": 12, "paint": "dark"},
+  {"piece": "turret", "kind": "tube", "from": [5.2, 9.9, -1.1], "to": [6.7, 9.9, -1.1], "r": 2.5, "sides": 10, "mirror": true, "paint": "dark"},
+  {"piece": "turret", "kind": "box", "at": [0, 2, 0], "size": [7.6, 2.6, 7], "paint": "dark"},
+  {"piece": "launcher", "kind": "box", "at": [6.4, 6, -13], "size": [2.8, 2, 6.4], "taper": 0.85, "mirror": true, "paint": "dark"},
+  {"piece": "launcher", "kind": "box", "at": [6.2, 4.5, 12.6], "size": [3, 0.9, 9], "turn": [0, 0, -26], "mirror": true, "paint": "black"},
+  {"piece": "launcher", "kind": "tube", "from": [0, 0.8, 19], "to": [0, 0.8, 24.6], "r": 2.8, "sides": 10, "paint": "dark"},
+  {"piece": "launcher", "kind": "tube", "from": [0, 0.8, 24], "to": [0, 0.8, 24.9], "r": 1.9, "sides": 10, "paint": "black"},
+  {"piece": "barrel", "kind": "tube", "from": [0, 0, -7], "to": [0, 0, -9], "r": 1.6, "sides": 6, "paint": "dark"}
+ ]
+}

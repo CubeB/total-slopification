@@ -1,0 +1,297 @@
+{
+ "off": {
+  "Base": [
+   "barrel"
+  ],
+  "Barrel": [
+   "barrel"
+  ]
+ },
+ "add": [
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "r": 1.5,
+   "paint": "black",
+   "from": [
+    12.4,
+    1.5,
+    -7.5
+   ],
+   "to": [
+    13.3,
+    1.5,
+    -7.5
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "r": 1.5,
+   "paint": "black",
+   "from": [
+    12.4,
+    1.5,
+    -2.2
+   ],
+   "to": [
+    13.3,
+    1.5,
+    -2.2
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "r": 1.5,
+   "paint": "black",
+   "from": [
+    12.4,
+    1.5,
+    3.1
+   ],
+   "to": [
+    13.3,
+    1.5,
+    3.1
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "r": 1.5,
+   "paint": "black",
+   "from": [
+    12.4,
+    1.5,
+    8.4
+   ],
+   "to": [
+    13.3,
+    1.5,
+    8.4
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    10.1,
+    6.2,
+    -6.4
+   ],
+   "size": [
+    4.6,
+    1.1,
+    4.4
+   ],
+   "paint": "dark",
+   "taper": 0.88,
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    10.1,
+    6.3,
+    -6.4
+   ],
+   "size": [
+    4.8,
+    1.1,
+    1.1
+   ],
+   "paint": "black",
+   "taper": 0.9,
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    10.1,
+    4.7,
+    -13.0
+   ],
+   "size": [
+    4.6,
+    0.9,
+    2.0
+   ],
+   "paint": "dark",
+   "turn": [
+    -37,
+    0,
+    0
+   ],
+   "taper": 0.85,
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "r": 1.25,
+   "paint": "dark",
+   "from": [
+    10.1,
+    4.4,
+    13.8
+   ],
+   "to": [
+    10.1,
+    4.4,
+    15.6
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "tube",
+   "r": 0.9,
+   "paint": "black",
+   "from": [
+    10.1,
+    4.4,
+    15.4
+   ],
+   "to": [
+    10.1,
+    4.4,
+    15.8
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "Base",
+   "kind": "box",
+   "at": [
+    0,
+    5,
+    11
+   ],
+   "size": [
+    9.4,
+    2.4,
+    0.7
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "Base",
+   "kind": "louvres",
+   "at": [
+    0,
+    5,
+    11.3
+   ],
+   "face": "+z",
+   "size": [
+    8.6,
+    2.2
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "Turret",
+   "kind": "box",
+   "at": [
+    0,
+    8.3,
+    5.6
+   ],
+   "size": [
+    3.0,
+    0.9,
+    3.4
+   ],
+   "paint": "dark",
+   "taper": 0.85
+  },
+  {
+   "piece": "Turret",
+   "kind": "box",
+   "at": [
+    0,
+    6.3,
+    9.2
+   ],
+   "size": [
+    3.8,
+    2.8,
+    0.6
+   ],
+   "paint": "black"
+  },
+  {
+   "piece": "Turret",
+   "kind": "louvres",
+   "at": [
+    0,
+    6.3,
+    9.4
+   ],
+   "face": "+z",
+   "size": [
+    3.4,
+    2.6
+   ],
+   "count": 3,
+   "paint": "dark"
+  },
+  {
+   "piece": "Sleeve",
+   "kind": "tube",
+   "r": 0.75,
+   "paint": "dark",
+   "from": [
+    1.0,
+    2.0,
+    -3.6
+   ],
+   "to": [
+    1.0,
+    2.0,
+    -9.4
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "Sleeve",
+   "kind": "tube",
+   "r": 0.45,
+   "paint": "steel",
+   "from": [
+    1.0,
+    2.0,
+    -9.2
+   ],
+   "to": [
+    1.0,
+    2.0,
+    -11.6
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "Barrel",
+   "kind": "box",
+   "at": [
+    0,
+    0,
+    -10.3
+   ],
+   "size": [
+    3.9,
+    3.7,
+    2.2
+   ],
+   "paint": "dark"
+  }
+ ]
+}

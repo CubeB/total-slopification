@@ -1,0 +1,314 @@
+{
+ "add": [
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    19.6,
+    13.3,
+    -5.4
+   ],
+   "to": [
+    12.4,
+    13.3,
+    -0.1
+   ],
+   "r": 0.9,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "tube",
+   "from": [
+    19.6,
+    13.3,
+    6.8
+   ],
+   "to": [
+    12.4,
+    13.3,
+    1.4
+   ],
+   "r": 0.9,
+   "paint": "dark",
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    12.4,
+    14.2,
+    0.65
+   ],
+   "size": [
+    3,
+    2.8,
+    4.4
+   ],
+   "paint": "dark",
+   "taper": 0.8,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    19.7,
+    13.6,
+    0.7
+   ],
+   "size": [
+    1.9,
+    1.8,
+    14
+   ],
+   "paint": "dark",
+   "taper": 0.75,
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    19.5,
+    2.2,
+    -14.68
+   ],
+   "size": [
+    16.57,
+    1.7,
+    1.3
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    -57.93,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    24.5,
+    2.2,
+    0.74
+   ],
+   "size": [
+    13.09,
+    1.7,
+    1.3
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    -90.0,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "base",
+   "kind": "box",
+   "at": [
+    19.25,
+    2.2,
+    15.42
+   ],
+   "size": [
+    15.74,
+    1.7,
+    1.3
+   ],
+   "paint": "dark",
+   "turn": [
+    0,
+    -125.95,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "from": [
+    -0.25,
+    28.4,
+    0.65
+   ],
+   "to": [
+    -0.25,
+    29.9,
+    0.65
+   ],
+   "r": 4.1,
+   "paint": "dark"
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "from": [
+    -1.3,
+    29,
+    3.5
+   ],
+   "to": [
+    -1.3,
+    38,
+    3.2
+   ],
+   "r": 0.7,
+   "paint": "dark",
+   "sides": 6
+  },
+  {
+   "piece": "turret",
+   "kind": "tube",
+   "from": [
+    0.8,
+    29,
+    3.5
+   ],
+   "to": [
+    0.8,
+    38,
+    3.2
+   ],
+   "r": 0.7,
+   "paint": "dark",
+   "sides": 6
+  },
+  {
+   "piece": "gun",
+   "kind": "box",
+   "at": [
+    -0.15,
+    1,
+    -0.4
+   ],
+   "size": [
+    2.6,
+    2,
+    4.2
+   ],
+   "paint": "dark",
+   "taper": 0.8
+  },
+  {
+   "piece": "gun",
+   "kind": "box",
+   "at": [
+    -0.15,
+    1.1,
+    -2.4
+   ],
+   "size": [
+    1.7,
+    0.9,
+    0.6
+   ],
+   "paint": "glass"
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "from": [
+    -8.85,
+    5,
+    7.6
+   ],
+   "to": [
+    -8.85,
+    5,
+    9.1
+   ],
+   "r": 3.15,
+   "paint": "dark",
+   "sides": 6
+  },
+  {
+   "piece": "gun",
+   "kind": "louvres",
+   "at": [
+    -8.85,
+    7.5,
+    4.6
+   ],
+   "face": "+y",
+   "size": [
+    2.4,
+    4.6
+   ],
+   "count": 4,
+   "paint": "dark"
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "from": [
+    -2.35,
+    0.2,
+    0.1
+   ],
+   "to": [
+    -6.3,
+    4,
+    0.1
+   ],
+   "r": 0.8,
+   "paint": "dark"
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "from": [
+    8.35,
+    5,
+    7.6
+   ],
+   "to": [
+    8.35,
+    5,
+    9.1
+   ],
+   "r": 3.15,
+   "paint": "dark",
+   "sides": 6
+  },
+  {
+   "piece": "gun",
+   "kind": "louvres",
+   "at": [
+    8.35,
+    7.5,
+    4.6
+   ],
+   "face": "+y",
+   "size": [
+    2.4,
+    4.6
+   ],
+   "count": 4,
+   "paint": "dark"
+  },
+  {
+   "piece": "gun",
+   "kind": "tube",
+   "from": [
+    2.05,
+    0.2,
+    0.1
+   ],
+   "to": [
+    5.9,
+    4,
+    0.1
+   ],
+   "r": 0.8,
+   "paint": "dark"
+  }
+ ]
+}
