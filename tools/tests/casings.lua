@@ -104,6 +104,37 @@ test("casings lie on each other, and a full ring is spent slowly", function()
   assert(high > 72 and high < 79, "a heap: " .. high)
 end)
 
+test("they are cartridge cases where btm has them", function()
+  local c = casings(100)
+  local all
+  c.env.Fx.cases = function(...)
+    local a = {...}
+    all = all or {}
+    for i = 1, a[12] do
+      all[#all + 1] = {}
+      for k = 1, 11 do all[#all][k] = type(a[k]) == "table" and a[k][i] or a[k] end
+    end
+  end
+  c.shots = {shot {tick = 10, weapon = 3, x = 1512}, shot {tick = 10, weapon = 4, x = 1512}}
+  local thick, turns = {}, {}
+  for t = 10, 200 do
+    all = nil
+    assert(#c.draw(t).shard == 0, "and no plates")
+    c.shots = {}
+    for _, s in ipairs(all) do
+      assert(s[11] >= .27 and s[11] <= .4 and s[8] > s[9] and s[9] > s[10] * 2)
+      local wide = s[4] * s[11]
+      assert(wide > 1.9 and wide < 3.9, "as wide as a barrel: " .. wide)
+      thick[s[4]] = s[11]
+    end
+    turns[t] = all[1][7]
+  end
+  assert(turns[12] ~= turns[11] and turns[13] ~= turns[12] and turns[200] == turns[199], "they turn until they lie")
+  local long, short = 0, 99
+  for v in pairs(thick) do long, short = math.max(long, v), math.min(short, v) end
+  assert(long > short * 1.2 and thick[long] < thick[short], "a large gun's is the longer one")
+end)
+
 test("a paused game throws none", function()
   local c = casings()
   c.shots = {shot {tick = 10, weapon = 3, x = 1512}}

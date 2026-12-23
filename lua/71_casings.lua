@@ -1,7 +1,7 @@
 -- Shell casings: cannons and machine guns throw out brass, which tumbles, bounces, glints and lies about in heaps.
 --
 -- The casings are a ring of their own, the oldest giving way. Their way is a row of leaps, as that of the shards in 68_debris.lua, and
--- one that lies costs nothing but its drawing.
+-- one that lies costs nothing but its drawing. They are drawn as cartridge cases by Fx.cases, and as plates by a btm without it.
 if not Fx.shards then return end
 local N = Slopify
 
@@ -18,10 +18,14 @@ local LEAVING = 60        -- so many of the oldest are sinking when the ring is 
 local HEAP = 5            -- pixels: casings that lie in one square of this size lie on each other
 local HIGHEST = 7         -- pixels of a heap
 local LIE = 6             -- ticks between two looks for those that lie in view
+-- A cartridge case is about as wide as the barrel it came out of, in pixels. As drawn, a machine gun's barrel is 2 to 2.5 wide, a tank's 2.5 and
+-- most of the heavy guns' 3; and it is so many times as long as it is wide, a machine gun's and a heavy gun's.
+local NARROW, WIDE = 2.1, 3.2
+local SHORT, LONG = 2.6, 3.6
 local WAIT = 2            -- ticks a shot has to show which way it flies
 
 local X, Z, H, VX, VZ, VH, Born, Life, Size, Rest = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
-local Red, Green, Blue, Seed, Left, Turn, Spin, Heap = {}, {}, {}, {}, {}, {}, {}, {}
+local Red, Green, Blue, Seed, Left, Turn, Spin, Heap, Wide = {}, {}, {}, {}, {}, {}, {}, {}, {}
 local Since, Next, Ground = {}, {}, {}      -- when its leap began, and the tick of the next look at the ground: false for one that lies or is gone
 local count, last, credit = 0, 0, 0
 local heaps = {}
@@ -31,7 +35,7 @@ local function rnd(from, to) return from + (to - from) * math.random() end
 
 -- The size of a weapon's casing in pixels, 0 for none. A machine gun's shot does about 10 damage, a tank's 110 and a Bertha's 2000.
 -- Shells without startSmoke are the blasts of dying units.
-local sizes = {}
+local sizes, wides = {}, {}
 local function casing(weapon)
   local s = sizes[weapon]
   if not s then
@@ -39,6 +43,7 @@ local function casing(weapon)
     s = d and d.kind == SHELL and d.startSmoke and min(14, 3 * (math.max(1, d.damage) / 12) ^ .3) or 0
     if s > 0 then s = math.max(2.6, s) end
     sizes[weapon] = s
+    if d then wides[weapon] = max(NARROW, min(WIDE, 2.4 * (max(1, d.damage) / 60) ^ .15)) end
   end
   return s
 end
@@ -62,7 +67,7 @@ local function plan(i, n)
 end
 
 -- Throws one out of a gun whose shot flies along dx, dz (0, 0 when that isn't known).
-local function eject(x, z, h, dx, dz, size)
+local function eject(x, z, h, dx, dz, size, wide)
   local i = last % MAX_CASINGS + 1
   last = i
   if i > count then count = i else gone(i) end
@@ -72,7 +77,9 @@ local function eject(x, z, h, dx, dz, size)
   end
   local side, back = rnd(.7, 1.7) + size * .06, rnd(0, .6)
   local breech = 3 + size                                      -- behind the muzzle
-  size = size * Slop(1, 1.9) * rnd(.92, 1.08)
+  local much = rnd(.92, 1.08)
+  size = size * Slop(1, 1.9) * much
+  Wide[i] = wide * Slop(1, 1.1) * much
   local shade = rnd(.86, 1)
   X[i], Z[i], H[i] = x - dx * breech, z - dz * breech, h
   VX[i], VZ[i], VH[i] = -dz * side - dx * back, dx * side - dz * back, rnd(1.5, 2.6) * Slop(1, 1.35)
@@ -117,7 +124,7 @@ local function key(tick, weapon, x, z) return (tick << 40 ~ weapon << 32) + z * 
 local function throw(f, dx, dz)
   local d = math.sqrt(dx * dx + dz * dz)
   if d > 0 then dx, dz = dx / d, dz / d end
-  for _ = 1, f.many do eject(f.x, f.z, f.h, dx, dz, f.size) end
+  for _ = 1, f.many do eject(f.x, f.z, f.h, dx, dz, f.size, f.wide) end
 end
 
 local function collect(tick)
@@ -133,7 +140,7 @@ local function collect(tick)
       local s = f.shot
       local many = min(credit - all, floor(more + noise(s.sx + s.sz, tick)))
       all = all + many
-      local w = {x = f.x, z = f.z, h = f.h, size = size, many = many, born = tick, key = key(s.tick, s.weapon, s.sx, s.sz)}
+      local w = {x = f.x, z = f.z, h = f.h, size = size, wide = wides[f.shot.weapon], many = many, born = tick, key = key(s.tick, s.weapon, s.sx, s.sz)}
       local dx, dz = s.x - s.sx, s.z - s.sz
       if dx * dx + dz * dz > 9 then throw(w, dx, dz) else waiting[#waiting + 1] = w end
     end
@@ -173,6 +180,16 @@ local function columns() return {n = 0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, 
 local lying, flying = columns(), columns()
 local laid = -1           -- the tick of the list of those that lie
 
+-- Of a plate the last is its heat, of a case how thick it is.
+local function add_case(l, i, x, y, h, a2, a3, bright)
+  local n = l.n + 1
+  local wide = Wide[i]
+  local long = SHORT + (LONG - SHORT) * min(1, max(0, (wide - NARROW) / .5))
+  l.n = n
+  l[1][n], l[2][n], l[3][n], l[4][n], l[5][n], l[6][n], l[7][n] = x, y, h, wide * long, 0, a2, a3
+  l[8][n], l[9][n], l[10][n], l[11][n] = Red[i] * bright, Green[i] * bright, Blue[i] * bright, 1 / long
+end
+
 local function add(l, i, x, y, h, a1, a2, a3, heat)
   local n = l.n + 1
   l.n = n
@@ -189,6 +206,7 @@ local function lay(l, i, x, y, tick, full)
     y = y + (1 - stays) * size * .5
     h = h - (1 - stays) * size
   end
+  if Fx.cases then return add_case(l, i, x, y, h, seed, seed % 5 * .08 - .16, noise(seed, tick // LIE) > .985 and 1.8 or 1) end
   -- on its side, so that the plate looks long and narrow; one glints now and then
   add(l, i, x, y, h, seed % 7 * .06 + .95, seed, seed % 5 * .08 - .16, noise(seed, tick // LIE) > .985 and .9 or 0)
 end
@@ -224,7 +242,11 @@ N.on("build2", "casings", function()
       local y = z - h / 2 + oy
       if x > left and x < right and y > top and y < bottom then
         local age, seed, turn = tick - Born[i], Seed[i], Turn[i] + Spin[i] * (tick - Since[i])
-        if rest then lay(flying, i, x, y, tick, full) else
+        if rest then lay(flying, i, x, y, tick, full)
+        elseif Fx.cases then
+          -- end over end, about the way from the eye more or less, so that it is seen
+          add_case(flying, i, x, y, h, seed % 13 * .1 - .6, seed + turn, 1)
+        else
           add(flying, i, x, y, h, turn, seed + turn * .4, turn * .7, turn % 2.4 < .5 and .95 or 0)
         end
         if age < SMOKES and size > 4 and puffs < MAX_PUFFS then
@@ -242,7 +264,7 @@ local function show(l)
   if l.n == 0 then return end
   N.shift(l, l.n, l[1], l[2])
   local n = N.room("shards", l.n)
-  if n > 0 then Fx.shards(l[1], l[2], l[3], l[4], l[5], l[6], l[7], l[8], l[9], l[10], l[11], n) end
+  if n > 0 then (Fx.cases or Fx.shards)(l[1], l[2], l[3], l[4], l[5], l[6], l[7], l[8], l[9], l[10], l[11], n) end
 end
 
 N.on("draw2", "casings", function()
