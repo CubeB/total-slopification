@@ -74,9 +74,9 @@ end
 
 local list, count = {}, 0
 local AX, AY, AH, AR, AS, Value = {}, {}, {}, {}, {}, {}
-local left, top, right, bottom = 0, 0, 0, 0
--- For "build2", where the screen's places are those of the flat map.
+local left, top, right, bottom, ox, oy = 0, 0, 0, 0, 0, 0
 local function haze(x, z, h, radius, strength)
+  x, z = x + ox, z + oy
   local y = z - h / 2
   if strength < .25 or x + radius < left or x - radius > right or y + radius < top or y - radius > bottom or count == MAX_ASKED then return end
   local n = count + 1
@@ -112,11 +112,12 @@ N.on("build2", "haze", function()
   local tick, strong, wide = N.tick, Slop(4, 8), Slop(1, 1.55)
   local sin, cos = math.sin, math.cos
   count = 0
-  left, top, right, bottom = N.left, N.top, N.left + N.width, N.top + N.height
+  left, top, right, bottom, ox, oy = N.edges()
   local v = N.units()
   local types, xs, ys, zs, building, moving, headings = v.type, v.x, v.y, v.z, v.building, v.moving, v.heading
   for i = 1, v.n do
-    local k = kind(types[i])
+    local k = kinds[types[i]]
+    if k == nil then k = kind(types[i]) end
     if k and not building[i] then
       local what = k[1]
       if what == "plant" then

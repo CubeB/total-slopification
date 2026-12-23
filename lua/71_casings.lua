@@ -1,6 +1,7 @@
 -- Shell casings: cannons and machine guns throw out brass, which tumbles, bounces, glints and lies about in heaps.
 --
--- The casings are a ring of their own, the oldest giving way. They fly tick by tick, and one that lies costs nothing but its drawing.
+-- The casings are a ring of their own, the oldest giving way. Their way is a row of leaps, as that of the shards in 68_debris.lua, and
+-- one that lies costs nothing but its drawing.
 if not Fx.shards then return end
 local N = Slopify
 
@@ -21,9 +22,10 @@ local WAIT = 2            -- ticks a shot has to show which way it flies
 
 local X, Z, H, VX, VZ, VH, Born, Life, Size, Rest = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 local Red, Green, Blue, Seed, Left, Turn, Spin, Heap = {}, {}, {}, {}, {}, {}, {}, {}
+local Since, Next, Ground = {}, {}, {}      -- when its leap began, and the tick of the next look at the ground: false for one that lies or is gone
 local count, last, credit = 0, 0, 0
 local heaps = {}
-local noise, floor, min = N.noise, math.floor, math.min
+local noise, floor, min, max = N.noise, math.floor, math.min, math.max
 
 local function rnd(from, to) return from + (to - from) * math.random() end
 
@@ -48,7 +50,15 @@ local function gone(i)
     heaps[h] = n > 0 and n or nil
     Heap[i] = false
   end
-  Life[i] = 0
+  Life[i], Next[i] = 0, false
+end
+
+-- Says when to look at the ground again: on the way down in every third tick, and as soon as it is as low as at the last look.
+local function plan(i, n)
+  local h, vh, since, ground = H[i], VH[i], Since[i], max(Ground[i] + 1, N.sea)
+  local at = n + -(i + since + n) % 3
+  while n < at and h + n * (vh - GRAVITY / 2 * (n - 1)) > ground do n = n + 1 end
+  Next[i] = since + n
 end
 
 -- Throws one out of a gun whose shot flies along dx, dz (0, 0 when that isn't known).
@@ -69,30 +79,35 @@ local function eject(x, z, h, dx, dz, size)
   Born[i], Life[i], Size[i], Rest[i] = N.tick, floor(rnd(.7, 1.2) * Slop(1200, 5400)), size, false
   Red[i], Green[i], Blue[i] = shade, .7 * shade, .2 * shade    -- never changed: btm shapes a shard by its size and colour
   Seed[i], Left[i], Turn[i], Spin[i], Heap[i] = math.random(1, 60000), BOUNCES, rnd(0, 6), rnd(.35, .8), false
+  Since[i], Ground[i] = N.tick, N.ground(X[i] // 1, Z[i] // 1) or 0
+  plan(i, VH[i] // GRAVITY + 1 | 0)
 end
 
-local function fly(i, tick)
-  local x, z, h, vh = X[i] + VX[i], Z[i] + VZ[i], H[i] + VH[i], VH[i] - GRAVITY
-  if vh < 0 then
-    local ground = N.ground(x // 1, z // 1) or 0
-    if ground < N.sea and h <= N.sea then
-      if N.water then N.dust(x, z, N.sea, 0, 0, .45, .1, 1.5, 3 + Size[i] * .7, .55, 13, .88, .94, 1) end
-      gone(i)
-      return
-    end
-    if h <= ground + 1 then
-      h = ground + 1
-      if Left[i] > 0 and vh < -.7 then
-        vh, VX[i], VZ[i], Left[i], Spin[i] = -vh * BOUNCE, VX[i] * SLIDE + rnd(-.2, .2), VZ[i] * SLIDE + rnd(-.2, .2), Left[i] - 1, Spin[i] * .7
-      else
-        local heap = (x // HEAP) << 20 | z // HEAP
-        local under = heaps[heap] or 0
-        heaps[heap], Heap[i], Rest[i] = under + 1, heap, tick
-        h = h + min(HIGHEST, under * Size[i] * .12)
-      end
+local function look(i)
+  local at = Next[i]
+  local n = at - Since[i]
+  local x, z, h, vh = X[i] + VX[i] * n, Z[i] + VZ[i] * n, H[i] + n * (VH[i] - GRAVITY / 2 * (n - 1)), VH[i] - GRAVITY * n
+  local ground = N.ground(x // 1, z // 1) or 0
+  Ground[i] = ground
+  if ground < N.sea and h <= N.sea then
+    if N.water then N.dust(x, z, N.sea, 0, 0, .45, .1, 1.5, 3 + Size[i] * .7, .55, 13, .88, .94, 1) end
+    gone(i)
+  elseif h > ground + 1 then
+    plan(i, n + 1)
+  else
+    h = ground + 1
+    Turn[i], Since[i] = Turn[i] + Spin[i] * n, at
+    if Left[i] > 0 and vh < -.7 then
+      vh, VX[i], VZ[i], Left[i], Spin[i] = -vh * BOUNCE, VX[i] * SLIDE + rnd(-.2, .2), VZ[i] * SLIDE + rnd(-.2, .2), Left[i] - 1, Spin[i] * .7
+      X[i], Z[i], H[i], VH[i] = x, z, h, vh
+      plan(i, vh // GRAVITY + 1 | 0)
+    else
+      local heap = (x // HEAP) << 20 | z // HEAP
+      local under = heaps[heap] or 0
+      heaps[heap], Heap[i], Rest[i], Next[i] = under + 1, heap, at, false
+      X[i], Z[i], H[i] = x, z, h + min(HIGHEST, under * Size[i] * .12)
     end
   end
-  X[i], Z[i], H[i], VH[i], Turn[i] = x, z, h, vh, Turn[i] + Spin[i]
 end
 
 -- The shots of this tick, and those that didn't show yet which way they fly.
@@ -148,11 +163,7 @@ N.on("frame", "casings", function()
   local tick = N.tick
   if not N.dropping then collect(tick) end
   for i = 1, count do
-    if not Rest[i] and Life[i] > 0 then
-      for _ = 1, N.steps do
-        if not Rest[i] and Life[i] > 0 then fly(i, tick) end
-      end
-    end
+    while Next[i] and Next[i] <= tick do look(i) end
   end
 end)
 
@@ -169,31 +180,30 @@ local function add(l, i, x, y, h, a1, a2, a3, heat)
   l[8][n], l[9][n], l[10][n], l[11][n] = Red[i], Green[i], Blue[i], heat
 end
 
-local function lay(l, i, tick, full)
+local function lay(l, i, x, y, tick, full)
   local stays = min(1, (Life[i] - tick + Born[i]) / SINKS)
   if full then stays = min(stays, ((i - last - 1) % MAX_CASINGS) / LEAVING) end
   if stays <= 0 then return end
   local h, size, seed = H[i], Size[i], Seed[i]
-  local y = Z[i] - h / 2
   if stays < 1 then
     y = y + (1 - stays) * size * .5
     h = h - (1 - stays) * size
   end
   -- on its side, so that the plate looks long and narrow; one glints now and then
-  add(l, i, X[i], y, h, seed % 7 * .06 + .95, seed, seed % 5 * .08 - .16, noise(seed, tick // LIE) > .985 and .9 or 0)
+  add(l, i, x, y, h, seed % 7 * .06 + .95, seed, seed % 5 * .08 - .16, noise(seed, tick // LIE) > .985 and .9 or 0)
 end
 
 local air, PX, PY, PH, PR, PA, PSeed = {n = 0}, {}, {}, {}, {}, {}, {}
 
 N.on("build2", "casings", function()
-  local tick, left, top, right, bottom = N.tick, N.left, N.top, N.left + N.width, N.top + N.height
+  local tick, left, top, right, bottom, ox, oy = N.tick, N.edges()
   local full = count == MAX_CASINGS
   if N.stale(lying, LIE, 1) then
     lying.n, laid = 0, tick
     for i = 1, count do
       if Rest[i] and Life[i] > 0 then
-        local x, y = X[i], Z[i] - H[i] / 2
-        if x > left and x < right and y > top and y < bottom then lay(lying, i, tick, full) end
+        local x, y = X[i] + ox, Z[i] - H[i] / 2 + oy
+        if x > left and x < right and y > top and y < bottom then lay(lying, i, x, y, tick, full) end
       end
     end
     flying.tick = nil                                            -- or one would be in both
@@ -205,11 +215,16 @@ N.on("build2", "casings", function()
   for i = 1, count do
     local rest = Rest[i]
     if Life[i] > 0 and (not rest or rest > laid) then
-      local x, h, size = X[i], H[i], Size[i]
-      local y = Z[i] - h / 2
+      local x, z, h, size = X[i], Z[i], H[i], Size[i]
+      if not rest then
+        local n = tick - Since[i]
+        x, z, h = x + VX[i] * n, z + VZ[i] * n, h + n * (VH[i] - GRAVITY / 2 * (n - 1))
+      end
+      x = x + ox
+      local y = z - h / 2 + oy
       if x > left and x < right and y > top and y < bottom then
-        local age, seed, turn = tick - Born[i], Seed[i], Turn[i]
-        if rest then lay(flying, i, tick, full) else
+        local age, seed, turn = tick - Born[i], Seed[i], Turn[i] + Spin[i] * (tick - Since[i])
+        if rest then lay(flying, i, x, y, tick, full) else
           add(flying, i, x, y, h, turn, seed + turn * .4, turn * .7, turn % 2.4 < .5 and .95 or 0)
         end
         if age < SMOKES and size > 4 and puffs < MAX_PUFFS then

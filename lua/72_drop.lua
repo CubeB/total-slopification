@@ -6,8 +6,8 @@ local N = Slopify
 if not N.fresh or not Fx.lift or not Fx.topples then return end
 
 local WATCH = 15          -- ticks after the start in which a commander that comes into view still falls
-local SWELL = .15         -- how much the light of its fire swells and sinks, as a part of its brightness
 local FALL = 52           -- ticks
+local SWELL = .15         -- how much the light of its fire swells and sinks, as a part of its brightness
 local HURRY = 8           -- the ticks left to one that walks off
 local WALKED = 20         -- pixels
 local CURVE = 1.7         -- how much it speeds up
@@ -21,6 +21,7 @@ local TIMBER = 200        -- trees that one drop fells, the nearest, and that li
 
 local drops, known, felled = {}, {}, {}
 local lying = {}          -- [cell] = true: the trees that still stood there at the last look
+local up = false          -- whether a commander was still falling in the last tick
 
 local function rnd(from, to) return from + (to - from) * math.random() end
 
@@ -112,12 +113,7 @@ end
 
 local function lookAtTrees()
   if #felled == 0 then return end
-  local standing = {}
-  for _, d in ipairs(drops) do
-    if d.hit then
-      for _, t in ipairs(N.trees(d.x, d.z, 640)) do standing[t.cx << 16 | t.cz] = t.type end
-    end
-  end
+  local standing = N.standing(lying)
   for i = #felled, 1, -1 do
     local t = felled[i]
     -- reclaimed, burnt down, or something else stands there now
@@ -127,7 +123,9 @@ end
 
 N.on("frame", "drop", function()
   local tick = N.tick
-  local units, n = N.landUnits()
+  local units, n
+  if tick <= WATCH + 1 or up then units, n = N.landUnits() end
+  up = false
   if tick <= WATCH + 1 then
     for i = 1, n do
       if units[i].class.commander and #drops < MOST and not known[units[i].id] then begin(units[i], tick) end
@@ -137,6 +135,7 @@ N.on("frame", "drop", function()
   for _, d in ipairs(drops) do
     if not d.hit or tick - d.hit < ALONE then N.dropping = true end
     if not d.hit then
+      up = true
       for i = 1, n do
         local u = units[i]
         if u.id == d.id then

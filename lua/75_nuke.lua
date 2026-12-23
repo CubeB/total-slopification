@@ -60,11 +60,12 @@ local function follow(tick)
   local shots, n = N.shots()
   for i = 1, n do
     local s = shots[i]
-    local big = nuclear[s.weapon]
+    local weapon = s.weapon
+    local big = nuclear[weapon]
     if big == nil then
-      local d = WeaponDefs[s.weapon]
+      local d = WeaponDefs[weapon]
       big = d and not d.interceptor and (d.area or 0) >= AREA or false
-      nuclear[s.weapon] = big
+      nuclear[weapon] = big
     end
     if big then
       local m = missiles[s.tick] or {}
@@ -126,9 +127,10 @@ N.on("frame", "nuke", function()
     if UnitDefs[d.type].categories.COMMANDER then begin({x = d.x, z = d.z, h = d.y, splash = false}, tick) end
   end
   follow(tick)
+  local coming = next(missiles) ~= nil
   for i = 1, #blasts do
     local b = blasts[i]
-    if next(missiles) and tick - b.born < 5 and not b.own and not b.late and hit(b, tick) then begin(b, tick) end
+    if coming and tick - b.born < 5 and not b.own and not b.late and hit(b, tick) then begin(b, tick) end
     if b.size >= GIANT and known[b] ~= b.born and not b.own then
       known[b] = b.born
       if not b.late and tick - b.born < 40 then begin(b, tick) end

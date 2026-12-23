@@ -11,6 +11,7 @@ local MAX_PUSHES = 28     -- of explosions and guns in a frame, the strongest
 local MAX_GUNS = 24
 local RISE = 300          -- ticks in which it rises after the start
 local LOOK = 40           -- ticks between two looks for trees that lose leaves: each goes through all of the map's features
+local KNOWN = 600         -- ticks for which it goes by the same look
 local NEAREST = 40        -- trees that a blast tears leaves from
 
 local seed = math.random(1, 100000)
@@ -52,7 +53,7 @@ local function tear(blasts, tick)
     if not b.own and b.size >= 70 and torn[b] ~= b.born and tick - b.born < 30 and not b.late then
       torn[b], looked = b.born, tick
       local reach = math.min(420, 60 + b.size * 1.1)
-      local trees = N.trees(b.x, b.z, reach)
+      local trees = N.trees(b.x, b.z, reach, KNOWN)
       local step = math.max(1, #trees / NEAREST)
       for k = 1, #trees, step do
         local t = trees[k // 1]
@@ -113,12 +114,11 @@ N.on("draw2", "nature", function()
     local size, age = b.size, tick - b.born
     if age > 43 then size = 0 end
     -- a mushroom cloud has gusts of its own
-    if size >= LEAST and not b.own and age >= 0 and not b.late and not (N.nuked and N.nuked(b)) then
+    if size >= LEAST and b.off < size * far + 80 and not b.own and age >= 0 and not b.late and not (N.nuked and N.nuked(b)) then
       local life = math.min(44, 12 + size * .1)
       if age < life then
         local t = age / life
-        local x, y = N.screen(b.x, b.z, b.h)
-        push(x, y, 8 + math.min(900, size * far) * (1 - (1 - t) ^ 2), 40 + size * .35, strong * math.min(1.3, .3 + size / 200) * (1 - t))
+        push(b.sx, b.sy, 8 + math.min(900, size * far) * (1 - (1 - t) ^ 2), 40 + size * .35, strong * math.min(1.3, .3 + size / 200) * (1 - t))
       end
     end
   end

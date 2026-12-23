@@ -13,12 +13,14 @@ local STRAIGHT, BEND = 28, 12       -- pixels between the marks of treads, going
 local TURN = .5           -- the cosine of a turn too sharp to be driven: the marks begin anew
 local LOST = 48           -- pixels in a tick that are no way driven
 local LIFTED = 14         -- pixels over the ground: carried, or falling
+local FORGET = 32         -- ticks between two looks for units that are gone
 
 -- The marks' columns: two ends in flat map positions (z less half the height, as they are seen), and how they look.
 local AX, AY, BX, BY, Look, When, Before = {}, {}, {}, {}, {}, {}, {}      -- Before: the next older of its square
 local count, at = 0, 0
 local squares = {}        -- [number] = {last (the newest's place in the ring), count}
 local walkers = {}        -- by unit
+local last                -- the tick before
 
 local function squareOf(m)
   return ((AY[m] + BY[m]) / 2 // SQUARE + 8) * 4096 + (AX[m] + BX[m]) / 2 // SQUARE + 8
@@ -53,15 +55,13 @@ local function mark(kind, ax, ay, bx, by, half, phase, tick)
   q.last, q.count = at, q.count + 1
 end
 
-local function follow(w, u, tick)
-  local c = u.class
-  local x, z, y = u.x, u.z, u.y
-  local fresh = w.type ~= u.type or math.abs(x - w.sx) + math.abs(z - w.sz) > LOST * math.max(1, tick - w.seen)
+local function follow(w, type, c, x, y, z, tick)
+  local fresh = w.type ~= type or math.abs(x - w.sx) + math.abs(z - w.sz) > LOST * math.max(1, tick - w.seen)
   w.sx, w.sz, w.seen = x, z, tick
   local dx, dz = x - (w.x or x), z - (w.z or z)
   local d = math.sqrt(dx * dx + dz * dz)
   if fresh or not w.x then
-    w.type, w.x, w.z, w.y, w.nx, w.way, w.side = u.type, x, z, y, nil, 0, 1
+    w.type, w.x, w.z, w.y, w.nx, w.way, w.side = type, x, z, y, nil, 0, 1
     return
   end
   local foot = c.kind == "foot"
@@ -93,19 +93,32 @@ local function follow(w, u, tick)
 end
 
 Slopify.on("frame", "tracks", function()
-  local tick = Slopify.tick
-  local units, n = Slopify.landUnits()
-  for i = 1, n do
-    local u = units[i]
-    local w = walkers[u.id]
-    if not w then
-      w = {sx = u.x, sz = u.z, seen = tick}
-      walkers[u.id] = w
+  local tick, before = Slopify.tick, last
+  last = tick
+  local v, class = Slopify.units(), Slopify.class
+  local ids, types, xs, ys, zs, building = v.id, v.type, v.x, v.y, v.z, v.building
+  for i = 1, v.n do
+    local id, x, z = ids[i], xs[i], zs[i]
+    local w = walkers[id]
+    -- most stand still, or are no land units
+    if w and w.sx == x and w.sz == z and w.type == types[i] and w.seen == before then
+      w.seen = tick
+    else
+      local type = types[i]
+      local c = class(type)
+      if c and c.kind ~= "boat" and not building[i] then
+        if not w or w.seen ~= before then
+          w = {sx = x, sz = z, seen = tick}
+          walkers[id] = w
+        end
+        follow(w, type, c, x, ys[i], z, tick)
+      end
     end
-    follow(w, u, tick)
   end
-  for id, w in pairs(walkers) do
-    if w.seen ~= tick then walkers[id] = nil end
+  if tick % FORGET == 0 then
+    for id, w in pairs(walkers) do
+      if w.seen ~= tick then walkers[id] = nil end
+    end
   end
 end)
 
@@ -114,7 +127,7 @@ local seen, list, shown = {}, {}, {}
 for _, kind in ipairs {"foot", "tread", "wheel"} do shown[kind] = {n = 0, {}, {}, {}, {}, {}, {}, {}} end
 
 Slopify.on("build2", "tracks", function()
-  if not Slopify.stale(list, REBUILD, 1) then return end
+  if not Slopify.stale(list, REBUILD, 1, true) then return end
   local tick, life = Slopify.tick, Slop(900, 5400)                -- 30 seconds to 3 minutes
   local strong, wide = Slop(.75, 1), Slop(1, 1.35)
   local total, n = 0, 0

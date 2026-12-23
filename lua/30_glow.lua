@@ -17,14 +17,17 @@ local beams, X, Y, DX, DY, Length = {}, {}, {}, {}, {}, {}
 
 local function lightBeams(shots, count, tick)
   local n, total = 0, 0
+  local left, top, right, bottom, ox, oy = Slopify.edges()
+  left, top, right, bottom = left - BEAM_WIDEST, top - BEAM_WIDEST, right + BEAM_WIDEST, bottom + BEAM_WIDEST
   for i = 1, count do
     local s = shots[i]
-    if Slopify.isBeam(s) then
-      local ax, ay = Slopify.screen(s.sx, s.sz, s.sh)
-      local bx, by = Slopify.screen(s.x, s.z, s.h)
-      local dx, dy = bx - ax, by - ay
+    local kind = s.kind
+    if kind == 0 or kind == 7 then
+      local ax, ay = ox + s.sx, oy + s.sz - s.sh / 2
+      local dx, dy = ox + s.x - ax, oy + s.z - s.h / 2 - ay
       local length = math.sqrt(dx * dx + dy * dy)
-      if Slopify.visible(ax + dx / 2, ay + dy / 2, length / 2 + BEAM_WIDEST) then
+      local mx, my, half = ax + dx / 2, ay + dy / 2, length / 2
+      if mx + half > left and mx - half < right and my + half > top and my - half < bottom then
         n = n + 1
         beams[n], X[n], Y[n], DX[n], DY[n], Length[n] = s, ax, ay, dx, dy, length
         total = total + length
@@ -51,15 +54,7 @@ local function lightBeams(shots, count, tick)
     local r, g, b = Slopify.colour(s)
     r, g, b = r * bright, g * bright, b * bright
     local pieces = length // step + 1
-    local ax, ay, ah, dx, dy, dh = X[i], Y[i], s.sh, DX[i], DY[i], s.h - s.sh
-    for k = 0, pieces do
-      local t = k / pieces
-      if k == 0 or k == pieces then
-        Slopify.light(ax + dx * t, ay + dy * t, radius * wideEnd, r * BEAM_END, g * BEAM_END, b * BEAM_END, ah + dh * t, endWeight)
-      else
-        Slopify.light(ax + dx * t, ay + dy * t, radius, r, g, b, ah + dh * t, weight)
-      end
-    end
+    Slopify.lightRow(X[i], Y[i], s.sh, DX[i], DY[i], s.h - s.sh, pieces, radius, r, g, b, weight, wideEnd, BEAM_END, endWeight)
   end
 end
 
@@ -69,8 +64,9 @@ local function blast(b, tick, bright, wide, split)
   local age = tick - b.born
   if b.splash or size < 6 or age < 0 or age >= life then return end
   local t = age / life
+  if b.off >= MAX_RADIUS * 2 or b.off >= (18 + size * 1.4) * wide * 2 then return end      -- its light doesn't reach the view
   bright = bright * math.min(1, .45 + size / 300) * (1 - t) ^ 2
-  local x, y = Slopify.screen(b.x, b.z, b.h)
+  local x, y = b.sx, b.sy
   local h = b.h + size * .15         -- the middle of the fireball, over the place it burst at
   local radius = math.min(MAX_RADIUS, (18 + size * (.9 + .5 * t)) * wide)
   -- from yellow to a dull red: white light would bleach the hulls
@@ -90,15 +86,18 @@ Slopify.on("draw", "glow", function()
 
   lightBeams(shots, count, tick)
   local light, wide = Slop(.55, 1.3), Slop(1.35, 3)
+  local left, top, right, bottom, ox, oy = Slopify.edges()
   for i = 1, count do
     local s = shots[i]
     local size = SIZE[s.kind] or 0
     if size > 0 then
-      local x, y = Slopify.screen(s.x, s.z, s.h)
-      local r, g, b = Slopify.colour(s)
-      r, g, b = Slopify.wild(r, g, b, s.weapon + 1)
-      local bright = light * (.85 + .3 * Slopify.noise(tick, s.tick * 31 + math.floor(s.sx)))
-      Slopify.light(x, y, size * wide, r * bright, g * bright, b * bright, s.h)
+      local x, y, reach = ox + s.x, oy + s.z - s.h / 2, size * wide
+      if x + reach > left and x - reach < right and y + reach > top and y - reach < bottom then
+        local r, g, b = Slopify.colour(s)
+        r, g, b = Slopify.wild(r, g, b, s.weapon + 1)
+        local bright = light * (.85 + .3 * Slopify.noise(tick, s.tick * 31 + math.floor(s.sx)))
+        Slopify.light(x, y, reach, r * bright, g * bright, b * bright, s.h)
+      end
     end
   end
 

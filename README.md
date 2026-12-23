@@ -12,8 +12,7 @@ An unnecessary visual mod for [btm](https://github.com/ozgb/btm).
 > **Flashes, shakes and tilts the picture, a lot.** Don't play it if that can harm you. Every effect has an off switch.
 
 > [!IMPORTANT]
-> **Not playable yet:** it needs btm changes that aren't released ([ozgb/btm#378](https://github.com/ozgb/btm/pull/378) and an effects
-> API on top), and your own copy of Total Annihilation.
+> **Not playable yet:** it needs an effects API that isn't in a btm release yet, and your own copy of Total Annihilation.
 
 ## Features
 
@@ -24,7 +23,7 @@ An unnecessary visual mod for [btm](https://github.com/ozgb/btm).
 | **Nukes** | A blinding flash, a towering mushroom cloud, falling ash. |
 | **Orbital commanders** | They fall from the sky on fire, leave a crater and flatten the trees. |
 | **Hitmarkers** | Yes, those. Yes, with the sound. |
-| **Combo counter** | DOUBLE KILL. MEGA SLOP. **TOTAL SLOPIFICATION.** |
+| **Combo counter** | DOUBLE KILL. OH BABY A TRIPLE! MEGA SLOP. **TOTAL SLOPIFICATION.** |
 | **Water** | Dense caustics, breaking waves, 3D wakes, ship shadows on the real sea floor. |
 | **Light** | Blasts and lasers light up the 3D models. True shadows. Lens flares on *everything*. |
 | **Air** | Heat haze. Jet trails. Burning spirals when planes go down. |
@@ -77,6 +76,7 @@ Made from your own copy of the game, for all 278 units. They hold the game's art
 | `tools/test.lua` | the tests: `lua tools/test.lua` (Lua 5.4) |
 | `tools/tests/` | tests of single effects, run by `tools/test.lua` |
 | `tools/make_combo.py`, `tools/make_sounds.py` | make the combo counter's lettering and the sounds |
+| `tools/convert_sound.py` | turns your own recording into the hitmarker or the triple kill's shout |
 | `tools/make_logo.py` | draws the title art in `art/` |
 
 Commit only your own work, never files of the original game or anything extracted from it.

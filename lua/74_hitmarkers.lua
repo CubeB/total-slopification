@@ -226,12 +226,12 @@ local function sound(hit, kill)
   local random = math.random
   if kill and tick - killAt >= Slop(7, 4) then
     killAt, hitAt = tick, tick
-    N.sound(KILLS[random(#KILLS)], .55 / (1 + worn * .12) * (.85 + .3 * random()), kill.x, kill.z)
+    N.sound(KILLS[random(#KILLS)], .55 / (1 + worn * .12) * (.95 + .1 * random()), kill.x, kill.z)
     worn = worn + 1
   elseif hit and tick - hitAt >= math.min(9, Slop(3, 2) + worn * .4 + random(0, 1)) then
     hitAt = tick
     lastHit = (lastHit + random(0, #HITS - 2)) % #HITS + 1            -- never the same twice
-    N.sound(HITS[lastHit], .5 / (1 + worn * .09) * (.75 + .35 * random()), hit.x, hit.z)
+    N.sound(HITS[lastHit], .5 / (1 + worn * .09) * (.87 + .1 * random()), hit.x, hit.z)
     worn = worn + 1
   end
 end
@@ -293,37 +293,43 @@ local function step(age, life)
   return left <= 2 and 5 or left <= 4 and 4 or 3
 end
 
+local kills = {}
 N.on("draw", "hitmarkers", function()
-  local tick, floor = N.tick, math.floor
+  local tick, floor, image = N.tick, math.floor, Draw.image
+  local left, top, right, bottom, ox, oy = N.edges()
   renew()
   -- hits first, kills over them
-  for pass = 1, 2 do
-    for i = 1, #marks do
-      local m = marks[i]
-      local age, life = tick - m.snap, lifeOf(m)
-      if m.kill == (pass == 2) and age >= 0 and age < life then
-        local x, y = N.screen(m.x, m.z, m.h)
-        if N.visible(x, y, 40) then
-          local p = picture(m.kill, m.tilt, step(age, life))
-          if p then Draw.image(p.image, floor(x) - p.half, floor(y) - p.half) end
-        end
+  local late = 0
+  for i = 1, #marks + #marks do
+    local m = marks[i] or kills[i - #marks]
+    if not m then break end
+    local kill, age = m.kill, tick - m.snap
+    if kill and i <= #marks then
+      late = late + 1
+      kills[late] = m
+    elseif age >= 0 and age < (kill and KILL_LIFE or LIFE) then
+      local x, y = ox + m.x, oy + m.z - m.h / 2
+      if x + 40 > left and x - 40 < right and y + 40 > top and y - 40 < bottom then
+        local p = picture(kill, m.tilt, step(age, kill and KILL_LIFE or LIFE))
+        if p then image(p.image, floor(x) - p.half, floor(y) - p.half) end
       end
     end
   end
+  for i = 1, late do kills[i] = nil end
   local font = N.height < 700 and "small" or "normal"
-  local wild = N.level >= 75
+  local wild, black = N.level >= 75, colour(BLACK)
   for i = 1, #texts do
     local t = texts[i]
     local age = tick - t.born
     if age >= 0 and age < TEXT_LIFE then
-      local x, y = N.screen(t.x + t.drift * age, t.z, t.h)
+      local x, y = ox + t.x + t.drift * age, oy + t.z - t.h / 2
       -- up fast, then slowly
       x, y = floor(x), floor(y - 14 - 34 * (1 - (1 - age / TEXT_LIFE) ^ 2.5))
-      if N.visible(x, y, 0) then
-        local c = wild and RAINBOW[(i + age // 3) % #RAINBOW + 1] or t.kill and (age % 6 < 3 and GOLD or RED)[1]
+      if x > left and x < right and y > top and y < bottom then
+        local shade = wild and RAINBOW[(i + age // 3) % #RAINBOW + 1] or t.kill and (age % 6 < 3 and GOLD or RED)[1]
           or WHITE[age < TEXT_LIFE - 9 and 1 or age < TEXT_LIFE - 4 and 2 or 3]
-        Draw.text(x + 1, y + 1, t.words, colour(BLACK), font)
-        Draw.text(x, y, t.words, colour(c), font)
+        Draw.text(x + 1, y + 1, t.words, black, font)
+        Draw.text(x, y, t.words, near[shade] or colour(shade), font)
       end
     end
   end

@@ -10,6 +10,7 @@ local LAYERS = 25         -- how many times over the lights may cover the view: 
 local sums, value = {}, {}
 local Cell, U, V = {}, {}, {}      -- each light's cell, and how far to the next it is
 local x, y, h, radii, red, green, blue = {}, {}, {}, {}, {}, {}, {}      -- the lights shown, as Fx.lights takes them
+local peaks = {}
 
 Slopify.on("last", "lights", function()
   local n = Slopify.lights
@@ -43,11 +44,9 @@ Slopify.on("last", "lights", function()
     if weight then p = p * weight elseif radius < CELL then p = p * radius / CELL end
     local q = p * v
     p = p - q
-    local d = c + wide
-    sums[c] = (sums[c] or 0) + p * (1 - u)
-    sums[c + 1] = (sums[c + 1] or 0) + p * u
-    sums[d] = (sums[d] or 0) + q * (1 - u)
-    sums[d + 1] = (sums[d + 1] or 0) + q * u
+    local pu, qu, d = p * u, q * u, c + wide
+    sums[c], sums[c + 1] = (sums[c] or 0) + p - pu, (sums[c + 1] or 0) + pu
+    sums[d], sums[d + 1] = (sums[d] or 0) + q - qu, (sums[d + 1] or 0) + qu
   end
 
   local total, shown = 0, 0
@@ -59,13 +58,20 @@ Slopify.on("last", "lights", function()
       if l == level then room = room - 1 end
     end
     if show then
-      local c, u, v = cells[i], us[i], vs[i]
-      local around = (sums[c] * (1 - u) + sums[c + 1] * u) * (1 - v) + (sums[c + wide] * (1 - u) + sums[c + wide + 1] * u) * v
-      local dim = around > enough and enough / around or 1
-      total = total + Peak[i] * dim * R[i] * R[i]
+      local c, u, v, radius, peak = cells[i], us[i], vs[i], R[i], Peak[i]
+      local d = c + wide
+      local around = (sums[c] * (1 - u) + sums[c + 1] * u) * (1 - v) + (sums[d] * (1 - u) + sums[d + 1] * u) * v
       shown = shown + 1
-      x[shown], y[shown], h[shown], radii[shown] = X[i], Y[i], H[i], R[i]
-      red[shown], green[shown], blue[shown] = Red[i] * dim, Green[i] * dim, Blue[i] * dim
+      x[shown], y[shown], h[shown], radii[shown] = X[i], Y[i], H[i], radius
+      if around > enough then
+        local dim = enough / around
+        peak = peak * dim
+        red[shown], green[shown], blue[shown] = Red[i] * dim, Green[i] * dim, Blue[i] * dim
+      else
+        red[shown], green[shown], blue[shown] = Red[i], Green[i], Blue[i]
+      end
+      peaks[shown] = peak
+      total = total + peak * radius * radius
     end
   end
 
@@ -74,20 +80,18 @@ Slopify.on("last", "lights", function()
   local all = mean > bright and bright / mean or 1
   local layers = 3.14 * area / view * shown / n
   local small = layers > LAYERS and (LAYERS / layers) ^ .5 or 1
-  if all < 1 or small < 1 then
-    for i = 1, shown do
-      radii[i], red[i], green[i], blue[i] = radii[i] * small, red[i] * all, green[i] * all, blue[i] * all
-    end
-  end
   -- and the large ones together don't flash too often
-  local wide = 0
+  local large, sum = WIDE / small, 0
   for i = 1, shown do
-    if radii[i] > WIDE then wide = wide + math.max(red[i], green[i], blue[i]) * radii[i] * radii[i] end
+    local radius = radii[i]
+    if radius > large then sum = sum + peaks[i] * radius * radius end
   end
-  local held = Slopify.steady("lights", wide / view)
-  if held < 1 then
+  local held = Slopify.steady("lights", sum * all * small * small / view)
+  if all < 1 or small < 1 or held < 1 then
     for i = 1, shown do
-      if radii[i] > WIDE then red[i], green[i], blue[i] = red[i] * held, green[i] * held, blue[i] * held end
+      local radius = radii[i]
+      local part = radius > large and all * held or all
+      radii[i], red[i], green[i], blue[i] = radius * small, red[i] * part, green[i] * part, blue[i] * part
     end
   end
   Fx.lights(x, y, radii, red, green, blue, h, shown)
@@ -96,6 +100,7 @@ end)
 local MOST_RINGS = 64
 Slopify.on("last", "rings", function()
   local X, Y, Radius, Width, Strength = Slopify.gx, Slopify.gy, Slopify.gr, Slopify.gw, Slopify.gs
+  if Slopify.rings == 0 then return end
   local level, room = Slopify.cut(Strength, Slopify.rings, MOST_RINGS)
   for i = 1, Slopify.rings do
     local l = math.min(63, math.floor(Strength[i]))

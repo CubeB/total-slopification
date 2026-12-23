@@ -180,28 +180,31 @@ for _, kind in ipairs {"scorch", "oil"} do shown[kind] = {n = 0, {}, {}, {}, {}}
 local function lay(tick)
   for _, s in pairs(shown) do s.n = 0 end
   local strong = Slop(.85, 1)
+  local left, top, right, bottom, ox, oy = N.edges()
   for i = 1, #marks do
     local m = marks[i]
     m.shown = m.shown + (m.radius - m.shown) * .3
     local radius = m.shown
-    if N.visible(m.x, m.y, radius * 2.3) then                    -- the rays reach out further than the radius
+    local x, y, reach = m.x + ox, m.y + oy, radius * 2.3         -- the rays reach out further than the radius
+    if x + reach > left and x - reach < right and y + reach > top and y - reach < bottom then
       local alpha = strong * m.alpha * min(1, (tick - m.born + 1) / EASE)
       if m.ends then alpha = alpha * max(0, min(1, (m.ends - tick) / LEAVE)) end
       local s = shown[m.kind]
       local n = s.n + 1
       s.n = n
-      s[1][n], s[2][n], s[3][n], s[4][n] = m.x, m.y, min(256, radius), min(1, alpha)
+      s[1][n], s[2][n], s[3][n], s[4][n] = x, y, min(256, radius), min(1, alpha)
     end
   end
 end
 
 local puffs, air, seen = 0, {}, {}
+local left, top, right, bottom, ox, oy = 0, 0, 0, 0, 0, 0
 local X, Y, H, Radius, Alpha, Red, Green, Blue, Seed = {}, {}, {}, {}, {}, {}, {}, {}, {}
 local function puff(x, z, h, radius, alpha, r, g, b, seed)
   if puffs == MAX_PUFFS or alpha < .01 then return end
   local n = puffs + 1
   puffs = n
-  X[n], Y[n], H[n], Radius[n], Alpha[n], Red[n], Green[n], Blue[n], Seed[n] = x, z - h / 2, h, radius, min(1, alpha), r, g, b, seed
+  X[n], Y[n], H[n], Radius[n], Alpha[n], Red[n], Green[n], Blue[n], Seed[n] = x + ox, z - h / 2 + oy, h, radius, min(1, alpha), r, g, b, seed
 end
 
 -- How strongly a fire burns, 1 to 0: it takes hold, burns, and dies down.
@@ -252,11 +255,12 @@ N.on("build2", "scorch", function()
   local tick = N.tick
   if N.stale(list, REBUILD, 1) then lay(tick) end
   if not N.stale(air, 1, 0) then return end
+  left, top, right, bottom, ox, oy = N.edges()
   puffs = 0
   local n = 0
   for i = #fires, 1, -1 do
     local f = fires[i]
-    if N.visible(f.x, f.z - f.h / 2 - 40, 110) then
+    if N.visible(f.x + ox, f.z + oy - f.h / 2 - 40, 110) then
       n = n + 1
       seen[n] = f
     end

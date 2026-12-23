@@ -89,9 +89,17 @@ end
 local crowd = false
 local jets = {}           -- by unit: where it is, how it flies, `at` the last place of its trail, `l` and `r` its wing tips now
 
+-- Vapour is white, and only Slop 101 has it in all the colours of the rainbow. From the middle of the slider on it is less bright, as
+-- the glow grows: else it would look like neon tubes.
+local function vapour(id)
+  if N.level > 100 then return N.wild(1.5, 1.55, 1.6, id) end
+  local dim = 1 - math.max(0, N.level - 40) / 60 * .25
+  return 1.5 * dim, 1.55 * dim, 1.6 * dim
+end
+
 local function trail(j, id, tick)
   local at = j.at
-  local r, g, b = N.wild(1.5, 1.55, 1.6, id)
+  local r, g, b = vapour(id)
   if crowd then
     piece(VAPOUR, 1.4, at.x, at.z, at.h, at.strong, at.tick, j.bx, j.bz, j.h, j.strong, tick, r, g, b)
     return
@@ -283,6 +291,7 @@ end
 local air, DX, DY, DH, DR, DA, CR, CG, CB, DSeed = {n = 0}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 local function buildPuffs(tick)
   local n, exp = 0, math.exp
+  local _, _, _, _, ox, oy = N.edges()
   for i = 1, puffCount do
     local age, life = tick - PBorn[i], PLife[i]
     if age >= 0 and age < life then
@@ -290,7 +299,7 @@ local function buildPuffs(tick)
       local h = PH[i] + PVH[i] * way
       local x, y = PX[i] + PVX[i] * way, PZ[i] + PVZ[i] * way - h / 2
       local radius = PFrom[i] + (PTo[i] - PFrom[i]) * t ^ .6
-      if N.visible(x, y, radius) then
+      if N.visible(x + ox, y + oy, radius) then
         n = n + 1
         DX[n], DY[n], DH[n], DR[n], DSeed[n] = x, y, h, radius, PSeed[i]
         if PHot[i] then
@@ -308,7 +317,7 @@ end
 -- As Slopify.stale, but a list's turn comes at a tick of its own, whatever else goes on in the battle.
 local function due(list, every, phase)
   if list.tick ~= N.tick and N.tick % every == phase then list.tick = nil end
-  return N.stale(list, 2 * every, 0)
+  return N.stale(list, 2 * every, 0, true)
 end
 
 N.on("build2", "jets", function()
@@ -337,7 +346,7 @@ N.on("build2", "jets", function()
     for id, j in pairs(jets) do
       local at = j.at
       if at and new.n < most then
-        local r, g, b = N.wild(1.5, 1.55, 1.6, id)
+        local r, g, b = vapour(id)
         local a, b0 = tick - at.tick, tick - j.seen
         if crowd then
           add(new, VAPOUR, 1.4, at.x, at.z, at.h, at.strong, a, j.bx, j.bz, j.h, j.strong, b0, r, g, b)

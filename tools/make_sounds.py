@@ -1,12 +1,15 @@
 """Synthesises the sounds of the hitmarkers and of the combo counter into data/sounds/: 22050 Hz, 16 bits, mono. Every one is made here
 from sines and noise; nothing is taken from a recording.
 
-    python tools/make_sounds.py            needs numpy
+A sound that this script didn't make is never overwritten: whoever puts a recording of their own in its place (tools/convert_sound.py) keeps
+it. The digests of what it made are in data/sounds/.made. To get a sound of its own back, delete the file first.
+
+    python tools/make_sounds.py [FOLDER]      needs numpy; writes to data/sounds/ unless told another folder
 """
-import pathlib, struct
+import hashlib, pathlib, struct, sys
 import numpy as np
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "sounds"
+OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent / "data" / "sounds"
 RATE = 22050
 
 
@@ -28,11 +31,22 @@ def noise(rng, t, low, high, fade):
     return n / np.abs(n).max() * np.exp(-t / fade)
 
 
-def tick(rng, seconds, pitch, fade):
-    """One dry tick: a click of noise on a very short, high, metallic ring."""
-    t = time(seconds)
-    ring = bell(t, [(2350 * pitch, 1), (3720 * pitch, .8), (5480 * pitch, .55), (7350 * pitch, .3)], fade)
-    return ring + 1.1 * noise(rng, t, 2500, 9500, .0022)
+def tick(pitch, body=1.0):
+    """The hitmarker's tick: a hard, dry click with a small wooden body, and the flick of a second one 11 ms after it."""
+    t = time(.045)
+    out = np.zeros(int(.062 * RATE))
+
+    def click(seed, fade, up):
+        rng = np.random.default_rng(seed)
+        ring = sum(p * np.sin(2 * np.pi * f * pitch * up * t + 1.2) * np.exp(-t / fade) for f, p in ((2450, 1), (3180, .9), (4270, .6)))
+        return ring + 1.5 * noise(rng, t, 2000 * up, 5600 * up, fade * .8)
+
+    wood = np.sin(2 * np.pi * 930 * pitch * t + .6) * np.exp(-t / .0065) + .5 * np.sin(2 * np.pi * 715 * pitch * t + .6) * np.exp(-t / .008)
+    add(out, 0, click(5, .0024, 1))
+    add(out, 0, wood, .5 * body)
+    add(out, .011, click(6, .0017, 1.12), .8)
+    add(out, .011, wood, .15 * body)
+    return np.tanh(out / np.abs(out).max() * 1.6)
 
 
 def add(out, at, sound, level=1.0):
@@ -41,35 +55,34 @@ def add(out, at, sound, level=1.0):
     out[i:i + n] += level * sound[:n]
 
 
+MADE = OUT / ".made"
+made = set(MADE.read_text().split()) if MADE.is_file() else set()
+
+
 def save(name, sound, peak):
+    path = OUT / f"{name}.wav"
+    if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() not in made:
+        print(f"{name}.wav  kept: this script didn't make it")
+        return
     n = min(len(sound), 60)
     sound = sound.copy()
     sound[-n:] *= np.linspace(1, 0, n)                       # no click at the end
     data = (sound / np.abs(sound).max() * peak * 32767).round().astype("<i2").tobytes()
     head = struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(data), b"WAVE", b"fmt ", 16, 1, 1, RATE, RATE * 2, 2, 16, b"data", len(data))
-    (OUT / f"{name}.wav").write_bytes(head + data)
+    path.write_bytes(head + data)
+    made.add(hashlib.sha256(head + data).hexdigest())
     print(f"{name}.wav  {len(sound) / RATE * 1000:.0f} ms  {len(data) + 44} bytes")
 
 
-def hit(seed, pitch):
-    """The hitmarker: two ticks, 34 ms apart, the second a little higher."""
-    rng = np.random.default_rng(seed)
-    out = np.zeros(int(.085 * RATE))
-    add(out, 0, tick(rng, .05, pitch, .0065), .8)
-    add(out, .034, tick(rng, .05, pitch * 1.09, .0085))
-    return out
-
-
-def kill(seed, pitch):
-    """The fuller one of a kill: the double tick on a knock from below, with a short ring after it."""
-    rng = np.random.default_rng(seed)
-    out = np.zeros(int(.26 * RATE))
-    t = time(.12)
-    add(out, 0, np.sin(2 * np.pi * (150 * t + 9 * (1 - np.exp(-t / .012)) / 2)) * np.exp(-t / .03), .9)
-    add(out, 0, tick(rng, .06, pitch * .82, .011), .8)
-    add(out, .040, tick(rng, .08, pitch * .92, .014))
-    add(out, .040, bell(time(.21), [(1175 * pitch, .5), (1760 * pitch, .45), (2349 * pitch, .3)], .055), .75)
-    return out
+def kill(pitch):
+    """The same tick for a kill, twice, on a short knock."""
+    out = np.zeros(int(.135 * RATE))
+    t = time(.07)
+    knock = np.sin(2 * np.pi * (210 * t + 1.5 * (1 - np.exp(-t / .006)))) * np.exp(-t / .016)
+    for at, level in ((0, .85), (.058, 1)):
+        add(out, at, tick(pitch, 1.5), level)
+        add(out, at, knock, .3 * level)
+    return np.tanh(out * 1.2)
 
 
 def combo(step):
@@ -93,9 +106,16 @@ def combo(step):
 
 
 OUT.mkdir(parents=True, exist_ok=True)
-for i, p in enumerate((1, .965, 1.035, 1.07), 1):
-    save(f"slop_hit{i}", hit(i, p), .62)
-for i, p in enumerate((1, 1.06), 1):
-    save(f"slop_kill{i}", kill(20 + i, p), .75)
+# nearly the same each time, as it is known by its sameness
+for i, (p, level) in enumerate(((1, .9), (.994, .89), (1.005, .885), (1.01, .88)), 1):
+    save(f"slop_hit{i}", tick(p), level)
+for i, p in enumerate((1, 1.01), 1):
+    save(f"slop_kill{i}", kill(p), .92)
 for i in range(7):
     save(f"slop_combo{i + 1}", combo(i), .8)
+# the shout at a triple kill: three slabs, each higher, until there is a recording
+shout = np.zeros(int(1.1 * RATE))
+for i, step in enumerate((1, 3, 6)):
+    add(shout, .15 * i, combo(step), .6 + .2 * i)
+save("slop_triple", np.tanh(shout), .9)
+MADE.write_text("\n".join(sorted(made)) + "\n", newline="\n")

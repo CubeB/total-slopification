@@ -12,6 +12,13 @@ local AT0, AT100, MORE = {2, 3, 5, 8, 12, 18, 26}, {2, 3, 4, 5, 7, 9, 12}, {12, 
 local SLAM = {14, 11, 9}                    -- the sizes of the first ticks, in eighths; then it is 8
 local STAYS, LEAVES = 50, 6                 -- ticks that a word is there, and of these the last, in which it closes
 local GLYPH, GLYPH_HEIGHT = 40, 64          -- of combo_digits.pic
+-- The triple kill has more: a shout (data/sounds/slop_triple.wav, a recording), and its words under the count, each as it is said
+-- (data/slop/combo_triple.pic; PHRASE in tools/make_combo.py is what they say).
+local TRIPLE, TRIPLE_TINT = 2, 4            -- its word, and what its phrase is tinted
+local SHOUT_AFTER = 5                       -- ticks from the word's slam to both
+-- These belong to the recording, in ticks (30 a second) from its start: when each word is said, when its last cry begins, and its end.
+local SAID, CRY, SHOUT_LASTS = {0, 25, 44, 49}, 91, 138
+local MEANWHILE = .4                        -- how loud the words' own sounds are under the shout
 local CLEAR = 1                             -- the palette index of clear pixels
 
 local function clamped(v, most) return math.max(0, math.min(most, v)) end
@@ -98,24 +105,11 @@ local cold, warm, hot = nearest(.45, .9, .3), nearest(1, .75, .15), nearest(1, .
 
 -- ---- pictures
 
--- A picture `eighths` / 8 as large, its pixels kept hard: whole columns and rows are left out or doubled.
-local function scaled(pixels, w, h, eighths)
-  if eighths == 8 then return Image.pixels(w, h, pixels, CLEAR) end
-  -- eight columns at a time
+-- What picks the columns of one `eighths` / 8 as wide, eight at a time: whole ones are left out or doubled, so that pixels stay hard.
+local function columns(eighths)
   local into = {}
   for i = 0, eighths - 1 do into[i + 1] = "%" .. (i * 8 // eighths + 1) end
-  into = table.concat(into)
-  local rows, high = {}, h * eighths // 8
-  local last, row
-  for y = 0, high - 1 do
-    local from = y * 8 // eighths
-    if from ~= last then
-      last = from
-      row = pixels:sub(from * w + 1, (from + 1) * w):gsub("(.)(.)(.)(.)(.)(.)(.)(.)", into)
-    end
-    rows[y + 1] = row
-  end
-  return Image.pixels(w * eighths // 8, high, table.concat(rows), CLEAR)
+  return table.concat(into)
 end
 
 local ready = {}                            -- [name] = {scale, w, h, images: plain, shining and those of the slam}
@@ -126,8 +120,9 @@ local function free(name)
   ready[name] = nil
 end
 
--- Makes the pictures of a word, or of the digits, a step in each call. True when all are there.
-local function make(name, tint, scale, slam)
+-- Makes the pictures of a word, or of the digits, some rows in each call: about `most` pixels. True when all are there.
+local STEP, HURRY = 4000, 50000
+local function make(name, tint, scale, slam, most)
   local p = ready[name]
   if p and p.scale ~= scale then
     free(name)
@@ -135,28 +130,47 @@ local function make(name, tint, scale, slam)
   end
   if not p then
     local text, w, h = read(name)
-    p = {scale = scale, images = {}, failed = not text, fw = w, fh = h}
+    p = {scale = scale, images = {}, failed = not text, fw = w, fh = h, plain = {}, rows = {}}
     ready[name] = p
     if text then
       p.text = text:sub(202, 201 + w * h)
       p.w, p.h = w * scale // 8, h * scale // 8
+      -- where each word of a phrase begins
+      p.starts = {}
+      for i = 1, text:byte(202 + w * h) or 0 do p.starts[i] = string.unpack("<I2", text, 201 + w * h + 2 * i) * scale // 8 end
     end
     return false
   end
   if p.done then return true end
   if p.failed then return false end
-  if not p.plain then
-    p.plain = p.text:gsub(".", tables[tint][1])
-    return false
+  -- the plain one, the shining one, and those of the slam
+  local n, w = #p.images + 1, p.fw
+  local eighths = n <= 2 and scale or scale * SLAM[n - 2] // 8
+  local colours, into, rows, high = tables[tint][n == 2 and 2 or 1], columns(eighths), p.rows, p.fh * eighths // 8
+  while #rows < high and most > 0 do
+    local y = #rows
+    local from = y * 8 // eighths
+    if y > 0 and from == (y - 1) * 8 // eighths then
+      rows[y + 1] = rows[y]
+    else
+      local row = n ~= 2 and p.plain[from]
+      if not row then
+        row = p.text:sub(from * w + 1, (from + 1) * w):gsub(".", colours)
+        most = most - w
+        if n ~= 2 then p.plain[from] = row end
+      end
+      if eighths ~= 8 then
+        row = row:gsub("(.)(.)(.)(.)(.)(.)(.)(.)", into)
+        most = most - w * 3 // 2                 -- the dearer of the two
+      end
+      rows[y + 1] = row
+    end
   end
-  local n = #p.images + 1
-  if n == 2 then
-    p.images[2] = scaled(p.text:gsub(".", tables[tint][2]), p.fw, p.fh, scale)
-  else
-    p.images[n] = scaled(p.plain, p.fw, p.fh, n == 1 and scale or scale * SLAM[n - 2] // 8)
-  end
+  if #rows < high then return false end
+  p.images[n] = Image.pixels(w * eighths // 8, high, table.concat(rows), CLEAR)
+  p.rows = {}
   if not p.images[n] then p.failed = true end
-  if n == (slam and #SLAM + 2 or 2) then p.done, p.text, p.plain = true, nil, nil end
+  if n == (slam and #SLAM + 2 or 2) then p.done, p.text, p.plain, p.rows = true, nil, nil, nil end
   return false
 end
 
@@ -166,8 +180,13 @@ local count, last, best = 0, -1000, 0       -- kills, the tick of the last one, 
 local word, slammed                         -- the word on the screen, and its tick
 local waiting                               -- the word that is to come as soon as its pictures are ready
 local bumped = -1000
+local shoutAt, shouted                      -- the tick when the shout begins or began, and whether it did
 local tall                                  -- the view's height
 local scale = 8                             -- of the pictures, in eighths
+
+-- The scale for a view so high.
+local function want(high) return high < 560 and 5 or high < 1250 and 8 or high < 1800 and 12 or 16 end
+local allMade = false     -- whether there is nothing left to do but to wait for kills
 
 local function window() return math.floor(Slop(105, 165)) end
 
@@ -186,11 +205,16 @@ end
 
 N.on("frame", "combo", function()
   local tick = N.tick
-  if tick < last then count, word, waiting, last, bumped, best = 0, nil, nil, -1000, -1000, 0 end
+  if tick < last then count, word, waiting, last, bumped, best, shoutAt = 0, nil, nil, -1000, -1000, 0, nil end
   if count > 0 and tick - last > window() then count, best, waiting = 0, 0, nil end
   local more = 0
   for _, d in ipairs(N.deaths()) do
     if d.byMe then more = more + 1 end
+  end
+  if shoutAt and tick >= shoutAt then
+    if not shouted then N.sound("sounds/slop_triple.wav", 1) end
+    shouted = true
+    if tick >= shoutAt + SHOUT_LASTS then shoutAt = nil end
   end
   if more == 0 then return end
   count, last, bumped = count + more, tick, tick
@@ -198,22 +222,41 @@ N.on("frame", "combo", function()
   if w > best then best, waiting = w, w end
 end)
 
--- The digits, then the word that waits, else the one that may come next: a step of the work in a frame.
+-- The digits, then the word that waits, else those that may come: some of the work in each frame, more when one waits. All words are kept
+-- once they are made, but at the largest scales, where they are too many pixels: there only the next one is.
+local KEPT = 12
 N.on("build2", "combo", function()
-  if not (match() and tall) then return end
-  local want = tall < 560 and 5 or tall < 1250 and 8 or tall < 1800 and 12 or 16
-  if want ~= scale then scale, word = want, nil end
-  local digits = ready.combo_digits
-  if not (digits and digits.done and digits.scale == scale) then
-    make("combo_digits", 1, scale, false)
+  if not tall or allMade and not waiting and want(tall) == scale or not match() then return end
+  if want(tall) ~= scale then scale, word, allMade = want(tall), nil, false end
+  if not make("combo_digits", 1, scale, false, count > 1 and HURRY or STEP) then return end
+  local w = waiting and math.min(WORDS, waiting)
+  -- the phrase of the triple kill as soon as its word is there
+  local two = ready["combo_" .. TRIPLE]
+  if two and two.done and two.scale == scale and (not waiting or waiting == TRIPLE) then
+    local p = ready.combo_triple
+    if not (p and p.failed) and not make("combo_triple", TRIPLE_TINT, scale, false, waiting and HURRY or STEP) then return end
+  end
+  if not w then
+    w = math.min(WORDS, best + 1)
+    if scale <= KEPT then
+      for _ = 2, WORDS do
+        local p = ready["combo_" .. w]
+        if not (p and p.scale == scale and (p.done or p.failed)) then break end
+        w = w % WORDS + 1
+      end
+    end
+  end
+  if not make("combo_" .. w, w, scale, true, waiting and HURRY or STEP) then return end
+  if not waiting then
+    allMade = scale <= KEPT
     return
   end
-  local w = math.min(WORDS, waiting or best + 1)
-  if not make("combo_" .. w, w, scale, true) or not waiting then return end
   word, slammed, waiting = w, N.tick, nil
-  N.sound("sounds/slop_combo" .. w .. ".wav", clamped(Slop(.5, .8), 1))
+  -- one shout at a time: it is never cut, and a triple during it has none of its own
+  if w == TRIPLE and not shoutAt then shoutAt, shouted = N.tick + SHOUT_AFTER, false end
+  N.sound("sounds/slop_combo" .. w .. ".wav", clamped(Slop(.5, .8), 1) * (shoutAt and MEANWHILE or 1))
   for i = 1, WORDS do
-    if i ~= w then free("combo_" .. i) end
+    if i ~= w and scale > KEPT then free("combo_" .. i) end
   end
 end)
 
@@ -358,10 +401,33 @@ local function drawCount(tick)
   end
 end
 
+-- The triple kill's phrase, under the bar and clear of any combo word: each of its words bounces in as it is said, and all of them shine
+-- and bounce at the last cry. They are there for as long as the shout is.
+local function drawPhrase(tick)
+  local p, age = ready.combo_triple, tick - shoutAt
+  if age < 0 or age >= SHOUT_LASTS or not (p and p.done) then return end
+  local size = scale / 8
+  local top = y0 + math.floor(math.max(tall * place(), 59 * size) + (best >= WORDS and 162 or 130) * size)
+  local x, half, left = (x0 + x1) // 2 - p.w // 2, p.h, SHOUT_LASTS - age
+  if left <= LEAVES then half = p.h * left // (2 * LEAVES + 2) end
+  local high = math.max(0, Slop(-2, 6)) * size
+  for i = 1, #p.starts do
+    local since = age - (age >= CRY and CRY or SAID[i] or SAID[#SAID])
+    if since >= 0 then
+      -- it never rises over the bar: a bounce goes down and back
+      local bounce = since < 15 and math.abs(math.cos(since * math.pi / 6)) * (1 - since / 15) * Slop(18, 34) * size or 0
+      local y = top + math.floor(bounce + high * (1 + math.sin(i * 1.3 - tick * .35)) + .5)
+      part(p.images[since < 2 and 2 or 1], x, y, x + p.starts[i], y + p.h // 2 - half, x + (p.starts[i + 1] or p.w), y + (p.h + 1) // 2 + half)
+    end
+  end
+  Draw.clip()
+end
+
 N.on("draw", "combo", function()
   tall = N.height
   x0, y0 = math.floor(N.left), math.floor(N.top)
   x1, y1 = x0 + math.floor(N.width), y0 + math.floor(tall)
   drawCount(N.tick)
   if word then drawWord(N.tick) end
+  if shoutAt then drawPhrase(N.tick) end
 end)

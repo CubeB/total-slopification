@@ -10,6 +10,7 @@ local NUKE = 2500         -- the damage of a missile that flares as it flies
 local BLAST = 30          -- pixels: the size of an explosion that flares, at least, at level 0; at 100 nearly all do
 
 local muzzles, nextMuzzle = {}, 0
+local value = {}          -- how strong each of the frame's flares is, for choosing among them
 
 local bright = {}         -- [weapon] = how strongly its shot flares in flight: nukes and the D-gun
 local function inFlight(weapon)
@@ -56,11 +57,14 @@ Slopify.on("draw", "lensflares", function()
   local shots, count = Slopify.shots()
   for i = 1, count do
     local s = shots[i]
-    if Slopify.isBeam(s) then
+    local kind = s.kind
+    if kind == 0 or kind == 7 then
       -- where it hits
       local x, y = Slopify.screen(s.x, s.z, s.h)
-      local r, g, b = Slopify.colour(s)
-      Slopify.flare(x, y, size * .7, strong * (.4 + .3 * Slopify.sway(tick, s.tick)), r, g, b)
+      if Slopify.visible(x, y, 0) then
+        local r, g, b = Slopify.colour(s)
+        Slopify.flare(x, y, size * .7, strong * (.4 + .3 * Slopify.sway(tick, s.tick)), r, g, b)
+      end
     else
       local power = inFlight(s.weapon)
       if power > 0 then
@@ -74,8 +78,8 @@ Slopify.on("draw", "lensflares", function()
   for i = 1, #blasts do
     local b = blasts[i]
     local age, life = tick - b.born, math.min(45, 20 + b.size * .12)
-    if b.size >= least and not b.splash and age >= 0 and age < life then
-      local x, y = Slopify.screen(b.x, b.z, b.h)
+    if b.off == 0 and b.size >= least and not b.splash and age >= 0 and age < life then
+      local x, y = b.sx, b.sy
       local power = math.min(1.4, .45 + b.size / 170) * (1 - age / life)
       Slopify.flare(x, y, size * (.6 + b.size / 130), strong * power, 1, .8, .5)
     end
@@ -84,7 +88,7 @@ end)
 
 Slopify.on("last", "lensflares", function()
   local X, Y, Size, Strong, R, G, B = Slopify.fx, Slopify.fy, Slopify.fsize, Slopify.fstrong, Slopify.fred, Slopify.fgreen, Slopify.fblue
-  local n, value, wide = Slopify.flares, {}, 0
+  local n, wide = Slopify.flares, 0
   for i = 1, n do
     value[i] = Strong[i] * Size[i] * .15
     if Size[i] > WIDE then wide = wide + Strong[i] * Size[i] * Size[i] * COVERS end

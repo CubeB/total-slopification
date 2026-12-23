@@ -42,7 +42,7 @@ local function collect(tick)
       nextShot = nextShot % MAX_SHOTS + 1
       local old = smoking[nextShot]
       for k = #waiting, 1, -1 do if waiting[k] == old then table.remove(waiting, k) end end
-      local s = {x = f.x, z = f.z, h = f.h, born = tick, size = size, seed = math.random(1, 4096), spawn = f.shot.tick,
+      local s = {x = f.x, z = f.z, h = f.h, born = tick, size = size, seed = math.random(1, 4096), chance = {}, spawn = f.shot.tick,
         weapon = f.shot.weapon, sx = f.shot.sx, sz = f.shot.sz}
       smoking[nextShot] = s
       waiting[#waiting + 1] = s
@@ -51,40 +51,65 @@ local function collect(tick)
   look(tick)
 end
 
+-- What depends on the age alone: how far a jet has got and how much is left of it, and how much there is of a wisp.
+local Way, Left, Wisp = {}, {}, {}
+for age = 0, JET_LIFE - 1 do Way[age], Left[age] = 1 - math.exp(-age * .22), (1 - age / JET_LIFE) ^ 1.5 end
+for age = 0, WISP_LIFE - 1 do Wisp[age] = math.min(1, age / 5) * (1 - age / WISP_LIFE) ^ 1.3 end
+
 -- The frame's puffs, as Fx.puffs takes them.
 local puffs, list = 0, {}
 local X, Y, H, Radius, Alpha, Grey, Blue, Seed = {}, {}, {}, {}, {}, {}, {}, {}
-local function puff(x, z, h, radius, alpha, grey, seed)
-  if puffs == MAX_PUFFS or alpha < .01 then return end
-  local sx, sy = Slopify.screen(x, z, h)
-  if not Slopify.visible(sx, sy, radius) then return end
-  local n = puffs + 1
-  puffs = n
-  X[n], Y[n], H[n], Radius[n], Alpha[n], Grey[n], Blue[n], Seed[n] = sx, sy, h, radius, math.min(1, alpha), grey, grey * .97, seed
-end
+local FAINT = .01
 
 local function smoke(s, tick, jets, wisps, thick, wide)
+  local left, top, right, bottom, ox, oy = Slopify.edges()
   local age, size, seed = tick - s.born, s.size, s.seed
-  local grow = wide * (.5 + size)
+  local grow, x, y, n = wide * (.5 + size), ox + s.x, oy + s.z - s.h / 2, puffs
+  local reach = (14 + 46 * size) * wide + 20 * grow
+  if x + reach < left or x - reach > right or y + reach < top or y - reach > bottom then return end
+  local chance = s.chance            -- of each of its puffs, the same at every age
   if s.dx and age < JET_LIFE then
     local t = age / JET_LIFE
-    local way = (14 + 46 * size) * wide * (1 - math.exp(-age * .22))      -- fast out of the barrel, then slowing
-    for i = 1, jets do
+    local way = (14 + 46 * size) * wide * Way[age]                 -- fast out of the barrel, then slowing
+    local dx, dz, dh, alpha = s.dx, s.dz, s.dh, math.min(1, .55 * thick * Left[age])
+    for i = 1, alpha >= FAINT and jets or 0 do
       local part = i / jets
-      local side = (Slopify.noise(seed, i) - .5) * way * .35 * part
-      puff(s.x + s.dx * way * part - s.dz * side, s.z + s.dz * way * part + s.dx * side, s.h + s.dh * way * part + age * .25,
-        (3 + 7 * part + 9 * t) * grow, .55 * thick * (1 - t) ^ 1.5, .78 - .2 * part, seed + i)
+      local c = chance[i]
+      if not c then
+        c = (Slopify.noise(seed, i) - .5) * .35
+        chance[i] = c
+      end
+      local far = way * part
+      local side, h, radius = c * far, s.h + dh * far + age * .25, (3 + 7 * part + 9 * t) * grow
+      local px, py = ox + s.x + dx * far - dz * side, oy + s.z + dz * far + dx * side - h / 2
+      if px + radius > left and px - radius < right and py + radius > top and py - radius < bottom and n < MAX_PUFFS then
+        n = n + 1
+        local grey = .78 - .2 * part
+        X[n], Y[n], H[n], Radius[n], Alpha[n], Grey[n], Blue[n], Seed[n] = px, py, h, radius, alpha, grey, grey * .97, seed + i
+      end
     end
   end
+  local sin = math.sin
   for i = 1, wisps do
     local old = age - 4 - i * 40 // wisps      -- they leave the barrel one after another
     if old >= 0 and old < WISP_LIFE then
-      local t = old / WISP_LIFE
-      local sway = math.sin(old * .13 + seed + i) * 3 * t
-      puff(s.x + sway + old * .12, s.z + (Slopify.noise(seed, i + 40) - .5) * 5 * t, s.h + old * .7, (2 + 9 * t) * grow,
-        .32 * thick * math.min(1, old / 5) * (1 - t) ^ 1.3, .82, seed + 64 + i)
+      local t, alpha = old / WISP_LIFE, .32 * thick * Wisp[old]
+      if alpha >= FAINT and n < MAX_PUFFS then
+        local c = chance[-i]
+        if not c then
+          c = (Slopify.noise(seed, i + 40) - .5) * 5
+          chance[-i] = c
+        end
+        local h, radius = s.h + old * .7, (2 + 9 * t) * grow
+        local px, py = x + sin(old * .13 + seed + i) * 3 * t + old * .12, oy + s.z + c * t - h / 2
+        if px + radius > left and px - radius < right and py + radius > top and py - radius < bottom then
+          n = n + 1
+          X[n], Y[n], H[n], Radius[n], Alpha[n], Grey[n], Blue[n], Seed[n] = px, py, h, radius, alpha < 1 and alpha or 1, .82, .82 * .97, seed + 64 + i
+        end
+      end
     end
   end
+  puffs = n
 end
 
 Slopify.on("frame", "smoke", function() collect(Slopify.tick) end)

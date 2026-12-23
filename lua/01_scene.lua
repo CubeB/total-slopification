@@ -37,7 +37,6 @@ end
 
 -- The rows below are made once and filled anew in each frame.
 local shots, shotCount = {}, nil
-local explosions = {}
 local boats = {}
 
 function N.newFrame() shotCount = nil end
@@ -47,36 +46,23 @@ function N.shots()
   if not shotCount then
     local v = read("projectiles", SHOTS, SHOTS_NEW)
     shotCount = v.n
+    local x, z, h, sx, sz, sh, seen = v.x, v.z, v.y, v.startX, v.startZ, v.startY, v.startSeen
+    local own, kind, weapon, tick, colour = v.own or {}, v.kind, v.weapon, v.tick, v.color
     for i = 1, v.n do
       local s = shots[i]
       if not s then
         s = {}
         shots[i] = s
       end
-      s.x, s.z, s.h = v.x[i], v.z[i], v.y[i]
-      s.sx, s.sz, s.sh = v.startX[i], v.startZ[i], v.startY[i]
-      s.startSeen = v.startSeen[i]
-      s.own = v.own and v.own[i] or false
-      s.kind, s.weapon, s.tick, s.colour = v.kind[i], v.weapon[i], v.tick[i], v.color[i]
+      s.x, s.z, s.h, s.sx, s.sz, s.sh, s.startSeen = x[i], z[i], h[i], sx[i], sz[i], sh[i], seen[i]
+      s.own, s.kind, s.weapon, s.tick, s.colour = own[i] or false, kind[i], weapon[i], tick[i], colour[i]
     end
   end
   return shots, shotCount
 end
 
--- The explosions in sight, and their number: {id, x, z, h, frame, size, splash}.
-function N.readExplosions()
-  local v = View.explosions(EXPLOSIONS)
-  for i = 1, v.n do
-    local e = explosions[i]
-    if not e then
-      e = {}
-      explosions[i] = e
-    end
-    e.id, e.x, e.z, e.h, e.frame, e.size = v.id[i], v.x[i], v.z[i], v.y[i], v.frame[i], v.size[i]
-    e.splash = v.splash[i]
-  end
-  return explosions, v.n
-end
+-- The explosions in sight, as btm's columns: v.n, and v.id[i] and so on for each name of EXPLOSIONS (v.y is the height).
+function N.explosions() return View.explosions(EXPLOSIONS) end
 
 -- The unit types that go on wheels, by the names of the game's files: nothing in its data tells them from treads.
 local WHEELED = {ARMFAV = true, CORFAV = true, ARMMLV = true, CORMLV = true, CORMIST = true}
@@ -109,30 +95,12 @@ local function class(type)
   return c
 end
 
--- The units in sight, read once a tick: the boats, and the land units, finished ones only.
-local boatRows, landRows, unitTick = {n = 0}, {n = 0}, nil
-local function add(list, id, type, class, x, y, z)
-  local n = list.n + 1
-  list.n = n
-  local u = list[n]
-  if not u then
-    u = {}
-    list[n] = u
-  end
-  u.id, u.type, u.class, u.x, u.y, u.z = id, type, class, x, y, z
-end
-local unitView = {n = 0}
+-- The units in sight, read once a tick.
+local unitTick, unitView = nil, {n = 0}
 local function readUnits()
   if unitTick == N.tick then return end
   unitTick = N.tick
-  local v = read("units", UNITS, UNITS_NEW)
-  unitView = v
-  local ids, types, xs, ys, zs, building = v.id, v.type, v.x, v.y, v.z, v.building
-  boatRows.n, landRows.n = 0, 0
-  for i = 1, v.n do
-    local c = class(types[i])
-    if c and not building[i] then add(c.kind == "boat" and boatRows or landRows, ids[i], types[i], c, xs[i], ys[i], zs[i]) end
-  end
+  unitView = read("units", UNITS, UNITS_NEW)
 end
 
 -- All units in sight, unfinished ones and aircraft too, as btm's columns: v.n, and v.x[i] and so on for each name of UNITS (v.y is
@@ -163,42 +131,63 @@ function N.planes()
   return planes, planeCount
 end
 
--- The land units, and their number: {id, type, class, x, y (height), z}.
+-- What a unit type leaves behind it, as above.
+N.class = class
+
+-- The finished land units, and their number: {id, type, class, x, y (height), z}.
+local landRows, landCount, landTick = {}, 0, nil
 function N.landUnits()
-  readUnits()
-  return landRows, landRows.n
+  if landTick == N.tick then return landRows, landCount end
+  landTick, landCount = N.tick, 0
+  local v = N.units()
+  for i = 1, v.n do
+    local c = class(v.type[i])
+    if c and c.kind ~= "boat" and not v.building[i] then
+      landCount = landCount + 1
+      local u = landRows[landCount] or {}
+      landRows[landCount] = u
+      u.id, u.type, u.class, u.x, u.y, u.z = v.id[i], v.type[i], c, v.x[i], v.y[i], v.z[i]
+    end
+  end
+  return landRows, landCount
 end
 
 -- The boats in sight, and their number: {id, x, z, top (its height), vx, vz, speed (pixels a tick), length, width}. Call it once
 -- a tick at most: the speed comes from the way between two calls.
 local moving = {}
 function N.boats(tick)
-  readUnits()
-  for i = 1, boatRows.n do
-    local u = boatRows[i]
-    local id, c = u.id, u.class
-    local m = moving[id]
-    if not m then
-      m = {id = id, x = u.x, z = u.z, vx = 0, vz = 0, seen = tick - 1}
-      moving[id] = m
+  local v, n = N.units(), 0
+  local ids, types, xs, ys, zs, building = v.id, v.type, v.x, v.y, v.z, v.building
+  for i = 1, v.n do
+    local type = types[i]
+    local c = classes[type]
+    if c == nil then c = class(type) end
+    if c and c.kind == "boat" and not building[i] then
+      local id, x, z = ids[i], xs[i], zs[i]
+      local m = moving[id]
+      if not m then
+        m = {id = id, x = x, z = z, vx = 0, vz = 0, seen = tick - 1}
+        moving[id] = m
+      end
+      local passed = math.max(1, tick - m.seen)
+      local dx, dz = (x - m.x) / passed, (z - m.z) / passed
+      if m.type ~= type or math.abs(dx) + math.abs(dz) > JUMP then
+        m.type, m.length, m.width = type, c.length, c.width
+        m.vx, m.vz, dx, dz = 0, 0, 0, 0
+      end
+      local keep = SMOOTH ^ passed
+      m.vx, m.vz = dx + (m.vx - dx) * keep, dz + (m.vz - dz) * keep
+      m.speed = math.sqrt(m.vx * m.vx + m.vz * m.vz)
+      m.x, m.z, m.top, m.seen = x, z, ys[i] + c.height, tick
+      n = n + 1
+      boats[n] = m
     end
-    local passed = math.max(1, tick - m.seen)
-    local dx, dz = (u.x - m.x) / passed, (u.z - m.z) / passed
-    if m.type ~= u.type or math.abs(dx) + math.abs(dz) > JUMP then
-      m.type, m.length, m.width = u.type, c.length, c.width
-      m.vx, m.vz, dx, dz = 0, 0, 0, 0
-    end
-    local keep = SMOOTH ^ passed
-    m.vx, m.vz = dx + (m.vx - dx) * keep, dz + (m.vz - dz) * keep
-    m.speed = math.sqrt(m.vx * m.vx + m.vz * m.vz)
-    m.x, m.z, m.top, m.seen = u.x, u.z, u.y + c.height, tick
-    boats[i] = m
   end
-  for i = #boats, boatRows.n + 1, -1 do boats[i] = nil end
+  for i = #boats, n + 1, -1 do boats[i] = nil end
   for id, m in pairs(moving) do
     if m.seen ~= tick then moving[id] = nil end
   end
-  return boats, boatRows.n
+  return boats, n
 end
 
 -- The players' colours, by the view's number of the colour: {r, g, b}, not to be changed.
@@ -270,8 +259,11 @@ local function tree(type)
   end
   return t
 end
-function N.trees(x, z, radius)
-  local v = View.features(FEATURES)
+local features, featuresTick
+-- With `old`, those of up to so many ticks ago will do: btm gives all of the map's features each time.
+function N.trees(x, z, radius, old)
+  if not features or N.tick - featuresTick > (old or 0) or N.tick < featuresTick then features, featuresTick = View.features(FEATURES), N.tick end
+  local v = features
   local types, xs, zs, found = v.type, v.x, v.z, {}
   for i = 1, v.n do
     local dx, dz = xs[i] - x, zs[i] - z
@@ -281,6 +273,17 @@ function N.trees(x, z, radius)
         found[#found + 1] = {cx = v.cx[i], cz = v.cz[i], x = xs[i], z = zs[i], h = v.y[i], type = types[i], far = far}
       end
     end
+  end
+  return found
+end
+
+-- The type of what stands in each of the map's cells of which `wanted` has the key, cx << 16 | cz.
+function N.standing(wanted)
+  local v, found = View.features({"type", "cx", "cz"}), {}
+  local types, xs, zs = v.type, v.cx, v.cz
+  for i = 1, v.n do
+    local key = xs[i] << 16 | zs[i]
+    if wanted[key] then found[key] = types[i] end
   end
   return found
 end

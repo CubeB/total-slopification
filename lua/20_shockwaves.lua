@@ -27,8 +27,8 @@ local function explosions(tick)
   for i = 1, #blasts do
     local b = blasts[i]
     local size, age = b.size, tick - b.born
-    if size >= smallest and not b.late and age < 70 then
-      local x, y = Slopify.screen(b.x, b.z, b.h)
+    if size >= smallest and not b.late and age < 70 and b.off < size * far * 2 then      -- else no ring reaches the view
+      local x, y = b.sx, b.sy
       local reach = math.min(most, size * far)
       local life = math.min(36, 9 + size * .07)
       local strength = math.min(strongest, (2.5 + size * .06) * strong) * (b.splash and SPLASH or 1)

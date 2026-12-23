@@ -50,6 +50,20 @@ test("an aircraft leaves a line from each wing tip, without gaps, that stays and
   end
 end)
 
+test("vapour is white up to 100, and a rainbow only at 101", function()
+  for _, level in ipairs {0, 50, 100, 101} do
+    local c = jets(level)
+    local u = plane()
+    c.boats = {u}
+    local f, coloured = flyBy(c, u, 1, 50, 7, 0), 0
+    for _, p in ipairs(f.trail) do
+      local r, g, b = p[11], p[12], p[13]
+      if math.max(r, g, b) > 1.1 * math.min(r, g, b) then coloured = coloured + 1 end
+    end
+    if level > 100 then assert(coloured > #f.trail / 2, "no rainbow") else assert(#f.trail > 0 and coloured == 0, coloured .. " coloured at " .. level) end
+  end
+end)
+
 test("more vapour in a hard turn than straight on", function()
   local function flown(turn)
     local c = jets(0)

@@ -16,7 +16,7 @@ local MOST_STEPS = 15     -- after a longer gap (a covered view), what happened 
 local FAILURES = 3        -- errors after which a function is off for the match; btm drops a mod at its 20th uncaught one
 local LEVELS = 64         -- the steps of Slopify.cut
 local HEAVY = 1300        -- wake pieces, shards and puffs together that make a battle huge
-local MARGIN = 128        -- pixels around the view that are built too
+local MARGIN = 64         -- pixels around the view that are built too
 
 Slopify = {
   tick = -1,              -- the view's tick; all effects are functions of it, so that a paused game stands still
@@ -98,10 +98,11 @@ Client.on("frame", function()
   if not ui.covered then N.width, N.height = ui.viewW, ui.viewH end
   if N.steps > 0 or first then call("frame") end
   if ui.covered then return end
-  -- The view may still scroll before it is drawn. So lists are built in flat map positions, for a little more than the view.
+  -- The view may still scroll before it is drawn. So lists are built for a little more than the view, and N.shift moves them when it did.
+  -- N.screen and N.visible are for the screen here too; N.left and N.top are in flat map positions, for lists that stay in those.
   N.scrollX, N.scrollY = ui.scrollX, ui.scrollZ
-  look(ui.scrollX - MARGIN, ui.scrollZ - MARGIN, ui.viewW + 2 * MARGIN, ui.viewH + 2 * MARGIN, 0, 0)
-  N.left, N.top, N.width, N.height = left, top, right - left, bottom - top
+  look(ui.viewX - MARGIN, ui.viewY - MARGIN, ui.viewW + 2 * MARGIN, ui.viewH + 2 * MARGIN, ui.viewX - ui.scrollX, ui.viewY - ui.scrollZ)
+  N.left, N.top, N.width, N.height = ui.scrollX - MARGIN, ui.scrollZ - MARGIN, right - left, bottom - top
   N.countFrame()
   N.built = true
   call("build")
@@ -118,6 +119,7 @@ Client.on("draw", function()
   for kind in pairs(used) do used[kind] = 0 end
   look(ui.viewX, ui.viewY, ui.viewW, ui.viewH, ui.viewX - ui.scrollX, ui.viewY - ui.scrollZ)
   N.left, N.top, N.width, N.height = left, top, ui.viewW, ui.viewH
+  N.placeBlasts()
   call("draw")
   if not N.second then finish() end
 end)
@@ -135,6 +137,10 @@ function N.screen(x, z, h) return ox + x, oy + z - h / 2 end
 -- Whether a circle on the screen touches the battle view.
 function N.visible(x, y, r) return x + r > left and x - r < right and y + r > top and y - r < bottom end
 
+-- The same two for loops over hundreds of things, where the calls would be most of the work: the edges of the view, and what is to be
+-- added to a flat map position.
+function N.edges() return left, top, right, bottom, ox, oy end
+
 -- A steady "random" number from 0 to 1 for two integers: flicker that changes by tick and stops in a pause.
 function N.noise(a, b)
   local n = (a * 374761393 + b * 668265263) & 0xffffffff
@@ -151,19 +157,19 @@ function N.sway(tick, seed)
 end
 
 -- Whether a list made in "build" must be made again: `every` ticks have passed, or the view or the level has changed. If so,
--- it is taken to be made now, in flat map positions.
+-- it is taken to be made now, in places on the screen, or, for a list that is `flat`, in flat map positions.
 --
 -- In a huge battle all lists in one frame would be more than the instruction limit allows. So those of `turn` 0 and of 1 are
 -- then made in alternate frames. `size` is how much there was in the list, for telling such a battle.
 local sizes, heavy, frames = {}, false, 0
 function N.size(list, size) sizes[list] = size end
-function N.stale(list, every, turn)
+function N.stale(list, every, turn, flat)
   if heavy and list.tick and frames % 2 ~= turn then return false end
   local age = N.tick - (list.tick or -1000)
   if age >= 0 and age < every and list.level == N.level and math.abs(N.scrollX - list.x) + math.abs(N.scrollY - list.y) < MARGIN / 2 then
     return false
   end
-  list.tick, list.level, list.x, list.y, list.ox, list.oy = N.tick, N.level, N.scrollX, N.scrollY, 0, 0
+  list.tick, list.level, list.x, list.y, list.ox, list.oy = N.tick, N.level, N.scrollX, N.scrollY, flat and 0 or ox, flat and 0 or oy
   return true
 end
 
@@ -272,6 +278,29 @@ function N.light(x, y, radius, r, g, b, h, weight)
   N.lpeak[n], N.lweight[n] = math.max(r, g, b), weight or false
 end
 
+-- Queues a row of them for a beam, from x, y, h to where dx, dy, dh lead, in `pieces` steps; the first and the last are `wideEnd` times as
+-- wide, `brightEnd` times as bright, and weigh `endWeight`.
+function N.lightRow(x, y, h, dx, dy, dh, pieces, radius, r, g, b, weight, wideEnd, brightEnd, endWeight)
+  local n, peak = N.lights, math.max(r, g, b)
+  local lx, ly, lh, lr, lred, lgreen, lblue, lpeak, lweight = N.lx, N.ly, N.lh, N.lr, N.lred, N.lgreen, N.lblue, N.lpeak, N.lweight
+  for k = 0, pieces do
+    local t, reach = k / pieces, radius
+    local ends = k == 0 or k == pieces
+    if ends then reach = radius * wideEnd end
+    local px, py = x + dx * t, y + dy * t
+    if n < MAX_QUEUE and px + reach > left and px - reach < right and py + reach > top and py - reach < bottom then
+      n = n + 1
+      lx[n], ly[n], lh[n], lr[n] = px, py, h + dh * t, reach
+      if ends then
+        lred[n], lgreen[n], lblue[n], lpeak[n], lweight[n] = r * brightEnd, g * brightEnd, b * brightEnd, peak * brightEnd, endWeight
+      else
+        lred[n], lgreen[n], lblue[n], lpeak[n], lweight[n] = r, g, b, peak, weight
+      end
+    end
+  end
+  N.lights = n
+end
+
 -- Queues a lens flare, in screen pixels: `strength` 1 is a strong one. 88_lensflares.lua shows the strongest.
 local MAX_FLARES = 600
 function N.flare(x, y, size, strength, r, g, b)
@@ -298,13 +327,20 @@ local KIND = {
 function N.isBeam(shot) return shot.kind == 0 or shot.kind == 7 end
 
 -- A shot's light, its strongest part 1. A beam's is its own colour with most of the grey taken out.
+local beams = {}          -- [palette index] = that colour, or false for black
 function N.colour(shot)
-  if N.isBeam(shot) then
-    local r, g, b = N.paletteColour(shot.colour)
-    local most, least = math.max(r, g, b), math.min(r, g, b) * .85
-    if most > 0 then return (r - least) / (most - least), (g - least) / (most - least), (b - least) / (most - least) end
+  local kind = shot.kind
+  if kind == 0 or kind == 7 then
+    local c = beams[shot.colour]
+    if c == nil then
+      local r, g, b = N.paletteColour(shot.colour)
+      local most, least = math.max(r, g, b), math.min(r, g, b) * .85
+      c = most > 0 and {(r - least) / (most - least), (g - least) / (most - least), (b - least) / (most - least)}
+      beams[shot.colour] = c
+    end
+    if c then return c[1], c[2], c[3] end
   end
-  local c = KIND[shot.kind] or KIND[4]
+  local c = KIND[kind] or KIND[4]
   return c[1], c[2], c[3]
 end
 
@@ -362,29 +398,30 @@ end
 local blasts, byId, spare = {}, {}, {}
 
 local function track(tick, steps)
-  local seen, n = N.readExplosions()
-  for i = 1, n do
-    local e = seen[i]
-    local b = byId[e.id]
+  local v, abs = N.explosions(), math.abs
+  local ids, xs, hs, zs, frames, sizes, splashes = v.id, v.x, v.y, v.z, v.frame, v.size, v.splash
+  for i = 1, v.n do
+    local id, x, z, frame = ids[i], xs[i], zs[i], frames[i]
+    local b = byId[id]
     -- the same id with an earlier picture or far away is another explosion
-    if b and (e.frame < b.frame or math.abs(e.x - b.x) + math.abs(e.z - b.z) > 48) then
+    if b and (frame < b.frame or abs(x - b.x) + abs(z - b.z) > 48) then
       b.id = nil
       b = nil
     end
     if not b and #blasts < MAX_BLASTS then
       b = table.remove(spare) or {}
-      b.id, b.size, b.splash = e.id, 0, e.splash
+      b.id, b.size, b.splash = id, 0, splashes[i]
       b.papers = false                 -- 86_slop101.lua has thrown its confetti
       b.own, b.thrown = false, false   -- thrown: 70_wreckage.lua has made its earth fly
       b.felt = 0                       -- the size that 60_shake.lua has shaken for
-      b.born = tick - e.frame * FRAME_TICKS
-      b.late = e.frame > 2 + steps     -- it came into sight after its start: no shockwave
-      byId[e.id] = b
+      b.born = tick - frame * FRAME_TICKS
+      b.late = frame > 2 + steps     -- it came into sight after its start: no shockwave
+      byId[id] = b
       blasts[#blasts + 1] = b
     end
     if b then
-      b.x, b.z, b.h, b.frame, b.seen = e.x, e.z, e.h, e.frame, tick
-      b.size = math.max(b.size, e.size)
+      b.x, b.z, b.h, b.frame, b.seen = x, z, hs[i], frame, tick
+      if sizes[i] > b.size then b.size = sizes[i] end
     end
   end
   for i = #blasts, 1, -1 do
@@ -406,6 +443,17 @@ function N.addBlast(x, z, h, size, splash)
   x, z, h, size = floor(x), floor(z), floor(h), floor(size)      -- as btm's own are
   blasts[#blasts + 1] = {x = x, z = z, h = h, size = size, splash = splash, born = tick, seen = tick, frame = 0, felt = 0, late = false,
     own = true}
+end
+
+-- For "draw": where each explosion is on the screen, as sx and sy, and how many pixels outside the view that is, as off. So one far
+-- away costs a script no more than a look at it.
+function N.placeBlasts()
+  local all, max = N.blasts(), math.max
+  for i = 1, #all do
+    local b = all[i]
+    local x, y = ox + b.x, oy + b.z - b.h / 2
+    b.sx, b.sy, b.off = x, y, max(0, left - x, x - right, top - y, y - bottom)
+  end
 end
 
 function N.blasts()

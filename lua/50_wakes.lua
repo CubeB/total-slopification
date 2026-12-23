@@ -115,52 +115,58 @@ local function update(tick)
   end
 end
 
--- One end of a piece on the screen: the middle, the normal, the bow point's place, and the sizes at its age.
-local function cross(t, x, z, nx, nz, age, power, spread, rough, sea)
-  age = math.min(age, LIFE)
-  local fade = 1 - age / LIFE
-  local sx, sy = Slopify.screen(x, z, sea)
-  local bow = t.length * .42
-  -- the direction of travel is the normal turned back by a quarter
-  local fx, fy = sx + nz * bow, sy - nx * bow
-  local out = t.width * .3 + spread * age
-  local strong = power * fade * FOAMY
-  return sx, sy, fx, fy, nx * out, nz * out,
-    math.min(WIDEST, (3 + t.width * .08 + age * .06) * WIDE),                                     -- half width of a bow wave
-    math.min(1, ARM_HEIGHT * strong * fade ^ .5),
-    math.min(1, ARM_FOAM * strong * fade ^ 2 * rough),
-    math.min(WIDEST, (t.width * (.28 + .4 * (1 - fade)) + 2) * WIDE),                             -- half width of the strip
-    math.min(1, MID_HEIGHT * strong * fade * rough),
-    math.min(1, MID_FOAM * strong * fade * rough)
+-- What each age does to a wake: worked out once for a level. Fade[age] is what is left of it, and Arm and Foam that to the power .5 and 2.
+local Fade, Arm, Foam, agesOf = {}, {}, {}, nil
+local function ages()
+  if agesOf == LIFE then return end
+  agesOf = LIFE
+  for age = 0, LIFE do
+    local fade = 1 - age / LIFE
+    Fade[age], Arm[age], Foam[age] = fade, fade ^ .5, fade ^ 2
+  end
 end
 
 local function draw(t, tick, sea, stride)
+  local left, top, right, bottom, ox, oy = Slopify.edges()
   local reach = t.length + t.width + MAX_SPREAD * LIFE + 40
-  local Visible = Slopify.visible
-  local ax, ay, afx, afy, aox, aoy, aw, ah, af, mw, mh, mf      -- the end before this one, nil for none
-  for k = 0, t.count do
-    local i = (t.first + k) % SAMPLES + 1
-    local head = k == t.count
-    local joined = head or not t.gap[i]
+  left, top, right, bottom, oy = left - reach, top - reach, right + reach, bottom + reach, oy - sea / 2
+  local X, Z, NX, NZ, Born, Power, Spread, Rough, Gap, Number = t.x, t.z, t.nx, t.nz, t.born, t.power, t.spread, t.rough, t.gap, t.number
+  local first, count, width, bow = t.first, t.count, t.width, t.length * .42
+  local min, abs = math.min, math.abs
+  local aSeen, ax, ay, afx, afy, aox, aoy, aw, ah, af, mw, mh, mf      -- the end before this one, ax nil for none
+  for k = 0, count do
+    local i = (first + k) % SAMPLES + 1
+    local head = k == count
+    local joined = head or not Gap[i]
     -- with too many boats only every second (fourth, ...) sample counts, always the same ones; ends of a line always do
-    local after = k + 1 < t.count and t.gap[(t.first + k + 1) % SAMPLES + 1]
-    if head or not joined or after or k == 0 or t.number[i] % stride == 0 then
-      local bx, by, bfx, bfy, box, boy, bw, bh, bf, nw, nh, nf
+    if head or not joined or k == 0 or Number[i] % stride == 0 or k + 1 < count and Gap[(first + k + 1) % SAMPLES + 1] then
+      local bx, by, nx, nz, age, power, spread, rough
       if head then
-        bx, by, bfx, bfy, box, boy, bw, bh, bf, nw, nh, nf =
-          cross(t, t.hx, t.hz, t.hnx, t.hnz, tick - t.seen, t.hpower, t.hspread, t.hrough, sea)
+        bx, by, nx, nz, age, power, spread, rough = ox + t.hx, oy + t.hz, t.hnx, t.hnz, tick - t.seen, t.hpower, t.hspread, t.hrough
       else
-        bx, by, bfx, bfy, box, boy, bw, bh, bf, nw, nh, nf =
-          cross(t, t.x[i], t.z[i], t.nx[i], t.nz[i], tick - t.born[i], t.power[i], t.spread[i], t.rough[i], sea)
+        bx, by, nx, nz, age, power, spread, rough = ox + X[i], oy + Z[i], NX[i], NZ[i], tick - Born[i], Power[i], Spread[i], Rough[i]
       end
-      if ax and joined and ah + bh > .004 and math.abs(bx - ax) + math.abs(by - ay) > 1
-        and (Visible(ax, ay, reach) or Visible(bx, by, reach)) then
-        if pieces + 3 > MAX_WAKES then return end
-        piece(ax, ay, bx, by, mw, nw, mh, nh, mf, nf)
-        piece(afx + aox, afy + aoy, bfx + box, bfy + boy, aw, bw, ah, bh, af, bf)
-        piece(afx - aox, afy - aoy, bfx - box, bfy - boy, aw, bw, ah, bh, af, bf)
+      local seen = bx > left and bx < right and by > top and by < bottom
+      if seen or aSeen then
+        -- The bow point is that way ahead: the direction of travel is the normal turned back by a quarter.
+        if age > LIFE then age = LIFE end
+        local fade, out, strong = Fade[age], width * .3 + spread * age, power * FOAMY
+        strong = strong * fade
+        local bfx, bfy, box, boy = bx + nz * bow, by - nx * bow, nx * out, nz * out
+        -- a bow wave: half its width, its height and its foam, and then the strip's
+        local bw, bh, bf = min(WIDEST, (3 + width * .08 + age * .06) * WIDE), min(1, ARM_HEIGHT * strong * Arm[age]), min(1, ARM_FOAM * strong * Foam[age] * rough)
+        local nw, nh, nf = min(WIDEST, (width * (.28 + .4 * (1 - fade)) + 2) * WIDE), min(1, MID_HEIGHT * strong * fade * rough), min(1, MID_FOAM * strong * fade * rough)
+        if ax and joined and ah + bh > .004 and abs(bx - ax) + abs(by - ay) > 1 then
+          if pieces + 3 > MAX_WAKES then return end
+          piece(ax, ay, bx, by, mw, nw, mh, nh, mf, nf)
+          piece(afx + aox, afy + aoy, bfx + box, bfy + boy, aw, bw, ah, bh, af, bf)
+          piece(afx - aox, afy - aoy, bfx - box, bfy - boy, aw, bw, ah, bh, af, bf)
+        end
+        ax, ay, afx, afy, aox, aoy, aw, ah, af, mw, mh, mf = bx, by, bfx, bfy, box, boy, bw, bh, bf, nw, nh, nf
+      else
+        ax = nil
       end
-      ax, ay, afx, afy, aox, aoy, aw, ah, af, mw, mh, mf = bx, by, bfx, bfy, box, boy, bw, bh, bf, nw, nh, nf
+      aSeen = seen
     end
   end
 end
@@ -181,6 +187,7 @@ end
 local function build()
   if not Slopify.stale(list, 1, 0) then return end
   scale()
+  ages()
   local sea, wanted = Slopify.sea, 0
   for i = 1, #tracks do
     local t = tracks[i]

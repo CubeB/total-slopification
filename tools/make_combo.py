@@ -5,7 +5,8 @@ writes them to data/slop/. All of it is drawn here; nothing is taken from the ga
 
 A .pic file has colours of its own, which the script matches to the game's as a match starts. It is "SLOPPIC1", the width and height (16
 bits each, little-endian), 63 colours of 3 bytes, the same in every file, and a byte for each pixel: 0 for a clear one, else 1 + 4 * the colour + the pixel's
-place in a square of 2 by 2, by which the script dithers.
+place in a square of 2 by 2, by which the script dithers. The phrase's file goes on with the number of its words (a byte) and the column
+where each begins (16 bits), as they come one by one.
 """
 import os, pathlib, random, sys
 import numpy as np
@@ -15,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "slop"
 WORDS = ["DOUBLE KILL", "TRIPLE KILL", "MULTI SLOP", "MEGA SLOP", "ULTRA SLOP", "MONSTER SLOP"]      # the last is the title itself
 FONT = os.environ.get("SLOP_FONT", "C:/Windows/Fonts/impact.ttf")
+PHRASE = "OH BABY A TRIPLE!"            # what pops up under TRIPLE KILL: change it here, and run this
 S = 6                                   # drawn this many times as large, then shrunk
 PAD = 14                                # around the letters, for their shadow
 END, INNER = (12, 96), (35, 90)         # rows of the tops and feet
@@ -22,7 +24,7 @@ HEIGHT = 110
 GAP, SPACE = 4, 15
 SIDE = 9                                # more room beside the end letters, for their sides
 WIDE = {"I": 13, "M": 47, "N": 38, "O": 37}          # widths of the inner letters; the others have 34
-END_WIDE = {"M": 62, "I": 20}                         # and of the end letters; the others have 43
+END_WIDE = {"M": 62, "I": 20, "!": 22}                         # and of the end letters; the others have 43
 DIGITS, DIGIT_WIDE, DIGIT_HEIGHT = "0123456789x", 40, 64
 COLOURS = 63
 
@@ -99,21 +101,27 @@ def metal(ends, middle, w, h, end, inner, back):
     return out
 
 
-def word(text):
-    """The picture of a phrase: its first and last letter tall, with sides."""
-    widths = [END_WIDE.get(c, 43) if i in (0, len(text) - 1) else SPACE if c == " " else WIDE.get(c, 34) for i, c in enumerate(text)]
-    w = sum(widths) + GAP * (len(text) - 1) + 2 * SIDE + 2 * PAD
+def word(text, k=1.0):
+    """The picture of a phrase, `k` times as large: its first and last letter tall, with sides."""
+    def by(n):
+        return round(n * k)
+
+    end, inner, side, high = tuple(map(by, END)), tuple(map(by, INNER)), by(SIDE), by(HEIGHT)
+    widths = [by(END_WIDE.get(c, 43) if i in (0, len(text) - 1) else SPACE if c == " " else WIDE.get(c, 34)) for i, c in enumerate(text)]
+    w = sum(widths) + by(GAP) * (len(text) - 1) + 2 * side + 2 * PAD
     w += -w % 8                         # the script scales by eighths
-    size = (w * S, HEIGHT * S)
+    size = (w * S, high * S)
     ends, middle = Image.new("L", size), Image.new("L", size)
-    x = PAD
+    x, starts = PAD, [0]
     for i, (ch, wide) in enumerate(zip(text, widths)):
-        if ch != " ":
+        if ch == " ":
+            starts.append(x + wide // 2)
+        else:
             last = i in (0, len(text) - 1)
-            rows = END if last else INNER
+            rows = end if last else inner
             (ends if last else middle).paste(letter(ch, wide, rows[1] - rows[0]), (x * S, rows[0] * S))
-        x += wide + GAP + (SIDE if i in (0, len(text) - 2) else 0)
-    return metal(ends, middle, w, HEIGHT, END, INNER, 56)
+        x += wide + by(GAP) + (side if i in (0, len(text) - 2) else 0)
+    return metal(ends, middle, w, high, end, inner, by(56)), starts
 
 
 def title():
@@ -177,12 +185,16 @@ def packed(art, palette):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    pictures = [(f"combo_{i}", word(text)) for i, text in enumerate(WORDS, 1)]
+    pictures = [(f"combo_{i}", word(text)[0]) for i, text in enumerate(WORDS, 1)]
     pictures += [(f"combo_{len(WORDS) + 1}", title()), ("combo_digits", digits())]
     palette = common([art for _, art in pictures])
+    phrase, starts = word(PHRASE, 0.6)
+    pictures.append(("combo_triple", phrase))
     shown = []
     for name, art in pictures:
         data, seen = packed(art, palette)
+        if name == "combo_triple":
+            data += bytes([len(starts)]) + b"".join(x.to_bytes(2, "little") for x in starts)
         (OUT / f"{name}.pic").write_bytes(data)
         shown.append(seen)
         print(f"{name}.pic", *seen.size, len(data))

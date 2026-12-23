@@ -66,6 +66,7 @@
     "data/sounds/slop_combo5.wav": "combo",
     "data/sounds/slop_combo6.wav": "combo",
     "data/sounds/slop_combo7.wav": "combo",
+    "data/sounds/slop_triple.wav": "combo",
     "data/slop/combo_1.pic": "combo",
     "data/slop/combo_2.pic": "combo",
     "data/slop/combo_3.pic": "combo",
@@ -73,6 +74,7 @@
     "data/slop/combo_5.pic": "combo",
     "data/slop/combo_6.pic": "combo",
     "data/slop/combo_7.pic": "combo",
-    "data/slop/combo_digits.pic": "combo"
+    "data/slop/combo_digits.pic": "combo",
+    "data/slop/combo_triple.pic": "combo"
   }
 }
