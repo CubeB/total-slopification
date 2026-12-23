@@ -19,14 +19,19 @@ An unnecessary visual mod for [btm](https://github.com/ozgb/btm).
 
 | | |
 | --- | --- |
-| **Guns** | Muzzle flares on everything. Smoking barrels. Lasers that actually glow. |
-| **Explosions** | Shockwaves that bend the world. Screen shake *and* tilt. Red-hot flying wreckage\*. |
-| **Orbital commanders\*** | They fall from the sky on fire, leave a crater and flatten the trees. |
+| **Guns** | Muzzle flares on everything. Smoking barrels. Lasers that actually glow. Bouncing shell casings\*. |
+| **Explosions** | Shockwaves that bend the world. Screen shake *and* tilt. Red-hot flying wreckage. |
+| **Nukes\*** | A blinding flash, a towering mushroom cloud, falling ash. |
+| **Orbital commanders** | They fall from the sky on fire, leave a crater and flatten the trees. |
+| **Hitmarkers\*** | Yes, those. Yes, with the sound. |
+| **Combo counter\*** | DOUBLE KILL. MEGA SLOP. **TOTAL SLOPIFICATION.** |
 | **Water** | Dense caustics, breaking waves, 3D wakes, ship shadows on the real sea floor\*. |
-| **Light** | Blasts and lasers light up the 3D models. True shadows. Lens flares\* on *everything*. |
-| **Ground** | Footprints, tank treads, tyre tracks. |
+| **Light** | Blasts and lasers light up the 3D models. True shadows. Lens flares on *everything*. |
+| **Air\*** | Heat haze. Jet trails. Burning spirals when planes go down. |
+| **Ground** | Footprints, tank treads, tyre tracks. Scorched battlefields\*. Trees and grass that sway and flinch\*. |
+| **Nanolathe overdrive\*** | Buildings appear as glowing holograms. |
 | **Sharpness\*** | High-fidelity models, full-resolution units, no anti-aliasing. |
-| **Slopification** | One slider. **0** is very slop. **100** is extreme slop. There is no "tasteful". |
+| **Slopification** | One slider. **0** is very slop. **100** is extreme slop. There is no "tasteful". There may be a 101\*. |
 
 \* Still being built. The rest runs in our test builds.
 
