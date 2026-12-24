@@ -3,7 +3,7 @@
 --
 -- The pictures are data/slop/*.pic (tools/make_combo.py says how they are made up). They have colours of their own, which are matched to
 -- the game's here, so none of the game's is in them. Everything is drawn in the battle layer: under all panels.
-if not (View.deaths and Client.file and Image and Image.pixels) then return end
+if not (Client.file and Image and Image.pixels) then return end
 
 local N = Slopify
 local WORDS = 7
@@ -431,7 +431,7 @@ local function drawPhrase(tick)
   Draw.clip()
 end
 
-N.on("draw", "combo", function()
+N.on("over", "combo", function()
   tall = N.height
   x0, y0 = math.floor(N.left), math.floor(N.top)
   x1, y1 = x0 + math.floor(N.width), y0 + math.floor(tall)

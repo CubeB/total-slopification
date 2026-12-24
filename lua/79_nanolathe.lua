@@ -1,7 +1,7 @@
 -- Nanolathe overdrive: what is being built is a glowing hologram in its owner's colour, a beam scans it up and down, sparks and lights
 -- run along the nanolathe's spray, and what is finished says so with a flash and a ring.
 local N = Slopify
-if not Fx.build then return end
+if not Paint.build then return end
 
 local MAX_WORKS = 128     -- unfinished units shown so; btm takes no more
 local IDLE = 45           -- ticks without progress after which nobody works on it: it dims, and has no beam or sparks
@@ -202,7 +202,7 @@ end
 N.on("build2", "nanolathe", function()
   if not N.stale(list, 1, 1) then return end
   trails = 0
-  if not Fx.trails then return end
+  if not Paint.trails then return end
   local tick, bright = N.tick, Slop(2.4, 6)
   for i = 1, #builders do
     local w = works[builders[i].target]
@@ -225,7 +225,7 @@ N.on("draw2", "nanolathe", function()
     local x, y = N.screen(w.x, w.z, w.h)
     local busy = tick - w.busy < IDLE
     local pulse = .85 + .15 * math.sin((tick + w.seed) * .21)
-    Fx.build(w.id, busy and strong * pulse or strong * .45, w.r, w.g, w.b)
+    Paint.build(w.id, busy and strong * pulse or strong * .45, w.r, w.g, w.b)
     if busy and lights < MAX_LIGHTS then
       lights = lights + 1
       N.light(x, y - w.tall / 4, 34 + (w.wide + w.tall) * .8, w.r * light * pulse, w.g * light * pulse, w.b * light * pulse, w.h + w.tall * .6)
@@ -257,6 +257,6 @@ N.on("draw2", "nanolathe", function()
   if trails > 0 then
     N.shift(list, trails, AX, AY, BX, BY)
     local m = N.room("trails", trails)
-    if m > 0 then Fx.trails(AX, AY, BX, BY, WA, WB, HA, HB, OA, OB, TR, TG, TB, m) end
+    if m > 0 then Paint.trails(AX, AY, BX, BY, WA, WB, HA, HB, OA, OB, TR, TG, TB, m) end
   end
 end)

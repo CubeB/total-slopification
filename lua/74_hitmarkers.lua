@@ -3,7 +3,6 @@
 --
 -- The marks are small pictures made here: hard pixels in the game's colours. Hits close together share a mark, and so do marks a
 -- number, so that a big battle stays readable at level 0.
-if not View.hits then return end
 
 local N = Slopify
 local MAX_MARKS, MAX_TEXTS = 110, 44
@@ -294,7 +293,7 @@ local function step(age, life)
 end
 
 local kills = {}
-N.on("draw", "hitmarkers", function()
+N.on("over", "hitmarkers", function()
   local tick, floor, image = N.tick, math.floor, Draw.image
   local left, top, right, bottom, ox, oy = N.edges()
   renew()

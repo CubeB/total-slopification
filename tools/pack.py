@@ -1,10 +1,13 @@
 """Packs Total Slopification into a btm mod store and prints the digest to give to --client-mod.
 
-    python tools/pack.py [--store DIR] [--game DIR]
+    python tools/pack.py [--store DIR] [--game DIR] [--shaders]
 
 mod.json holds the manifest's name, version, requires and settings. Every lua/*.lua becomes an unsynced script, in name
 order, and every file under data/ an unsynced data file at the same path in the game's namespace (data/objects3d/armcom.3do
 replaces objects3d/armcom.3do). "when" in mod.json maps a script's or data file's path to the setting that switches it.
+
+With --shaders the mod has shaders/*.wgsl too, for a btm that runs mods' shaders (--gpu-renderer --mod-shaders). An older btm refuses a
+mod that has any, so without it the mod is packed for every btm, and draws all with its painter.
 
 The main menu's picture is made from the player's own copy of the game (tools/menu.py): --game, else $TA_DIR, else Steam's folder.
 Without the game, or Pillow and numpy, the mod is packed without it.
@@ -15,6 +18,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import menu  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+SHADERS = ["land.wgsl", "light.wgsl", "smoke.wgsl", "warp.wgsl", "lens.wgsl"]
 
 
 def default_store():
@@ -54,6 +58,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--store", type=pathlib.Path, default=default_store())
     ap.add_argument("--game", help="the folder of Total Annihilation, for the main menu's picture")
+    ap.add_argument("--shaders", action="store_true", help="with the shaders, for a btm that runs them")
     args = ap.parse_args()
     store = args.store
     manifest = json.loads((ROOT / "mod.json").read_text("utf-8"))
@@ -62,6 +67,12 @@ def main():
     for f in sorted((ROOT / "lua").glob("*.lua")):
         # one digest on every machine, whatever the checkout's line ends
         parts.append(("lua/" + f.name, {"kind": "lua", "name": f.name, "digest": put(store, f.read_bytes().replace(b"\r\n", b"\n"))}))
+    if args.shaders:
+        manifest["requires"]["shaders"] = 1
+        # in the order in which they run, each on the last one's picture
+        for name in SHADERS:
+            text = (ROOT / "shaders" / name).read_bytes().replace(b"\r\n", b"\n")
+            parts.append(("shaders/" + name, {"kind": "shader", "name": name, "digest": put(store, text)}))
     data = ROOT / "data"
     for f in sorted(p for p in data.rglob("*") if p.is_file() and not p.name.startswith(".")):
         path = f.relative_to(data).as_posix()
@@ -73,7 +84,8 @@ def main():
     if unknown:
         sys.exit(f"mod.json: \"when\" names files that aren't there: {', '.join(sorted(unknown))}")
     for name, part in parts:
-        part["synced"] = False
+        if part["kind"] != "shader":
+            part["synced"] = False
         if name in when:
             part["when"] = when[name]
     manifest["parts"] = [part for _, part in parts]

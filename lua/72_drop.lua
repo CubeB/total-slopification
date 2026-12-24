@@ -3,7 +3,7 @@
 --
 -- It is a picture only: the commander stands there all the while and takes orders. One that walks off is landed at once.
 local N = Slopify
-if not N.fresh or not Fx.lift or not Fx.topples then return end
+if not N.fresh or not Paint.lift or not Paint.topples then return end
 
 local WATCH = 15          -- ticks after the start in which a commander that comes into view still falls
 local FALL = 52           -- ticks
@@ -153,7 +153,7 @@ N.on("frame", "drop", function()
   if tick % LOOK == 0 then lookAtTrees() end
 end)
 
--- The felled trees as Fx.topples takes them.
+-- The felled trees as Paint.topples takes them.
 local CX, CZ, Angle, Heading, Burnt = {}, {}, {}, {}, {}
 
 N.on("draw", "drop", function()
@@ -163,7 +163,7 @@ N.on("draw", "drop", function()
     if not d.hit then
       local up = height(d, tick)
       local t = math.max(0, 1 - (d.lands - tick) / FALL)
-      Fx.lift(d.id, up)
+      Paint.lift(d.id, up)
       -- what burns around it, and its glow on the ground, which grows as it comes near. The fire's light has one slow swell in the whole
       -- fall: a flicker would be flashes of much of the view.
       local swell = 1 + SWELL * math.sin(2 * math.pi * (tick - d.begun) / FALL + d.seed)
@@ -178,8 +178,8 @@ N.on("draw", "drop", function()
         N.light(x, y, Slop(700, 1300), 3 * fade, 2.8 * fade, 2.4 * fade, d.h + 60)
         N.flare(x, y - 10, Slop(260, 520), 1.6 * fade, 1, .9, .7)
       end
-      if not d.wet and Fx.marks and N.visible(x, y, d.radius * 2) then
-        Fx.mark("crater", x, y, nil, nil, d.radius, nil, 1)
+      if not d.wet and Paint.marks and N.visible(x, y, d.radius * 2) then
+        Paint.mark("crater", x, y, nil, nil, d.radius, nil, 1)
       end
     end
   end
@@ -198,5 +198,5 @@ N.on("draw", "drop", function()
       Angle[n], Burnt[n] = t.down * fall, t.burnt * math.min(1, part)
     end
   end
-  if n > 0 then Fx.topples(CX, CZ, Angle, Heading, Burnt, n) end
+  if n > 0 then Paint.topples(CX, CZ, Angle, Heading, Burnt, n) end
 end)

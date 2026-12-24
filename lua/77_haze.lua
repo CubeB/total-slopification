@@ -1,7 +1,7 @@
 -- Heat haze: the air shimmers over what is hot. Places that something made hot, by an explosion or a shot, cool down where they are;
 -- engines, power plants and lava stay hot.
 local N = Slopify
-if not Fx.hazes then return end
+if not Paint.hazes then return end
 
 local MAX_SPOTS = 200     -- hot places remembered; the oldest give way
 local MAX_HAZES = 256     -- in a frame; the strongest are shown
@@ -163,5 +163,5 @@ N.on("draw2", "haze", function()
   if count == 0 then return end
   N.shift(list, count, AX, AY)
   local n = N.room("hazes", count)
-  if n > 0 then Fx.hazes(AX, AY, AH, AR, AS, n) end
+  if n > 0 then Paint.hazes(AX, AY, AH, AR, AS, n) end
 end)

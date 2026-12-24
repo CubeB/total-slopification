@@ -1,16 +1,17 @@
--- Hands the frame's queued lights and shockwaves to Fx, after every script that makes some.
+-- Hands the frame's queued lights and shockwaves to Paint, after every script that makes some.
 --
 -- Lights add up, so many in one place would burn out to white: each is dimmed by how much light there is around it, and all by
 -- how much there is on the whole view. When there are too many altogether, the weakest are left out.
 local MAX_LIGHTS = 800    -- in a frame, of the 1024 there may be
 local CELL = 32           -- pixels: how near "around it" is
-local WIDE = 150          -- pixels: the radius of a light that counts as large
+local WIDE = 150          -- pixels: the radius of a light that counts as large, by half; from NARROW of it on it does a little, and all of it as far past it
+local NARROW = .7
 local LAYERS = 25         -- how many times over the lights may cover the view: more cost too much to draw, so all get smaller
 
 local sums, value = {}, {}
 local Cell, U, V = {}, {}, {}      -- each light's cell, and how far to the next it is
-local x, y, h, radii, red, green, blue = {}, {}, {}, {}, {}, {}, {}      -- the lights shown, as Fx.lights takes them
-local peaks = {}
+local x, y, h, radii, red, green, blue = {}, {}, {}, {}, {}, {}, {}      -- the lights shown, as Paint.lights takes them
+local peaks, larges = {}, {}       -- and how strong each is, and how much of it counts as large, 0 to 1
 
 Slopify.on("last", "lights", function()
   local n = Slopify.lights
@@ -81,20 +82,24 @@ Slopify.on("last", "lights", function()
   local layers = 3.14 * area / view * shown / n
   local small = layers > LAYERS and (LAYERS / layers) ^ .5 or 1
   -- and the large ones together don't flash too often
-  local large, sum = WIDE / small, 0
+  -- (one that grows past that size mustn't jump, so it comes to count bit by bit)
+  local from, sum = WIDE / small * NARROW, 0
+  local over = 2 * (WIDE / small - from)
   for i = 1, shown do
     local radius = radii[i]
-    if radius > large then sum = sum + peaks[i] * radius * radius end
+    local part = radius > from and min(1, (radius - from) / over) or 0
+    larges[i] = part
+    sum = sum + part * peaks[i] * radius * radius
   end
   local held = Slopify.steady("lights", sum * all * small * small / view)
   if all < 1 or small < 1 or held < 1 then
     for i = 1, shown do
       local radius = radii[i]
-      local part = radius > large and all * held or all
+      local part = all * (1 - larges[i] * (1 - held))
       radii[i], red[i], green[i], blue[i] = radius * small, red[i] * part, green[i] * part, blue[i] * part
     end
   end
-  Fx.lights(x, y, radii, red, green, blue, h, shown)
+  Paint.lights(x, y, radii, red, green, blue, h, shown)
 end)
 
 local MOST_RINGS = 64
@@ -105,14 +110,14 @@ Slopify.on("last", "rings", function()
   for i = 1, Slopify.rings do
     local l = math.min(63, math.floor(Strength[i]))
     if l == level then room = room - 1 end
-    if l > level or l == level and room >= 0 then Fx.ring(X[i], Y[i], Radius[i], Width[i], Strength[i]) end
+    if l > level or l == level and room >= 0 then Paint.ring(X[i], Y[i], Radius[i], Width[i], Strength[i]) end
   end
 end)
 
 -- Flashes that N.mayFlash let begin; the slop level never makes one whiter than this.
 local WHITEST = .85
 Slopify.on("last", "flash", function()
-  if Slopify.flashes > 0 and Fx.grade then
-    Fx.grade {flash = {Slopify.whiteR, Slopify.whiteG, Slopify.whiteB, math.min(WHITEST, Slopify.flashes)}}
+  if Slopify.flashes > 0 and Paint.grade then
+    Paint.grade {flash = {Slopify.whiteR, Slopify.whiteG, Slopify.whiteB, math.min(WHITEST, Slopify.flashes)}}
   end
 end)

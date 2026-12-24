@@ -3,7 +3,7 @@
 --
 -- A bright thing that jumps back and forth over a place flashes there. So a spasm is short, and after it comes a rest. What it took has
 -- to wear off as well: in a crowded battle only what is stronger than the last few starts the next one.
-if not Fx.shake then return end
+if not Paint.shake then return end
 
 -- How far a kick of strength 1 throws and turns the view, at level 0 and at 100. In big battles these keep to 3 large flashes a second.
 local PIXELS = {8, 70}
@@ -15,7 +15,7 @@ local WEAR, MEND = .5, .02          -- how much stronger the next must be, as a 
 local BIG = 120                     -- the size in pixels of a blast of strength 1, near the middle of the view
 local HUGE = 2                      -- the most, for a nuke or a commander
 local LONGER = 4                    -- ticks that a huge one lasts longer
-local MAX_PIXELS, MAX_ANGLE = 96, .2     -- what Fx.shake takes
+local MAX_PIXELS, MAX_ANGLE = 96, .2     -- what Paint.shake takes
 local EDGE = 1.25                   -- an explosion this many half views from the middle isn't felt
 -- How strong a gun's shot is by kind, at level 0 and at 100.
 local GUNS = {[0] = {0, .12}, {0, .2}, {.05, .3}, {0, .2}, {.05, .35}, {0, .04}, {0, 0}, {.04, .3}}
@@ -87,7 +87,7 @@ local function spasm(tick)
   local far, turn = kick * Slop(PIXELS[1], PIXELS[2]), kick * math.rad(Slop(ANGLE[1], ANGLE[2]))
   turn = turn * (noise(seed, 2) < .5 and 1 or -1) * (.6 + .8 * noise(seed, 30 + age))
   now[1], now[2], now[3] = held(far * math.cos(way), MAX_PIXELS), held(far * math.sin(way), MAX_PIXELS), held(turn, MAX_ANGLE)
-  Fx.shake(now[1], now[2], now[3])
+  Paint.shake(now[1], now[2], now[3])
 end
 
 -- How far to move a box (left, top, right, bottom, from the view's middle) so that a spasm throws no part of it out of the view. btm
@@ -187,7 +187,7 @@ local function drop(tick)
   local tremor = trauma * trauma * (1 - Slop(.6, .1) * habit)
   local pixels, angle = Slop(6, 70), math.rad(Slop(.6, 9))
   local function part(channel, knock, most) return most * held(2.2 * tremor * tremble(channel, tick) + .7 * knock, 1) end
-  Fx.shake(held(part(1, x, pixels), MAX_PIXELS), held(part(2, y, pixels), MAX_PIXELS), held(part(3, turn, angle), MAX_ANGLE))
+  Paint.shake(held(part(1, x, pixels), MAX_PIXELS), held(part(2, y, pixels), MAX_PIXELS), held(part(3, turn, angle), MAX_ANGLE))
 end
 
 Slopify.on("draw", "shake", function()

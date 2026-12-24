@@ -1,9 +1,9 @@
 -- Jet trails: vapour from the wing tips of aircraft, more of it in a turn; smoke and fire behind those that are badly hit; and those
--- shot down go on falling in a burning spiral.
+-- shot down go on falling, spinning and in flames, along a burning spiral.
 --
 -- A trail is made of pieces, each from one place where the player saw the aircraft to the next. They stay there and thin out; an
 -- aircraft that goes out of sight adds none, and one that comes back begins anew. The spiral is made up: it tells nothing of the match.
-if not Fx.trails or not Fx.puffs then return end
+if not Paint.trails or not Paint.puffs then return end
 local N = Slopify
 
 local PARTS = 5           -- the pieces are looked at by fifths, one in each tick
@@ -21,7 +21,11 @@ local CROWD = 45          -- and with more than this, one line from the tail ins
 local HURT = .4           -- the part of its health below which an aircraft burns
 local LOST = 90           -- pixels in a tick that are no way flown
 local HIGH = 24           -- pixels over the ground from which one that is shot down still falls
-local GRAVITY = .11
+local GRAVITY = .085
+local SPIN, SPINS, FASTEST = .09, .006, .36         -- radians a tick that one which falls turns at first, how much that grows a tick, and at most
+local DIVE, NOSE = .75, .022                        -- how far its nose goes down, and how fast
+local BROAD = 40          -- pixels: a wider one turns flat, like a leaf; of the others half do, and half roll around their length
+local BLAZE = 4           -- ticks for which the same of its faces burn
 local TWIST = .5          -- radians a tick of the corkscrew
 local VAPOUR, SMOKE, FIRE = 1, 2, 3         -- what a piece is of
 
@@ -53,8 +57,8 @@ local function puff(x, z, h, vx, vz, vh, life, from, to, hot)
 end
 
 -- One tick of a corkscrew behind `o`, which is at x, z, h now: ribbons of smoke and one of fire that wind around its way, and puffs
--- of both. `screw` keeps where the ribbons ended a tick ago, to go on from there.
-local function corkscrew(o, x, z, h, vx, vz, tick, wide, size, strong, puffs)
+-- of both, `behind` ticks after it, so that it can be seen. `screw` keeps where the ribbons ended a tick ago, to go on from there.
+local function corkscrew(o, x, z, h, vx, vz, tick, wide, size, strong, puffs, behind)
   local s = o.screw
   if not s or tick - s.tick > N.steps + 1 then
     s = {}
@@ -78,8 +82,8 @@ local function corkscrew(o, x, z, h, vx, vz, tick, wide, size, strong, puffs)
     s[k * 3 - 2], s[k * 3 - 1], s[k * 3] = px, pz, ph
   end
   for i = 1, floor(puffs + math.random()) do
-    local hot, t = i % 2 == 1, math.random()
-    puff(x - vx * t, z - vz * t, h, rnd(-.2, .2), rnd(-.2, .2), rnd(.1, .4), floor(hot and rnd(8, 14) or rnd(24, 40)), size * rnd(.9, 1.3),
+    local hot, t = i % 2 == 1, math.random() + (behind or 0)
+    puff(x - vx * t, z - vz * t, h - (behind and o.vh * t or 0), rnd(-.2, .2), rnd(-.2, .2), rnd(.1, .4), floor(hot and rnd(8, 14) or rnd(24, 40)), size * rnd(.9, 1.3),
       size * (hot and .6 or rnd(2.2, 3)), hot)
   end
 end
@@ -116,6 +120,7 @@ local function fly(j, u, tick, many)
   local fresh = j.type ~= u.type or passed > N.steps or passed < 1 or dx * dx + dz * dz > (LOST * passed) ^ 2
   j.x, j.z, j.h, j.seen, j.type, j.wide = u.x, u.z, u.y, tick, u.type, class.width
   if fresh then
+    if N.modelSoon then N.modelSoon(u.type) end
     j.vx, j.vz, j.turn, j.speed, j.way, j.at, j.screw = 0, 0, 0, 0, nil, nil, nil
     return
   end
@@ -166,8 +171,11 @@ local falling = {}
 local function shotDown(u)
   local j, ground = jets[u.id], N.ground(u.x // 1, u.z // 1)
   if not j or not ground or u.y - max(ground, N.sea) < HIGH or #falling == MAX_FALLING then return end
-  falling[#falling + 1] = {x = u.x, z = u.z, h = u.y, way = j.way or rnd(0, 2 * pi), speed = max(2.5, min(7, j.speed)), vh = rnd(.6, 1.6),
-    turn = rnd(.02, .05), side = math.random() < .5 and -1 or 1, wide = max(10, min(60, j.wide)), seed = math.random(1, 1000)}
+  local way = j.way or rnd(0, 2 * pi)
+  local flat = j.wide > BROAD or math.random() < .5
+  falling[#falling + 1] = {x = u.x, z = u.z, h = u.y, way = way, speed = max(2.5, min(7, j.speed)), vh = rnd(.6, 1.6),
+    turn = rnd(.02, .05), side = math.random() < .5 and -1 or 1, wide = max(10, min(60, j.wide)), seed = math.random(1, 1000),
+    model = N.model and N.model(u.type), owner = u.owner, flat = flat, yaw = way, pitch = 0, roll = 0, spin = SPIN, age = 0}
 end
 
 local function crash(f, h, wet)
@@ -191,6 +199,12 @@ local function fall(f, tick)
   f.turn = min(.2, f.turn + .0022)                               -- the spiral gets tighter
   f.speed = f.speed * .99
   f.way = f.way + f.turn * f.side
+  f.age, f.spin, f.pitch = f.age + 1, min(FASTEST, f.spin + SPINS), min(f.flat and DIVE * .45 or DIVE, f.pitch + NOSE)
+  if f.flat then
+    f.yaw, f.roll = f.yaw + f.spin * f.side, .35 * sin(f.age * .13)
+  else
+    f.yaw, f.roll = f.way, f.roll + f.spin * f.side
+  end
   local vx, vz = cos(f.way) * f.speed, sin(f.way) * f.speed
   f.x, f.z, f.h = f.x + vx, f.z + vz, f.h + f.vh
   local ground = N.ground(f.x // 1, f.z // 1)
@@ -238,7 +252,7 @@ N.on("frame", "jets", function()
     if down then
       table.remove(falling, i)
     elseif f.vx then
-      corkscrew(f, f.x, f.z, f.h, f.vx, f.vz, tick, (4 + f.wide * .06) * size, (2.6 + f.wide * .03) * size, 1, Slop(1.4, 3))
+      corkscrew(f, f.x, f.z, f.h, f.vx, f.vz, tick, (4 + f.wide * .06) * size, (2.6 + f.wide * .03) * size, 1, Slop(1.4, 3), f.model and 1.5 or nil)
     end
   end
 end)
@@ -366,10 +380,11 @@ local function show(l)
   N.shift(l, l.n, l[1], l[2], l[3], l[4])
   local n = N.room("trails", min(l.n, free))
   free = free - n
-  if n > 0 then Fx.trails(l[1], l[2], l[3], l[4], l[5], l[6], l[7], l[8], l[9], l[10], l[11], l[12], l[13], n) end
+  if n > 0 then Paint.trails(l[1], l[2], l[3], l[4], l[5], l[6], l[7], l[8], l[9], l[10], l[11], l[12], l[13], n) end
 end
 
--- What is left of those that fall: for each a few plates that tumble together, as Fx.shards takes them.
+-- What is left of those that fall: the aircraft itself, or a few plates that tumble together, as Paint.shards takes them, for one whose
+-- model can't be read.
 local SX, SY, SH, SS, A1, A2, A3, Heat = {}, {}, {}, {}, {}, {}, {}, {}
 
 N.on("draw2", "jets", function()
@@ -379,7 +394,7 @@ N.on("draw2", "jets", function()
   if air.n > 0 then
     N.shift(air, air.n, DX, DY)
     local n = N.room("puffs", air.n)
-    if n > 0 then Fx.puffs(DX, DY, DH, DR, DA, CR, CG, CB, DSeed, n) end
+    if n > 0 then Paint.puffs(DX, DY, DH, DR, DA, CR, CG, CB, DSeed, n) end
   end
   local tick, plates = N.tick, 0
   for i = 1, #falling do
@@ -388,7 +403,7 @@ N.on("draw2", "jets", function()
     if N.visible(x, y, 200) then
       local flicker = .8 + .4 * N.noise(tick, f.seed)
       N.light(x, y, Slop(90, 170), 2 * flicker, .95 * flicker, .3 * flicker, f.h)
-      for k = 1, 3 do
+      for k = 1, f.model and 0 or 3 do
         local turn = tick * (.21 + .05 * k) + f.seed + k * 2
         plates = plates + 1
         SX[plates], SY[plates], SH[plates] = x + cos(turn) * f.wide * .12 * k, y + sin(turn) * f.wide * .08 * k, f.h + k
@@ -397,5 +412,19 @@ N.on("draw2", "jets", function()
     end
   end
   plates = N.room("shards", plates)
-  if plates > 0 then Fx.shards(SX, SY, SH, SS, A1, A2, A3, .3, .3, .33, Heat, plates) end
+  if plates > 0 then Paint.shards(SX, SY, SH, SS, A1, A2, A3, .3, .3, .33, Heat, plates) end
+end)
+
+-- "last" is under the smoke and the lights.
+N.on("last", "jets", function()
+  if not N.drawModel or #falling == 0 then return end
+  local blaze = N.tick // BLAZE
+  for i = 1, #falling do
+    local f = falling[i]
+    local x, y = N.screen(f.x, f.z, f.h)
+    if f.model and N.visible(x, y, f.model.wide) then
+      N.drawModel(f.model, x, y, f.yaw, f.pitch, f.roll, f.owner, min(1, f.age / 30), blaze + f.seed)
+    end
+  end
+  N.sendModels()
 end)

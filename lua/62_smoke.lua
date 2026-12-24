@@ -2,7 +2,7 @@
 --
 -- A shot is one record, made as it is fired. Its puffs are worked out from their age alone, at places on the map, so they stay
 -- behind when the unit drives on.
-if not Fx.puffs then return end
+if not Paint.puffs then return end
 
 local MAX_SHOTS = 96      -- smoking at once; the oldest give way
 local MAX_PUFFS = 560     -- in a frame, of the 2048 there may be; the newest shots come first
@@ -56,7 +56,7 @@ local Way, Left, Wisp = {}, {}, {}
 for age = 0, JET_LIFE - 1 do Way[age], Left[age] = 1 - math.exp(-age * .22), (1 - age / JET_LIFE) ^ 1.5 end
 for age = 0, WISP_LIFE - 1 do Wisp[age] = math.min(1, age / 5) * (1 - age / WISP_LIFE) ^ 1.3 end
 
--- The frame's puffs, as Fx.puffs takes them.
+-- The frame's puffs, as Paint.puffs takes them.
 local puffs, list = 0, {}
 local X, Y, H, Radius, Alpha, Grey, Blue, Seed = {}, {}, {}, {}, {}, {}, {}, {}
 local FAINT = .01
@@ -131,5 +131,5 @@ end)
 Slopify.on("draw", "smoke", function()
   if puffs == 0 then return end
   Slopify.shift(list, puffs, X, Y)
-  Fx.puffs(X, Y, H, Radius, Alpha, Grey, Grey, Blue, Seed, Slopify.room("puffs", puffs))
+  Paint.puffs(X, Y, H, Radius, Alpha, Grey, Grey, Blue, Seed, Slopify.room("puffs", puffs))
 end)

@@ -82,7 +82,7 @@ end
 Slopify.on("draw", "glow", function()
   local tick = Slopify.tick
   local shots, count = Slopify.shots()
-  Fx.glow(Slop(1.3, 3.8) / (1 + count / BLOOM_CROWD), Slop(14, 54))
+  Paint.glow(Slop(1.3, 3.8) / (1 + count / BLOOM_CROWD), Slop(14, 54))
 
   lightBeams(shots, count, tick)
   local light, wide = Slop(.55, 1.3), Slop(1.35, 3)

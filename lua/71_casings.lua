@@ -1,8 +1,8 @@
 -- Shell casings: cannons and machine guns throw out brass, which spins, bounces, comes to lie and fades away in a few seconds.
 --
 -- Their way is a row of leaps, as that of the shards in 68_debris.lua, so that one costs little but its drawing. They are flat pictures of
--- cartridge cases that face the player, drawn by Fx.cases, or plates in a btm without it.
-if not Fx.shards then return end
+-- cartridge cases that face the player, drawn by Paint.cases, or plates in a btm without it.
+if not Paint.shards then return end
 local N = Slopify
 
 local MAX_CASINGS = 400   -- at a time: no more are thrown until some have gone
@@ -159,7 +159,7 @@ N.on("frame", "casings", function()
   count = kept
 end)
 
--- ---- the frame's lists, as Fx.cases takes them; and as Fx.shards does, for plates
+-- ---- the frame's lists, as Paint.cases takes them; and as Paint.shards does, for plates
 
 local X, Y, H, Long, Angle, Red, Green, Blue, Thick, Alpha = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 local Tilt, Heat = {}, {}
@@ -169,7 +169,7 @@ N.on("build2", "casings", function()
   if not N.stale(shown, 1, 1) then return end
   N.stale(air, 1, 1)
   local tick, left, top, right, bottom, ox, oy = N.tick, N.edges()
-  local n, puffs, flat = 0, 0, Fx.cases
+  local n, puffs, flat = 0, 0, Paint.cases
   for i = 1, count do
     local c = all[i]
     local x, z, h, turn, seed = c.x, c.z, c.h, c.turn, c.seed
@@ -201,14 +201,14 @@ end)
 N.on("draw2", "casings", function()
   if shown.n > 0 then
     N.shift(shown, shown.n, X, Y)
-    local n = N.room(Fx.cases and "cases" or "shards", shown.n)
+    local n = N.room(Paint.cases and "cases" or "shards", shown.n)
     if n == 0 then                        -- others have used it up
-    elseif Fx.cases then Fx.cases(X, Y, H, Long, Angle, Red, Green, Blue, Thick, Alpha, n)
-    else Fx.shards(X, Y, H, Long, Tilt, Angle, 0, Red, Green, Blue, Heat, n) end
+    elseif Paint.cases then Paint.cases(X, Y, H, Long, Angle, Red, Green, Blue, Thick, Alpha, n)
+    else Paint.shards(X, Y, H, Long, Tilt, Angle, 0, Red, Green, Blue, Heat, n) end
   end
-  if air.n > 0 and Fx.puffs then
+  if air.n > 0 and Paint.puffs then
     N.shift(air, air.n, PX, PY)
     local n = N.room("puffs", air.n)
-    if n > 0 then Fx.puffs(PX, PY, PH, PR, PA, .8, .8, .78, PSeed, n) end
+    if n > 0 then Paint.puffs(PX, PY, PH, PR, PA, .8, .8, .78, PSeed, n) end
   end
 end)

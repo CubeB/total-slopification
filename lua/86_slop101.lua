@@ -49,7 +49,7 @@ end)
 N.on("draw2", "slop101", function()
   if not on() then return end
   local tick, sin = N.tick, math.sin
-  if Fx.grade then Fx.grade {hue = tick % HUE_TURN / HUE_TURN * 2 * math.pi, saturation = SATURATION} end
+  if Paint.grade then Paint.grade {hue = tick % HUE_TURN / HUE_TURN * 2 * math.pi, saturation = SATURATION} end
 
   for i = 1, LAMPS do
     local speed = LAMP_SPEED * (.7 + i % 5 * .15)

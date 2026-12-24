@@ -4,8 +4,8 @@ local N = Slopify
 local SHOTS = {"weapon", "x", "y", "z", "kind", "startX", "startY", "startZ", "startSeen", "tick", "color"}
 local SHOTS_NEW = {"own"}            -- columns that not every btm has
 local EXPLOSIONS = {"id", "x", "y", "z", "frame", "size", "splash"}
-local UNITS = {"id", "type", "owner", "x", "y", "z", "heading", "bank", "health", "own", "allied", "moving", "building"}
-local UNITS_NEW = {"flying", "speed", "built"}
+local UNITS = {"id", "type", "owner", "x", "y", "z", "heading", "health", "own", "allied", "building"}
+local UNITS_NEW = {"kills", "bank", "moving", "flying", "speed", "built"}
 local SMOOTH = .85        -- how much of a boat's speed is kept each tick: positions are whole pixels, so one step says little
 local JUMP = 40           -- pixels a tick: more is no travel
 
@@ -24,15 +24,41 @@ local function read(view, columns, new)
 end
 N.water = not (Map.lava and Map.lava())      -- on a lava map the "sea" is lava
 
-local palette = {}
+-- The palette, from btm or else from the game's own file.
+local palette, bytes = {}, not Draw.rgb and Client.file("palettes/palette.pal") or nil
 function N.paletteColour(index)
   if not index or index < 0 then return 0, 0, 0 end
   local c = palette[index]
   if not c then
-    c = {Draw.rgb(index)}
+    if Draw.rgb then
+      c = {Draw.rgb(index)}
+    elseif bytes and #bytes >= index * 4 + 3 then
+      local r, g, b = bytes:byte(index * 4 + 1, index * 4 + 3)
+      c = {r / 255, g / 255, b / 255}
+    else
+      c = {index / 255, index / 255, index / 255}
+    end
     palette[index] = c
   end
   return c[1], c[2], c[3]
+end
+
+-- The palette's index that looks nearest to a colour: of the same hue first, as a brown that turns purple is worse than one too dark. About
+-- 4000 instructions, so not for each thing in a frame. It gives none below FIRST, which the painter's patterns use for themselves.
+local FIRST = 3
+local R, G, B = {}, {}, {}
+function N.nearestColour(r, g, b)
+  if not R[FIRST] then
+    for i = FIRST, 255 do R[i], G[i], B[i] = N.paletteColour(i) end
+  end
+  local least, best = 99, FIRST
+  for i = FIRST, 255 do
+    local x, y, z = R[i] - r, G[i] - g, B[i] - b
+    local u, v = x - y, y - z
+    local far = x * x + y * y + z * z + 2 * (u * u + v * v)
+    if far < least then least, best = far, i end
+  end
+  return best
 end
 
 -- The rows below are made once and filled anew in each frame.
@@ -101,10 +127,11 @@ local function readUnits()
   if unitTick == N.tick then return end
   unitTick = N.tick
   unitView = read("units", UNITS, UNITS_NEW)
+  if N.fillUnits then N.fillUnits(unitView) end      -- 01_stock.lua: what btm hasn't got
 end
 
 -- All units in sight, unfinished ones and aircraft too, as btm's columns: v.n, and v.x[i] and so on for each name of UNITS (v.y is
--- the height; flying, speed and built are nil where btm hasn't got them). Of one that the player may not look into, btm gives no true health.
+-- the height). Of one that the player may not look into, btm gives no true health.
 function N.units()
   readUnits()
   return unitView

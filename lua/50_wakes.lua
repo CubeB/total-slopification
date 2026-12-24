@@ -21,7 +21,7 @@ local ABOVE, BELOW = 4, -10    -- the hull's top over the sea: a full wake, and 
 local LOST = 10           -- a boat unseen for more ticks than this begins a new piece of trail
 
 local tracks, byId, spare = {}, {}, {}
--- The frame's pieces, as Fx.wakes takes them: the ends a and b, and at each half the width, the height and the foam.
+-- The frame's pieces, as Paint.wakes takes them: the ends a and b, and at each half the width, the height and the foam.
 local pieces, list = 0, {}
 local AX, AY, BX, BY, WA, WB, HA, HB, FA, FB = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 local function piece(ax, ay, bx, by, wa, wb, ha, hb, fa, fb)
@@ -270,6 +270,6 @@ if Slopify.water and Slopify.sea > 0 then
   Slopify.on("draw", "wakes", function()
     if pieces == 0 then return end
     Slopify.shift(list, pieces, AX, AY, BX, BY)
-    Fx.wakes(AX, AY, BX, BY, WA, WB, HA, HB, FA, FB, Slopify.room("wakes", pieces))
+    Paint.wakes(AX, AY, BX, BY, WA, WB, HA, HB, FA, FB, Slopify.room("wakes", pieces))
   end)
 end

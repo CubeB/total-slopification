@@ -1,7 +1,7 @@
 -- Living ground: trees and grass sway in a wind that turns and changes, gusts pass over the map, and explosions and big guns push the
 -- plants away from them. The more slop, the more leaves are torn off.
 local N = Slopify
-if not Fx.wind then return end
+if not Paint.wind then return end
 
 local TURN, CHANGE = 900, 210       -- ticks in which the wind may turn about, and get stronger or weaker
 local FRONT = 13          -- pixels a tick that a passing gust goes
@@ -104,8 +104,8 @@ end
 N.on("draw2", "nature", function()
   if N.dropping then return end
   local tick = N.tick
-  Fx.wind(math.min(4, strength), heading)
-  if not Fx.gust then return end
+  Paint.wind(math.min(4, strength), heading)
+  if not Paint.gust then return end
   pushes = 0
   local strong, far = Slop(.8, 2.4), Slop(1.6, 2.8)
   local blasts = N.blasts()
@@ -134,10 +134,10 @@ N.on("draw2", "nature", function()
   for i = 1, pushes do
     local l = math.min(63, Value[i] // 1)
     if l == level then room = room - 1 end
-    if (l > level or l == level and room >= 0) and N.room("gusts", 1) == 1 then Fx.gust(PX[i], PY[i], PR[i], PW[i], PS[i]) end
+    if (l > level or l == level and room >= 0) and N.room("gusts", 1) == 1 then Paint.gust(PX[i], PY[i], PR[i], PW[i], PS[i]) end
   end
   if gust and N.room("gusts", 1) == 1 then
     local x, y = N.screen(gust.x, gust.z, 0)
-    Fx.gust(x, y, math.min(4096, gust.from + (tick - gust.born) * FRONT), gust.wide, math.min(4, gust.strength))
+    Paint.gust(x, y, math.min(4096, gust.from + (tick - gust.born) * FRONT), gust.wide, math.min(4, gust.strength))
   end
 end)

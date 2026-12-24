@@ -2,7 +2,7 @@
 --
 -- A mark is made where the player saw it happen, and stays. One that falls onto a larger one only feeds that, and a large one swallows
 -- the small ones under it, so that the ground fills up with burns and doesn't just turn black.
-if not Fx.marks or not Fx.puffs or not Fx.trails then return end      -- the btm that has trails has the marks "scorch" and "oil"
+if not Paint.marks or not Paint.puffs or not Paint.trails then return end      -- the btm that has trails has the marks "scorch" and "oil"
 local N = Slopify
 
 local MAX_MARKS = 450     -- with more, the smallest and oldest fade out
@@ -286,7 +286,7 @@ N.on("draw", "scorch", function()
       list.ox, list.oy = ox, oy                                  -- each kind's list is shifted from the same place
       N.shift(list, s.n, s[1], s[2])
       local n = N.room("marks", s.n)
-      if n > 0 then Fx.marks(kind, s[1], s[2], s[1], s[2], s[3], 0, s[4], n) end
+      if n > 0 then Paint.marks(kind, s[1], s[2], s[1], s[2], s[3], 0, s[4], n) end
     end
   end
 end)
@@ -295,7 +295,7 @@ N.on("draw2", "scorch", function()
   if puffs > 0 then
     N.shift(air, puffs, X, Y)
     local n = N.room("puffs", puffs)
-    if n > 0 then Fx.puffs(X, Y, H, Radius, Alpha, Red, Green, Blue, Seed, n) end
+    if n > 0 then Paint.puffs(X, Y, H, Radius, Alpha, Red, Green, Blue, Seed, n) end
   end
   local tick = N.tick
   for i = 1, #fires do

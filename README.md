@@ -12,7 +12,7 @@ An unnecessary visual mod for [btm](https://github.com/ozgb/btm).
 > **Flashes, shakes and tilts the picture, a lot.** Don't play it if that can harm you. Every effect has an off switch.
 
 > [!IMPORTANT]
-> **Not playable yet:** it needs an effects API that isn't in a btm release yet, and your own copy of Total Annihilation.
+> **Needs [btm 0.2.0](https://github.com/ozgb/btm/releases) or later**, and your own copy of Total Annihilation.
 
 ## Features
 
@@ -26,15 +26,17 @@ An unnecessary visual mod for [btm](https://github.com/ozgb/btm).
 | **Combo counter** | DOUBLE KILL. OH BABY A TRIPLE! MEGA SLOP. **TOTAL SLOPIFICATION.** |
 | **Water** | Dense caustics, breaking waves, 3D wakes, ship shadows on the real sea floor. |
 | **Light** | Blasts and lasers light up the 3D models. True shadows. Lens flares on *everything*. |
-| **Air** | Heat haze. Jet trails. Burning spirals when planes go down. |
+| **Air** | Heat haze. Jet trails. Planes that are shot down spin into the ground in flames. |
 | **Ground** | Footprints, tank treads, tyre tracks. Scorched battlefields. Trees and grass that sway and flinch. |
 | **Nanolathe overdrive** | Buildings appear as glowing holograms. |
 | **Sharpness** | High-fidelity models, full-resolution units, no anti-aliasing. |
 | **Slopification** | One slider. **0** is very slop. **100** is extreme slop. There is no "tasteful". Keep dragging and there is a **101**. |
 
-All of it runs in our test builds.
+It's all **only on your screen**: no advantage, no desync, and your opponent doesn't need it. It gives no orders and changes nothing in the match.
 
-It's all **only on your screen**: no advantage, no desync, and your opponent doesn't need it.
+**On btm 0.2.0** light and smoke are drawn in dots of the game's own colours, and shockwaves are rings. That btm has no way to do these yet:
+true shadows, heat haze, the mod's own sounds, trees that sway or fall, full-resolution units, the picture's tilt, and keeping your slop level
+for the next match. For the shake it moves your camera a little, and puts it back.
 
 Press `;` or click the `SLOP` tab in a match for the slider and a switch for each effect.
 
@@ -42,10 +44,12 @@ Press `;` or click the `SLOP` tab in a match for the slider and a switch for eac
 <summary><b>Building and settings</b></summary>
 
     python tools/pack.py                          # prints the mod's digest
-    btm-playtest --client-mod <digest> --size 960x540 --fullscreen --hd-units
+    btm-playtest --client-mod <digest>
 
-- btm must be built with its `mods` feature.
-- `--hd-units` draws units with the screen's own pixels when the game is shown at twice its size or more: `960x540` for a 1080p screen.
+- `python tools/pack.py --shaders` packs it with its shaders (`shaders/`), for smooth light, smoke, water and bent air. That is for a btm that
+  runs mods' shaders ([ozgb/btm#448](https://github.com/ozgb/btm/pull/448), not in a release yet), started with `--gpu-renderer --mod-shaders`.
+  Every other btm refuses that pack. Where a shader doesn't run or is too slow for the graphics card, the dots are back.
+- On a btm with `--hd-units`, that draws units with the screen's own pixels when the game is shown at twice its size or more: `960x540` for a 1080p screen.
 - To leave an effect out, add `--client-setting <digest>:<name>=0`. Names: `flares`, `shockwaves`, `glow`, `water`, `wakes`, `shake`,
   `smoke`, `tracks`, `shadows`, `wreckage`, `drop`, `lensflares`, `crisp`, `hitmarkers`, `combo`, `scorch`, `casings`, `jets`, `nuke`,
   `haze`, `nature`, `nanolathe`, `sounds`.
@@ -71,6 +75,10 @@ Made from your own copy of the game, for all 278 units. They hold the game's art
 | Path | |
 | --- | --- |
 | `lua/` | the effects, one script each; tune them by the numbers at the top |
+| `lua/01_stock.lua` | works out what btm 0.2.0 doesn't tell: hits, deaths, blasts, what flies |
+| `lua/03_paint.lua`, `lua/04_shaders.lua` | how the effects get on the screen: in dots, or by the shaders |
+| `lua/05_models.lua` | reads a unit's model from the game, to draw what is left of an aircraft |
+| `shaders/` | the shaders |
 | `data/` | files that replace the game's, at the same paths: `data/objects3d/<unit>.3do` is that unit's model |
 | `units/` | the unit sharpener, its viewer, and each unit's own fittings in `units/details/`; see `units/STYLE.md` |
 | `tools/test.lua` | the tests: `lua tools/test.lua` (Lua 5.4) |

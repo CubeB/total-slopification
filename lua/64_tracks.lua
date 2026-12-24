@@ -3,7 +3,7 @@
 -- Only what the player sees makes marks, by the way it moves from tick to tick; a unit seen again later begins anew. The marks
 -- then stay, in map positions, till they fade. They are a ring of MAX_MARKS places, the oldest giving way, and each square of
 -- the map has its own in a chain, newest first, so that a frame looks only at the squares in view.
-if not Fx.marks then return end
+if not Paint.marks then return end
 
 local MAX_MARKS = 16000
 local MAX_DRAWN = 4000    -- in a frame, of the 8192 there may be: with more in view the oldest of each square are left out
@@ -122,7 +122,7 @@ Slopify.on("frame", "tracks", function()
   end
 end)
 
--- The marks in view, as Fx.marks takes them: a list for each kind, whose columns are the ends a and b, half, phase and alpha.
+-- The marks in view, as Paint.marks takes them: a list for each kind, whose columns are the ends a and b, half, phase and alpha.
 local seen, list, shown = {}, {}, {}
 for _, kind in ipairs {"foot", "tread", "wheel"} do shown[kind] = {n = 0, {}, {}, {}, {}, {}, {}, {}} end
 
@@ -177,7 +177,7 @@ Slopify.on("draw", "tracks", function()
     if s.n > 0 then
       list.ox, list.oy = ox, oy                                -- each kind's list is shifted from the same place
       Slopify.shift(list, s.n, s[1], s[2], s[3], s[4])
-      Fx.marks(kind, s[1], s[2], s[3], s[4], s[5], s[6], s[7], Slopify.room("marks", s.n))
+      Paint.marks(kind, s[1], s[2], s[3], s[4], s[5], s[6], s[7], Slopify.room("marks", s.n))
     end
   end
 end)

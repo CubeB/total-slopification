@@ -130,7 +130,7 @@ local function findColours()
   local best = {}
   colours = {}
   for i = 0, 255 do
-    local r, g, b = Draw.rgb(i)
+    local r, g, b = N.paletteColour(i)
     for name, w in pairs(wanted) do
       local d = (r - w[1]) ^ 2 + (g - w[2]) ^ 2 + (b - w[3]) ^ 2
       if not best[name] or d < best[name] then best[name], colours[name] = d, i end
@@ -152,7 +152,7 @@ local function big(p, k)
     for h = 0, 23 do
       local a, best = 2 * math.pi * h / 24, nil
       for i = 0, 255 do
-        local r, g, b = Draw.rgb(i)
+        local r, g, b = N.paletteColour(i)
         local d = (r - .5 - .5 * math.cos(a)) ^ 2 + (g - .5 - .5 * math.cos(a + 4.19)) ^ 2 + (b - .5 - .5 * math.cos(a + 2.09)) ^ 2
         if not best or d < best then best, hues[h] = d, i end
       end

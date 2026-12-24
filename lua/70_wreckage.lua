@@ -1,5 +1,5 @@
 -- Wreckage: units and buildings fly to pieces when they die, and larger explosions on land throw up earth.
-if not Fx.shards or not View.deaths then return end
+if not Paint.shards then return end
 
 local MOST_A_TICK = 260   -- pieces thrown in one tick; a battle's end shall not empty the ring at once
 local EARTH = 60          -- pixels: the size of an explosion that throws up earth, at least

@@ -1,9 +1,9 @@
 -- Tests the scripts with a fake btm, from the repository's folder: lua tools/test.lua (Lua 5.4)
 -- It holds the scripts to the sandbox's libraries, to the limits of a frame, and to btm's instruction limit and arena.
 --
--- The tests run in parts, each a Lua of its own, all at once. `lua tools/test.lua N` runs part N alone, here, and
--- `lua tools/test.lua nuke` the parts of tools/tests/nuke.lua. Such a file gets what it needs as one table: see "Files of tests".
-local FILES = {"00_common", "01_scene", "02_slop", "10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes", "60_shake", "62_smoke",
+-- The tests run in parts, each a Lua of its own, as many at once as there are processors. `lua tools/test.lua N` runs part N alone, here,
+-- `lua tools/test.lua N 2 8` the second of 8 slices of it, and `lua tools/test.lua nuke` the parts of tools/tests/nuke.lua. Such a file gets what it needs as one table: see "Files of tests".
+local FILES = {"00_common", "01_scene", "01_stock", "02_slop", "03_paint", "04_shaders", "05_models", "10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes", "60_shake", "62_smoke",
   "64_tracks", "66_shadows", "67_crisp", "68_debris", "69_scorch", "70_wreckage", "71_casings", "72_drop", "73_jets", "74_hitmarkers", "75_nuke", "76_combo",
   "77_haze", "78_nature", "79_nanolathe", "80_panel", "86_slop101", "88_lensflares", "90_lights"}
 local FAMILIES = {"10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes", "60_shake", "62_smoke", "64_tracks", "66_shadows",
@@ -11,8 +11,8 @@ local FAMILIES = {"10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes
   "78_nature", "79_nanolathe", "88_lensflares"}
 local NAMES = {"flares", "shockwaves", "glow", "water", "wakes", "shake", "smoke", "tracks", "shadows", "drop", "wreckage", "lensflares", "crisp",
   "hitmarkers", "combo", "scorch", "casings", "jets", "nuke", "haze", "nature", "nanolathe", "sounds"}
-local TESTS = {"hits", "combo", "scorch", "casings", "jets", "nuke", "haze", "nature", "nanolathe"}     -- in tools/tests, if there
-local ALWAYS = {"00_common", "01_scene", "02_slop", "68_debris", "80_panel", "86_slop101", "90_lights"}
+local TESTS = {"hits", "combo", "scorch", "casings", "jets", "nuke", "haze", "nature", "nanolathe", "stock", "shaders"}     -- in tools/tests, if there
+local ALWAYS = {"00_common", "01_scene", "01_stock", "02_slop", "03_paint", "04_shaders", "05_models", "68_debris", "80_panel", "86_slop101", "90_lights"}
 local KINDS = {"light", "ring", "wake", "puff", "mark", "shard", "flare", "topple", "haze", "trail", "gust", "build"}
 local LIMIT = {light = 1024, ring = 64, wake = 4096, puff = 2048, mark = 8192, shard = 4096, flare = 64, topple = 1024, haze = 256, trail = 2048, gust = 64,
   build = 128}
@@ -20,7 +20,9 @@ local MOST_FIRINGS = 6000       -- in all callbacks of a frame
 local MAX_FIRINGS = 1000        -- of a count hook of period 1000, in one callback
 local ARENA = 16 * 1024         -- KiB
 local SEA = 60
-local PART = (...)
+local PART, SLICE, SLICES = ...
+SLICE, SLICES = tonumber(SLICE or 1), tonumber(SLICES or 1)
+local MOST_TESTS = 8            -- in one part, before it is run in slices
 
 local peak = {firings = 0, memory = 0, light = 0, ring = 0, wake = 0, puff = 0, mark = 0, shard = 0, flare = 0, topple = 0,
   haze = 0, trail = 0, gust = 0, build = 0}
@@ -33,20 +35,138 @@ local function finite(...)
   end
 end
 
+local stock                     -- makes the fake a btm 0.2.0, below
 local counted = true            -- whether instructions are counted, which takes longer than running them
+local MAX_LOADING = 10000      -- and in a script's load
 local function limited(what, f, ...)
   if not counted then return f(...) end
   local firings = 0
   debug.sethook(function()
     firings = firings + 1
-    if firings >= MAX_FIRINGS then error("instruction limit reached in " .. what) end
+    if firings >= (what:find(" load$") and MAX_LOADING or MAX_FIRINGS) then error("instruction limit reached in " .. what) end
   end, "", 1000)
   local ok, e = xpcall(f, debug.traceback, ...)
   debug.sethook()
   local answer = e
+  if what:find(" load$") then peak.load = math.max(peak.load or 0, firings) return end
   peak.firings, firedInFrame = math.max(peak.firings, firings), firedInFrame + firings
+  peak[what] = math.max(peak[what] or 0, firings)
   if not ok then error(what .. ": " .. e, 0) end
   return answer
+end
+
+-- Makes the fake one of btm 0.2.0: what that has not is not there, and what is drawn is held to its limits, as it raises an error past them.
+local STOCK = {
+  View = {"units", "contacts", "projectiles", "features", "orders", "player", "players", "sight", "sightGrid"},
+  Map = {"size", "height", "metal"},
+  Client = {"on", "startTick", "late", "tick", "time", "setting", "file", "log", "held"},
+  units = {"id", "type", "owner", "x", "y", "z", "heading", "health", "kills", "own", "allied", "selectable", "building", "group", "order"},
+  projectiles = {"weapon", "x", "y", "z"},
+  unit = {"name", "unitname", "footprintX", "footprintZ", "energy", "metal", "health", "builder", "flying", "mobile", "buildRange", "weapons", "categories"},
+}
+local function set(list) local s = {} for _, k in ipairs(list) do s[k] = true end return s end
+function stock(env, c, off)
+  env.Fx = nil
+  for _, name in ipairs {"View", "Map", "Client"} do
+    local has = set(STOCK[name])
+    for k in pairs(env[name]) do if not has[k] then env[name][k] = nil end end
+  end
+  for _, what in ipairs {"units", "projectiles"} do
+    local all, has = env.View[what], set(STOCK[what])
+    env.View[what] = function(names)
+      for _, k in ipairs(names) do if not has[k] then error("unknown column " .. k) end end
+      return all(names)
+    end
+  end
+  env.View.sight = function(x, z)
+    assert(math.type(x) == "integer" and math.type(z) == "integer")
+    return c.hidden and c.hidden(x, z) and 1 or 2
+  end
+  local has = set(STOCK.unit)
+  for i, d in ipairs(env.UnitDefs) do
+    local only = {weapons = {3}, energy = 1000, builder = false, buildRange = 0}
+    for k in pairs(has) do if only[k] == nil then only[k] = d[k] end end
+    env.UnitDefs[i] = only
+  end
+  env.WeaponDefs = setmetatable({}, {__index = function(_, i) return {name = "GUN" .. i, range = 400, coverage = 0, area = i % 3 == 2 and 200 or 32, reload = 30} end})
+  env.FeatureDefs = {{name = "Tree1", metal = 0, energy = 250, geothermal = false}, {name = "Rock1", metal = 20, energy = 0, geothermal = false}}
+  env.Client.file = function(path) return c.files and c.files[path] end
+  c.moves = {}
+  env.UI.camera = function(x, z)
+    assert(math.type(x) == "integer" and math.type(z) == "integer")
+    c.camera = {x - (c.width - 128) // 2, z - (c.height - 64) // 2}      -- btm moves it before it draws
+    c.moves[#c.moves + 1] = c.camera
+  end
+  -- images and drawing
+  local images, last = {}, 0
+  c.images, c.drawn, c.kinds = 0, 0, {}
+  local function image(w, h)
+    if c.images >= 256 then return nil end
+    c.images, last = c.images + 1, last + 1
+    images[last] = {w, h}
+    return last
+  end
+  local function whole(...) for i = 1, select("#", ...) do local v = select(i, ...) assert(v == math.floor(v) and math.abs(v) <= 1e6, "no whole pixel") end end
+  -- Whole numbers that fit in so many bytes, checked in one call: btm does it outside the instructions, and so it mustn't count here.
+  local function listed(form, list) string.pack("<" .. form:rep(#list), table.unpack(list)) end
+  local function count(kind, n)
+    assert(c.layer or c.screen, kind .. " outside a draw callback")
+    c.drawn = c.drawn + n
+    local k = (c.layer or "screen") .. "/" .. kind
+    c.kinds[k] = (c.kinds[k] or 0) + n
+  end
+  env.Image = {
+    pixels = function(w, h, bytes) whole(w, h) assert(#bytes == w * h, "an image of the wrong size") return image(w, h) end,
+    recolor = function(i, from, to) whole(from, to) assert(to > 0 and to < 256) return image(images[i][1], images[i][2]) end,
+    free = function(i) assert(images[i], "freed twice") images[i], c.images = nil, c.images - 1 end,
+    size = function(i) return images[i][1], images[i][2] end,
+  }
+  local fill, rect, text = env.Draw.fill, env.Draw.rect, env.Draw.text
+  env.Draw = {rect = rect,
+    -- text may be in the view's layers too, at any place
+    text = function(x, y, words, colour, font)
+      if not c.layer then return text(x, y, words, colour, font) end
+      whole(x, y, colour)
+      assert(type(words) == "string" and (font == "small" or font == "normal") and colour >= 0 and colour < 256)
+      count("text", 1)
+    end,
+    images = function(i, xs, ys)
+      assert(images[i] and #xs == #ys and #xs > 0)
+      listed("i3", xs) listed("i3", ys)
+      count("images", #xs)
+    end,
+    image = function(i, x, y) assert(images[i]) whole(x, y) count("image", 1) end,
+    dots = function(xs, ys, colours, size)
+      assert(#xs == #ys and #xs == #colours and size >= 1 and size <= 1024)
+      listed("i3", xs) listed("i3", ys) listed("I1", colours)
+      count("dots", #xs)
+    end,
+    circle = function(x, y, r, colour, dashes)
+      whole(x, y, r, dashes or 1)
+      assert(r >= 0 and r <= 32767 and colour >= 0 and colour < 256 and (dashes or 1) >= 1 and (dashes or 1) <= 1000)
+      count("circle", 1)
+    end,
+    fill = function(x0, y0, x1, y1, colour)
+      if c.screen then return fill(x0, y0, x1, y1, colour) end
+      whole(x0, y0, x1, y1)
+      assert(colour >= 0 and colour < 256)
+      count("fill", 1)
+    end,
+    clip = function() end,
+  }
+  if not off.shaders then return end
+  -- with mods' shaders (draft: specs/client-lua.md, section 4.16)
+  c.states, c.sent, c.pending = {}, {}, {}
+  for _, name in ipairs {"land.wgsl", "light.wgsl", "smoke.wgsl", "warp.wgsl", "lens.wgsl"} do c.states[name] = "on" end
+  env.Shader = {
+    state = function(name) return c.states[name] or error("the mod has no shader " .. tostring(name)) end,
+    send = function(name, bytes)
+      assert(c.states[name], "the mod has no shader " .. tostring(name))
+      assert(#bytes % 16 == 0 and #bytes <= 4096, "a shader takes up to 256 times 16 bytes: four 32-bit floats each")
+      c.pending[name] = bytes
+      count("numbers", 1 + #bytes // 16)
+    end,
+  }
 end
 
 -- One client's Lua state. `off` is a set of scripts not loaded, and may have `lava`, `saved` (what btm kept), `old` (a btm without
@@ -65,7 +185,7 @@ local function client(off, setup)
   local camera = {1000, 1000}
   env.Client = {
     on = function(name, f)
-      assert(name == "frame" or name == "draw" or name == "drawscreen" or name == "input"
+      assert(name == "frame" or name == "draw" or name == "drawscreen" or name == "input" or name == "drawground" or name == "drawworld"
         or not off.old and (name == "frame2" or name == "draw2"), "Client.on " .. name)
       assert(not c.callbacks[name], "a second Client.on replaces the first")
       c.callbacks[name] = f
@@ -253,7 +373,9 @@ local function client(off, setup)
     height = function(x) return x < 500 and 20 or 70 end,
   }
   env.Image = {pixels = function() return 1 end, free = function() end}
-  env.Draw = {image = function() end, clip = function() end, dots = function() end, rgb = function(i)
+  env.Draw = {image = function() end, clip = function() end, dots = function(xs, ys, colours, size)
+    if not c.screen then c.frame.dots = {xs, ys, colours, size} end
+  end, rgb = function(i)
     assert(math.type(i) == "integer" and i >= 0 and i < 256)
     if i == 255 then return 1, 0, 0 end
     return i / 255, i / 255, i / 255
@@ -277,6 +399,7 @@ local function client(off, setup)
     on_screen(x, y, x + #text * (large and 9 or 7), y + (large and 14 or 8))
     c.screen[#c.screen + 1] = {kind = "text", x0 = x, y0 = y, text = text, colour = colour}
   end
+  if off.stock then stock(env, c, off) end
   if setup then setup(env, c) end
   for _, name in ipairs(FILES) do
     if not off[name] then
@@ -293,12 +416,13 @@ local function client(off, setup)
       gust = {}, build = {}, grade = {}, blot = {}}
     firedInFrame = 0
     c.now = tick
-    prepare("projectiles", c.shots, {weapon = "weapon", x = "x", y = "h", z = "z", kind = "kind", startX = "sx", startY = "sh",
+    prepare("projectiles", c.shots, off.stock and {weapon = "weapon", x = "x", y = "h", z = "z"} or {weapon = "weapon", x = "x", y = "h", z = "z", kind = "kind", startX = "sx", startY = "sh",
       startZ = "sz", startSeen = "startSeen", tick = "tick", color = "color", own = not off.old and "own" or nil})
     prepare("explosions", c.explosions, {id = "id", x = "x", y = "h", z = "z", frame = "frame", size = "size", splash = "splash"})
+    for _, u in ipairs(off.stock and c.boats or {}) do u.kills = u.kills or 0 end
     prepare("units", c.boats, {id = "id", type = "type", x = "x", y = "h", z = "z", heading = "heading", building = "building", owner = "owner",
       health = "health", own = "own", allied = "allied", moving = "moving", bank = "bank",
-      flying = not off.old and "flying" or nil, speed = not off.old and "speed" or nil, built = not off.old and "built" or nil})
+      kills = off.stock and "kills" or nil, flying = not off.old and "flying" or nil, speed = not off.old and "speed" or nil, built = not off.old and "built" or nil})
     for _, d in ipairs(c.deaths) do d.byMe = d.byMe or false end
     prepare("deaths", c.deaths, {id = "id", type = "type", owner = "owner", x = "x", y = "h", z = "z", byMe = not off.old and "byMe" or nil})
     prepare("hits", c.hits, {x = "x", y = "h", z = "z", target = "target", type = "type", weapon = "weapon", damage = "damage", kill = "kill"})
@@ -306,10 +430,20 @@ local function client(off, setup)
     prepare("features", c.features, {type = "type", cx = "cx", cz = "cz", x = "x", y = "h", z = "z"})
     limited("frame", c.callbacks.frame)
     if c.callbacks.frame2 then limited("frame2", c.callbacks.frame2) end
-    camera = at or {1000, 1000}            -- btm scrolls the view between the two
+    camera = at or c.camera or {1000, 1000}            -- btm scrolls the view between the two
+    if c.callbacks.drawground and not c.covered then
+      c.layer = "drawground"
+      limited("drawground", c.callbacks.drawground)
+      c.layer = "drawworld"
+      limited("drawworld", c.callbacks.drawworld)
+      c.layer = "draw"
+    end
     limited("draw", c.callbacks.draw)
+    c.layer = nil
     if c.callbacks.draw2 then limited("draw2", c.callbacks.draw2) end
-    assert(firedInFrame < MOST_FIRINGS, "too many instructions in a frame")
+    c.firings = firedInFrame
+    if c.pending then c.sent, c.pending = c.pending, {} end       -- they count for one frame
+    assert(firedInFrame < (off.stock and 4000 or MOST_FIRINGS), "too many instructions in a frame")
     check(c.frame, not c.bare)
     -- an effect's error is caught by the scripts themselves, and logged
     if not c.mayFail then assert(#c.logged == 0, c.logged[1]) end
@@ -1653,7 +1787,7 @@ end)
 -- only({"75_nuke"}, setup) just the ones that are always on and those named; setup(env, c) may add to the fake before they load. c.draw(tick,
 -- {scrollX, scrollZ}) runs a frame with c.shots, c.explosions, c.boats (all units), c.features, c.deaths and c.hits (these two for one
 -- frame), and gives what was asked of Fx, c.panel() a "drawscreen".
-local kit = {test = test, long = long, client = client, shot = shot, boat = boat, land = land, battle = battle, same = same, limited = limited,
+local kit = {peak = peak, test = test, long = long, client = client, shot = shot, boat = boat, land = land, battle = battle, same = same, limited = limited,
   brightness = brightness, finite = finite}
 function kit.only(names, setup)
   local off = {}
@@ -1680,12 +1814,14 @@ if PART then
   local failed, ran = false, false
   for i, part in ipairs(parts) do
     if tonumber(PART) == i or part.file == PART then
-      math.randomseed(i)
-      for _, t in ipairs(part) do
-        local ok, e = xpcall(t[2], debug.traceback)
-        counted, ran = true, true
-        print((ok and "ok    " or "FAIL  ") .. t[1])
-        if not ok then failed = true print(e) end
+      for k, t in ipairs(part) do
+        if k % SLICES == SLICE % SLICES then
+          math.randomseed(i, k)       -- the same in any slice
+          local ok, e = xpcall(t[2], debug.traceback)
+          counted, ran = true, true
+          print((ok and "ok    " or "FAIL  ") .. t[1])
+          if not ok then failed = true print(e) end
+        end
       end
     end
   end
@@ -1697,23 +1833,32 @@ end
 
 local interpreter = arg[-1]
 local windows = package.config:sub(1, 1) == "\\"
-local running, passed = {}, 0
-for i = 1, #parts do
-  local command = string.format('"%s" "%s" %d 2>&1', interpreter, arg[0], i)
-  running[i] = assert(io.popen(windows and '"' .. command .. '"' or command))
+local running, passed, jobs = {}, 0, {}
+for i, part in ipairs(parts) do
+  local slices = math.max(1, math.ceil(#part / MOST_TESTS))
+  for k = 1, slices do jobs[#jobs + 1] = string.format('"%s" "%s" %d %d %d 2>&1', interpreter, arg[0], i, k, slices) end
 end
+local AT_ONCE = math.max(2, (tonumber(os.getenv("NUMBER_OF_PROCESSORS")) or 8) - 1)
+local function start(i)
+  if jobs[i] then running[i] = assert(io.popen(windows and '"' .. jobs[i] .. '"' or jobs[i])) end
+end
+for i = 1, AT_ONCE do start(i) end
 local most = {0, 0, 0, 0, 0, 0, 0, 0, 0}
-for i = 1, #parts do
+for i = 1, #jobs do
   -- a part that dies says neither PASSED nor FAILED, and so fails
+  local said = false
   for line in running[i]:lines() do
     local k = 0
     if line:find("^PEAK ") then
       for v in line:gmatch("%d+") do k = k + 1 most[k] = math.max(most[k], tonumber(v)) end
-    elseif line == "PASSED" then passed = passed + 1
-    elseif line ~= "FAILED" then print(line) end
+    elseif line == "PASSED" then passed, said = passed + 1, true
+    elseif line == "FAILED" then said = true
+    else print(line) end
   end
   running[i]:close()
+  if not said then print("DIED  " .. jobs[i]) end
+  start(i + AT_ONCE)
 end
 print(string.format("%d of %d parts passed. Most in a frame: %d lights, %d rings, %d wakes, %d puffs, %d marks, %d shards, %d lens flares; most in a call: %dk of 1000k instructions; at most %d KiB of memory",
-  passed, #parts, table.unpack(most)))
-os.exit(passed == #parts)
+  passed, #jobs, table.unpack(most)))
+os.exit(passed == #jobs)

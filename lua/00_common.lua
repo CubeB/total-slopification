@@ -2,8 +2,6 @@
 --
 -- A mod's scripts run in one Lua state, in name order, and a second Client.on for a name would replace the first. So each
 -- script gives its functions here with Slopify.on, and they are called in that order. This script is always on.
-if not (Fx and Fx.lights) then error("Total Slopification needs a btm whose client scripts have Fx and its batch calls", 0) end
-
 -- Collect garbage when the memory has grown by a fifth, not when it has doubled, and be quick about it: a huge battle holds nearly
 -- half of btm's 16 MiB.
 collectgarbage("incremental", 120, 400)
@@ -33,7 +31,7 @@ Slopify = {
 }
 local N = Slopify
 local left, top, right, bottom, ox, oy = 0, 0, 0, 0, 0, 0
-local hooks = {frame = {}, build = {}, build2 = {}, draw = {}, draw2 = {}, last = {}, drawscreen = {}, input = {}}
+local hooks = {frame = {}, build = {}, build2 = {}, draw = {}, draw2 = {}, last = {}, over = {}, drawscreen = {}, input = {}}
 local blastTick, firedTick
 local used = {}           -- [kind] = how many of the frame's things N.room has given
 local kept = {}           -- and how many N.keep keeps
@@ -41,8 +39,9 @@ local kept = {}           -- and how many N.keep keeps
 -- Registers a function for a callback. For "frame" and "draw" the name is that of an effect, which Slopify.off switches.
 --
 -- "frame" is for the work of a tick, and "build" for long lists: both run in btm's "frame" callback, which has an instruction
--- limit of its own. "draw" then only has to shift a list and hand it to Fx, which can be asked nowhere else. "build2" and "draw2" are
+-- limit of its own. "draw" then only has to shift a list and hand it to Paint, which can be asked nowhere else. "build2" and "draw2" are
 -- the same with another such limit, and come after those. "last" is a "draw" too, for what hands over the frame's queues.
+-- "over" is the last of all, for what goes on top of the units and of the unexplored map: words and marks.
 function N.on(hook, name, fn)
   local list = hooks[hook]
   list[#list + 1] = {name = name, fn = fn, failures = 0}
@@ -96,6 +95,7 @@ Client.on("frame", function()
   N.built = false
   local ui = UI.state()
   if not ui.covered then N.width, N.height = ui.viewW, ui.viewH end
+  if N.painted then N.moveCamera(ui) end
   if N.steps > 0 or first then call("frame") end
   if ui.covered then return end
   -- The view may still scroll before it is drawn. So lists are built for a little more than the view, and N.shift moves them when it did.
@@ -111,9 +111,11 @@ end)
 local function finish()
   call("draw2")
   call("last")
+  call("over")
 end
-Client.on("draw", function()
+local function start()
   local ui = UI.state()
+  N.view = ui
   if ui.covered then return end
   N.lights, N.flares, N.rings, N.flashes = 0, 0, 0, 0
   for kind in pairs(used) do used[kind] = 0 end
@@ -121,12 +123,38 @@ Client.on("draw", function()
   N.left, N.top, N.width, N.height = left, top, ui.viewW, ui.viewH
   N.placeBlasts()
   call("draw")
-  if not N.second then finish() end
+  return true
+end
+-- With Fx all is asked for in "draw". Without it what 03_paint.lua draws has to come in btm's own layers, so the effects ask in the first of
+-- them, the ground's, and each layer then draws its part. Three callbacks have three times the instructions, too.
+Client.on("drawground", function()
+  if not N.painted then return end
+  N.nextTurn()
+  N.forget()
+  if not start() then return end
+  call("draw2")
+  N.flush(1)
+end)
+Client.on("drawworld", function()
+  if not N.painted or N.view.covered then return end
+  call("last")
+  N.flush(2)
+end)
+Client.on("draw", function()
+  if N.painted then
+    local ui = UI.state()
+    if ui.covered then return end
+    N.flush(3)
+    call("over")
+    if N.sendShaders then N.sendShaders(ui) end       -- 04_shaders.lua
+  elseif start() and not N.second then
+    finish()
+  end
 end)
 -- A btm without the second pair of callbacks does all in the first.
 N.second = pcall(function()
   Client.on("frame2", function() if N.built then call("build2") end end)
-  Client.on("draw2", function() if not UI.state().covered then finish() end end)
+  Client.on("draw2", function() if not N.painted and not UI.state().covered then finish() end end)
 end)
 Client.on("drawscreen", function() call("drawscreen") end)
 Client.on("input", function(event) return call("input", event) end)
@@ -213,6 +241,7 @@ end
 -- its limit, all of it. For "draw" only.
 local MOST = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, cases = 1024, topples = 1024, hazes = 256, trails = 2048,
   gusts = 64, builds = 128}
+function N.most(limits) for kind, n in pairs(limits) do MOST[kind] = n end end
 -- `mine` is for the one that kept some with N.keep, called in every "build2": the others leave it so many.
 function N.keep(kind, n) kept[kind] = n end
 function N.room(kind, n, mine)
@@ -266,7 +295,7 @@ function N.ring(x, y, radius, width, strength)
 end
 
 -- Queues a light, in screen pixels, at height `h` of the map, from which the models around it are lit. 90_lights.lua dims
--- crowded ones and hands them to Fx. `weight` is for those of a beam, which
+-- crowded ones and hands them to Paint. `weight` is for those of a beam, which
 -- are never left out: how much one counts as crowding.
 function N.light(x, y, radius, r, g, b, h, weight)
   local n = N.lights

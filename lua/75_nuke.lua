@@ -4,7 +4,7 @@
 -- A cloud's puffs are worked out from its age alone, at places on the map. The view is from above, where a cap would hide its own
 -- stem: so the cloud is flat, only DEPTH as deep as it is wide, and stands up the screen, where a height shows as half of it.
 local N = Slopify
-if not Fx.puffs then return end
+if not Paint.puffs then return end
 
 local GIANT = 170         -- pixels: the size of an explosion's picture that makes a cloud; a commander's gets to 250
 local NEAR, SOON = 220, 45      -- a second one this near and this soon belongs to the first
@@ -381,7 +381,7 @@ local function shocks(c, x, y, age, s)
       local strong = Slop(26, 58) * (1 - t) ^ 1.4 * .72 ^ (k - 1)
       if N.visible(x, y, radius + 80) and strong > .3 then
         N.ring(x, y, radius, 40 + 70 * t, strong)
-        if Fx.gust and k <= 3 and N.room("gusts", 1) == 1 then Fx.gust(x, y, radius, 170, Slop(.8, 1.6) * (1 - t) ^ .7) end
+        if Paint.gust and k <= 3 and N.room("gusts", 1) == 1 then Paint.gust(x, y, radius, 170, Slop(.8, 1.6) * (1 - t) ^ .7) end
       end
     end
   end
@@ -392,7 +392,7 @@ N.on("draw2", "nuke", function()
   if made > 0 then
     N.shift(list, made, X, Y)
     local n = N.room("puffs", made, true)
-    if n > 0 then Fx.puffs(X, Y, H, Radius, Alpha, Red, Green, Blue, Seed, n) end
+    if n > 0 then Paint.puffs(X, Y, H, Radius, Alpha, Red, Green, Blue, Seed, n) end
     -- with less room than that, the next cloud is made of fewer: the ones left out here are its top
     allowed = n < made and math.max(60, n) or math.min(MAX_PUFFS, allowed + 5)
   end

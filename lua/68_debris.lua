@@ -38,7 +38,7 @@ end
 
 -- Throws a shard from a place of the map: the speed in pixels a tick, the size in pixels, heat from 0 to 1.
 function N.shard(x, z, h, vx, vz, vh, size, life, r, g, b, heat, smoky)
-  if not Fx.shards then return end
+  if not Paint.shards then return end
   local i = nextShard % MAX_SHARDS + 1
   nextShard = i
   if i > shardCount then shardCount = i end
@@ -80,7 +80,7 @@ local nextFlake, flakeCount = 0, 0
 -- Lets go a flake (ash, a leaf, confetti), which sways as it sinks by `fall` pixels a tick and lies where it lands, at the height of
 -- the ground (or the sea) that it began over.
 function N.flake(x, z, h, vx, vz, fall, size, life, r, g, b, heat)
-  if not Fx.shards then return end
+  if not Paint.shards then return end
   local i = nextFlake % MAX_FLAKES + 1
   nextFlake = i
   if i > flakeCount then flakeCount = i end
@@ -118,9 +118,9 @@ local function look(i)
   end
 end
 
--- The lists for Fx.shards and Fx.puffs. The shards that lie have one of their own, which isn't made in every tick; in the other are
+-- The lists for Paint.shards and Paint.puffs. The shards that lie have one of their own, which isn't made in every tick; in the other are
 -- those that fly, or that have come to lie since, and the flakes.
-local function columns() return {n = 0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}} end      -- as Fx.shards takes them
+local function columns() return {n = 0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}} end      -- as Paint.shards takes them
 local lying, flying = columns(), columns()
 local lain = {}           -- the places of those that lay when that list was made
 local puffs, DX, DY, DH, DR, DA, CR, CG, CB, DSeed = {n = 0}, {}, {}, {}, {}, {}, {}, {}, {}, {}
@@ -332,14 +332,14 @@ local function show(l)
   if l.n == 0 then return end
   N.shift(l, l.n, l[1], l[2])
   local n = N.room("shards", l.n)
-  if n > 0 then Fx.shards(l[1], l[2], l[3], l[4], l[5], l[6], l[7], l[8], l[9], l[10], l[11], n) end
+  if n > 0 then Paint.shards(l[1], l[2], l[3], l[4], l[5], l[6], l[7], l[8], l[9], l[10], l[11], n) end
 end
 
 N.on("draw", "debris", function()
   show(lying)
   show(flying)
-  if puffs.n > 0 and Fx.puffs then
+  if puffs.n > 0 and Paint.puffs then
     N.shift(puffs, puffs.n, DX, DY)
-    Fx.puffs(DX, DY, DH, DR, DA, CR, CG, CB, DSeed, N.room("puffs", puffs.n))
+    Paint.puffs(DX, DY, DH, DR, DA, CR, CG, CB, DSeed, N.room("puffs", puffs.n))
   end
 end)

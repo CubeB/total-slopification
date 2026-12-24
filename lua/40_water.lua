@@ -11,9 +11,9 @@ if Slopify.water then
     water.shallows = clear and Slop(.8, 1) or nil   -- how much of the coast is drawn as clear shallows, 0 to 1
     if clear == nil then                -- whether this btm has them
       water.shallows = .8
-      clear = pcall(Fx.water, water)
+      clear = pcall(Paint.water, water)
       if not clear then water.shallows = nil end
     end
-    Fx.water(water)
+    Paint.water(water)
   end)
 end

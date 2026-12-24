@@ -1,6 +1,6 @@
 -- Lens flares: at the muzzles of big guns, at both ends of lasers and lightning, on explosions, nukes and the D-gun's ball. Many
 -- and brief; the strongest are shown. Other scripts add theirs with Slopify.flare.
-if not Fx.flare then return end
+if not Paint.flare then return end
 
 local MOST = 64           -- in a frame
 local WIDE, COVERS = 250, .3          -- pixels: a flare that covers much of the view, and how much of its square is bright
@@ -98,6 +98,6 @@ Slopify.on("last", "lensflares", function()
   for i = 1, n do
     local l = math.min(63, math.floor(value[i]))
     if l == level then room = room - 1 end
-    if l > level or l == level and room >= 0 then Fx.flare(X[i], Y[i], Size[i], Size[i] > WIDE and Strong[i] * held or Strong[i], R[i], G[i], B[i]) end
+    if l > level or l == level and room >= 0 then Paint.flare(X[i], Y[i], Size[i], Size[i] > WIDE and Strong[i] * held or Strong[i], R[i], G[i], B[i]) end
   end
 end)

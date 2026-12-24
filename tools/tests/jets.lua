@@ -175,3 +175,138 @@ test("80 aircraft that turn, burn and die keep to the budget", function()
   end
   assert(before > 500, before)
 end)
+
+-- A made-up aircraft in the game's 3DO format: a hull with its nose at -z, 40 long and 10 wide, a plate for selecting it, and a wing as a piece of
+-- its own to one side. An `open` one has no belly.
+local function model(open)
+  local function fixed(...) local out = {} for i, v in ipairs {...} do out[i] = string.pack("<i4", math.floor(v * 65536)) end return table.concat(out) end
+  local out = {string.rep("\0", 104)}
+  local at = 104
+  local function put(bytes) out[#out + 1] = bytes at = at + #bytes return at - #bytes end
+  local names = {base = put("base\0"), wing = put("wing\0"), metal = put("metal3c\0"), logo = put("32xlogos\0")}
+  -- the hull: 8 corners, 6 faces that look out
+  local hull = put(fixed(-5, 0, -20, 5, 0, -20, 5, 0, 20, -5, 0, 20, -5, 6, -20, 5, 6, -20, 5, 6, 20, -5, 6, 20))
+  local faces = {{0, 1, 2, 3}, {4, 7, 6, 5}, {0, 4, 5, 1}, {1, 5, 6, 2}, {2, 6, 7, 3}, {3, 7, 4, 0}}
+  local function prims(list, texture, ground)
+    local lists = {}
+    for i, f in ipairs(list) do lists[i] = put(string.pack("<I2I2I2I2", f[1], f[2], f[3], f[4])) end
+    local first = at
+    for i in ipairs(list) do put(string.pack("<i4i4i4i4i4i4i4i4", 0, 4, 0, lists[i], i == ground and 0 or texture, 0, 0, 0)) end
+    return first
+  end
+  local hullPrims = prims({{0, 1, 2, 3}, table.unpack(faces, open and 2 or 1)}, names.metal, 1)
+  local wing = put(fixed(0, 0, 0, 20, 0, 0, 20, 0, 10, 0, 0, 10))
+  local wingPrims = prims({{0, 3, 2, 1}, {0, 1, 2, 3}}, names.logo)
+  local function piece(vertices, count, ground, x, y, z, name, vertexAt, primAt, below)
+    return string.pack("<i4i4i4i4", 1, vertices, count, ground) .. fixed(x, y, z) .. string.pack("<i4i4i4i4i4i4", name, 0, vertexAt, primAt, 0, below)
+  end
+  local bytes = piece(8, open and 6 or 7, 0, 0, 0, 0, names.base, hull, hullPrims, 52) .. piece(4, 2, -1, 5, 3, 0, names.wing, wing, wingPrims, 0)
+  return bytes .. table.concat(out):sub(105)
+end
+local function spinner(level, bytes)
+  return T.client({["73_jets"] = nil, ["72_drop"] = true, ["90_lights"] = nil}, function(env, c)
+    env.Client.file = function(path)
+      if path == "units/thing4.fbi" then return "[UNITINFO] { UnitName=THING4; ObjectName=Plane_X; }" end
+      if path == "objects3d/plane_x.3do" then return bytes end
+    end
+    local d = env.UnitDefs[4]
+    env.UnitDefs[4] = setmetatable({unitname = "THING4"}, {__index = d})
+  end)
+end
+
+test("a model is read with its pieces where they belong, without the plate for selecting it, and shows only its near side", function()
+  local c = spinner(0, model())
+  local N = c.env.Slopify
+  c.draw(1)
+  local m = N.model(4)
+  assert(m and m.n == 8 and not m.open, "faces: " .. tostring(m and m.n))
+  assert(m.wide == 40)
+  -- seen from above, nose to the right: the hull is longer than it is wide, and the nose is where the yaw says
+  local function box(yaw, pitch, roll)
+    c.frame.dots = nil
+    assert(N.drawModel(m, 500, 400, yaw, pitch, roll, 0, 0, nil))
+    N.sendModels()
+    local d = c.frame.dots
+    local left, right, top, bottom = 1e9, -1e9, 1e9, -1e9
+    for i = 1, #d[1] do left, right, top, bottom = math.min(left, d[1][i]), math.max(right, d[1][i]), math.min(top, d[2][i]), math.max(bottom, d[2][i]) end
+    return right - left, bottom - top, #d[1]
+  end
+  local wide, high, dots = box(0, 0, 0)
+  assert(wide >= 35 and wide <= 42 and high < 36, wide .. " x " .. high)
+  wide, high = box(math.pi / 2, 0, 0)
+  assert(high >= 35 and wide < 34, wide .. " x " .. high)
+  wide = box(0, math.pi / 2, 0)
+  assert(wide < 14, "nose down it is as wide as it is high")
+  local all = 0
+  for i = 1, m.n do all = all + #m[i][8] // 3 end
+  assert(dots < all * .7, "it shows its far side")
+end)
+
+test("a model without a belly shows its inside when it is turned over, not a hole", function()
+  local c = spinner(0, model(true))
+  local N = c.env.Slopify
+  c.draw(1)
+  local m = N.model(4)
+  assert(m and m.n == 7 and m.open)
+  assert(N.drawModel(m, 500, 400, 0, 0, math.pi, 0, 0, nil))
+  N.sendModels()
+  local d, there = c.frame.dots, {}
+  for i = 1, #d[1] do there[d[1][i] // 4 * 1000 + d[2][i] // 4] = true end
+  for x = 486, 510, 4 do assert(there[x // 4 * 1000 + 100], "a hole at " .. x) end
+end)
+
+test("one that is shot down spins as it falls, faster and faster, as its own model", function()
+  for level = 0, 100, 50 do
+    local c = spinner(level, model())
+    c.env.Slopify.setLevel(level)
+    local u = plane {x = 1500, h = 260}
+    c.boats = {u}
+    flyBy(c, u, 1, 30, 6, 0)
+    assert(not c.frame.dots, "drawn while btm still draws it")
+    c.boats, c.deaths = {}, {u}
+    local shapes, before, seen, down = 0, nil, 0, nil
+    for t = 31, 200 do
+      local f = c.draw(t)
+      c.deaths = {}
+      local d = f.dots
+      if d then
+        assert(not down, "it comes back")
+        seen = seen + 1
+        local key = #d[1] .. " " .. d[1][1] - d[1][#d[1]] .. " " .. d[2][1] - d[2][#d[1]]
+        if key ~= before then shapes = shapes + 1 end
+        before = key
+        assert(#d[1] == #d[2] and #d[1] == #d[3] and #d[1] < 3000)
+      elseif seen > 0 then
+        down = t
+      end
+    end
+    assert(seen > 25 and down and shapes > seen * .8, seen .. " frames, " .. shapes .. " shapes")
+  end
+end)
+
+test("one whose model is missing or broken falls as before, in plates", function()
+  for _, bytes in ipairs {"", "no model at all, but text that is long enough to be taken for the head of one of them", model():sub(1, 300), string.rep("\255", 4000)} do
+    local c = spinner(0, bytes)
+    local u = plane {x = 1500, h = 200}
+    c.boats = {u}
+    flyBy(c, u, 1, 30, 6, 0)
+    c.boats, c.deaths = {}, {u}
+    local f = c.draw(31)
+    f = c.draw(32)
+    assert(#f.shard >= 3 and not f.dots)
+  end
+end)
+
+test("a paused game's falling aircraft stands still", function()
+  local c = spinner(0, model())
+  local u = plane {x = 1500, h = 260}
+  c.boats = {u}
+  flyBy(c, u, 1, 30, 6, 0)
+  c.boats, c.deaths = {}, {u}
+  c.draw(31)
+  c.deaths = {}
+  c.draw(40)
+  local a = c.draw(40).dots
+  local b = c.draw(40).dots
+  for i = 1, #a[1] do assert(a[1][i] == b[1][i] and a[2][i] == b[2][i] and a[3][i] == b[3][i]) end
+end)

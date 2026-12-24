@@ -132,8 +132,10 @@ test("a storm of hits: few marks at 0, many at 100, seldom a sound, and it stays
   end
 end)
 
-test("without View.hits the script does nothing", function()
-  local c = kit.client({old = true})
-  for t = 1, 5 do c.draw(t) end
-  assert(not c.env.Slopify.works("hitmarkers"))
+-- What it makes of a fight there is in stock.lua.
+test("without View.hits the script still runs, and marks nothing while nothing is hit", function()
+  local c = kit.client({old = true}, setup)
+  assert(not c.env.View.hits)
+  for t = 1, 60 do c.draw(t) end
+  assert(c.env.Slopify.works("hitmarkers") and #c.marks == 0 and #c.words == 0)
 end)
