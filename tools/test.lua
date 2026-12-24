@@ -478,12 +478,9 @@ local function boat(t)
   return b
 end
 
-local function middles(f)      -- the strips' middles, in map positions, by key
+local function middles(f)      -- where the pieces begin, in map positions, by key; the bow's isn't on the boat's path
   local out = {}
-  for i = 1, #f.wake, 3 do
-    local w = f.wake[i]
-    out[#out + 1] = string.format("%.3f %.3f", w[1], w[2])
-  end
+  for _, w in ipairs(f.wake) do out[#out + 1] = string.format("%.3f %.3f", w[1], w[2]) end
   return out
 end
 
@@ -494,7 +491,7 @@ test("a trail stays on the map, and lives on after the boat stops or is gone", f
   c.draw(0)
   local east = function(o) o.x = o.x + 2 end
   local f1 = sail(c, 1, 100, b, east)
-  assert(#f1.wake > 20, #f1.wake)
+  assert(#f1.wake > 14, #f1.wake)       -- two ribbons of 8 and more pieces
   local before = middles(f1)
   local f2 = sail(c, 101, 120, b, function() end)
   local at = {}
@@ -505,17 +502,47 @@ test("a trail stays on the map, and lives on after the boat stops or is gone", f
   assert(#c.draw(400).wake == 0, "ends")
 end)
 
-test("the bow waves spread to both sides, strongest at the boat", function()
-  local c = only("50_wakes")
-  local b = boat()
-  c.boats = {b}
-  c.draw(0)
-  local f = sail(c, 1, 120, b, function(o) o.x = o.x + 2 end)
-  local n = #f.wake
-  local oldest, newest = math.abs(f.wake[2][2] - f.wake[3][2]), math.abs(f.wake[n - 1][4] - f.wake[n][4])
-  assert(oldest > newest * 2, "V: " .. oldest .. " " .. newest)
-  assert(f.wake[2][7] < f.wake[n - 1][8], "height")
-  assert(f.wake[2][5] > f.wake[n - 1][6], "half width")
+test("the V spreads and thins from the bow on, with churned water behind the stern", function()
+  local east = function(o) o.x = o.x + 2 end
+  for _, level in ipairs {0, 50, 100, 101} do
+    local c = only("50_wakes")
+    c.env.Slopify.setLevel(level)
+    local b = boat()
+    c.boats = {b}
+    c.draw(0)
+    local f = sail(c, 1, 120, b, east)
+    local arms, churn = {}, {}
+    for _, w in ipairs(f.wake) do table.insert(w[7] > 0 and arms or churn, w) end
+    assert(#arms == #churn + 1 and #churn > 5, #arms .. " " .. #churn)
+    -- one ribbon each, from the oldest to the boat; the arms' goes on to the bow and narrows there
+    for _, all in ipairs {arms, churn} do
+      for i = 2, #all do assert(all[i][1] == all[i - 1][3] and all[i][2] == all[i - 1][4], "a gap") end
+    end
+    local first, last, bow = arms[1], arms[#arms - 1], arms[#arms]
+    assert(first[5] > last[6] * 1.4, "V: " .. first[5] .. " " .. last[6])
+    assert(first[7] < last[8] and first[9] < last[10], "it thins")
+    assert(bow[6] < bow[5] / 3 and bow[3] > last[3] + 20, "the bow")
+    for i = 1, #churn do assert(churn[i][7] == 0 and churn[i][8] == 0 and churn[i][5] < arms[i][5]) end
+    assert(churn[1][9] < churn[#churn][10], "it fades")
+  end
+end)
+
+test("a wake is by the ship's size and speed, softer at 100 than it was to be, and none is there at rest", function()
+  local function foam(type, speed, level)
+    local c = only("50_wakes")
+    c.env.Slopify.setLevel(level or 50)
+    local b = boat {type = type}
+    c.boats = {b}
+    c.draw(0)
+    local f, most, width = sail(c, 1, 120, b, function(o) o.x = o.x + speed end), 0, 0
+    for _, w in ipairs(f.wake) do most, width = math.max(most, w[9], w[10]), math.max(width, w[5]) end
+    return most, width, #f.wake
+  end
+  local slow, fast = foam(1, .5), foam(1, 2)
+  assert(slow > 0 and slow < fast * .7, slow .. " " .. fast)
+  assert(foam(1, 1, 0) < foam(1, 1, 50) and foam(1, 1, 50) <= foam(1, 1, 100))
+  local _, _, none = foam(1, 0)
+  assert(none == 0)
 end)
 
 test("a boat that goes out of sight and comes back elsewhere draws no line between", function()
@@ -547,14 +574,23 @@ test("lava has no water and no wakes", function()
   end
 end)
 
-test("only boats leave a wake", function()
-  for type, wanted in ipairs {true, false, false, false, false, true} do
+test("only boats leave a wake, and hovercraft over water some spray", function()
+  for type, wanted in ipairs {true, false, true, false, false, true} do
     local c = only("50_wakes")
+    if type == 3 then c.env.Map.height = function() return 20 end end
     c.boats = {boat {type = type}}
     c.draw(0)
     local f = sail(c, 1, 60, c.boats[1], function(o) o.x = o.x + 2 end)
     assert((#f.wake > 0) == wanted, "type " .. type)
+    if type == 3 then
+      for _, w in ipairs(f.wake) do assert(w[7] == 0 and w[8] == 0, "a hovercraft has no V") end
+    end
   end
+  -- a hovercraft on land
+  local h = only("50_wakes")
+  h.boats = {boat {type = 3}}
+  h.draw(0)
+  assert(#sail(h, 1, 60, h.boats[1], function(o) o.x = o.x + 2 end).wake == 0)
   -- a submarine down deep
   local c = only("50_wakes")
   c.boats = {boat {type = 6, h = 15}}

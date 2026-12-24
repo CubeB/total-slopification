@@ -211,7 +211,7 @@ end
 
 -- Takes room for up to `n` more things of a kind in this frame, and says for how many there was: btm refuses a call that goes past
 -- its limit, all of it. For "draw" only.
-local MOST = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, topples = 1024, hazes = 256, trails = 2048,
+local MOST = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, cases = 1024, topples = 1024, hazes = 256, trails = 2048,
   gusts = 64, builds = 128}
 -- `mine` is for the one that kept some with N.keep, called in every "build2": the others leave it so many.
 function N.keep(kind, n) kept[kind] = n end
