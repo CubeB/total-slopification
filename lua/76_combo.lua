@@ -308,8 +308,8 @@ local function star(x, y, reach)
   Draw.fill(x - inner, y - inner, x + inner + 1, y + inner + 1, white)
 end
 
-local knocked                               -- the slam that has shaken the view
-local function drawWord(tick)
+-- The word's pictures, its age, its middle, and where it is once it has slammed. Nothing: none is shown.
+local function wordAt(tick)
   local age = tick - slammed
   local p = ready["combo_" .. word]
   if age < 0 or age >= STAYS or not (p and p.done) then return end
@@ -321,17 +321,49 @@ local function drawWord(tick)
     local dx, dy = N.inside(-w / 2 - 4, up - high, w / 2 + 4, up + high)
     middle, centre = middle + math.floor(dx + .5), centre + math.floor(dy + .5)
   end
-  if age < #SLAM then
-    local k = SLAM[age + 1]
-    Draw.image(p.images[age + 3], middle - w * k // 16, centre - h * k // 16)
-    return
-  end
   local x, y, since = middle - w // 2, centre - h // 2, age - #SLAM
+  if since > 0 and since < 14 and STAYS - age > LEAVES then
+    -- it goes on rattling
+    local by = math.max(0, Slop(-1, 7)) * (1 - since / 14)
+    x, y = x + math.floor((N.noise(tick, 401) - .5) * 2 * by + .5), y + math.floor((N.noise(tick, 402) - .5) * 2 * by + .5)
+  end
+  return p, age, middle, centre, x, y
+end
+
+-- The hard little star on the corner of the last letter, as on the title: its place and how strong it is.
+local function starAt(p, age, x, y)
+  local power, size = 1 - (age - #SLAM) / 22, scale / 8
+  if age <= #SLAM or STAYS - age <= LEAVES or power <= 0 then return end
+  return x + p.w - math.floor((word == WORDS and 76 or 56) * size), y + math.floor((word == WORDS and 42 or 16) * size), power
+end
+
+-- What a word does to the view: asked before the word is drawn, as the frame's flares are handed over by then.
+local knocked                               -- the slam that has shaken the view
+local function wordHits(tick)
+  local p, age, _, _, x, y = wordAt(tick)
+  if not p or age < #SLAM then return end
   if knocked ~= slammed then
     -- a spasm of the view, in 60_shake.lua, which sees to it that there aren't too many
     knocked = slammed
     if N.knock then N.knock((2 + word) * Slop(.6, 2.6)) end
   end
+  -- a flare that peeps over the star: btm shows none behind what is drawn here
+  local fx, fy, power = starAt(p, age, x, y)
+  if fx then
+    N.flare(fx + 6, fy - math.floor(24 * scale / 8) - 5, Slop(210, 380) * (.7 + .09 * word), (1.5 + .3 * word) * power, .8, .9, 1)
+  end
+end
+
+local function drawWord(tick)
+  local p, age, middle, centre, x, y = wordAt(tick)
+  if not p then return end
+  local w, h, size = p.w, p.h, scale / 8
+  if age < #SLAM then
+    local k = SLAM[age + 1]
+    Draw.image(p.images[age + 3], middle - w * k // 16, centre - h * k // 16)
+    return
+  end
+  local since = age - #SLAM
   if since == 0 then
     -- it hits: the whole word shines for a tick
     Draw.image(p.images[2], x, y)
@@ -343,11 +375,6 @@ local function drawWord(tick)
     part(p.images[2], x, y, x, centre - half, x + w, centre + half)
     Draw.clip()
     return
-  end
-  if since < 14 then
-    -- it goes on rattling
-    local by = math.max(0, Slop(-1, 7)) * (1 - since / 14)
-    x, y = x + math.floor((N.noise(tick, 401) - .5) * 2 * by + .5), y + math.floor((N.noise(tick, 402) - .5) * 2 * by + .5)
   end
   if N.power > .6 and since < 8 then
     -- and leaves echoes of itself above and below
@@ -369,14 +396,8 @@ local function drawWord(tick)
       wavy(p.images[2], x, y, w, high, tick, at, at + wide)
     end
   end
-  -- a hard little star on the corner of the last letter, as on the title, and a flare that peeps over it: btm shows none behind
-  -- what is drawn here
-  local power = 1 - since / 22
-  if power > 0 then
-    local fx, fy = x + w - math.floor((word == WORDS and 76 or 56) * size), y + math.floor((word == WORDS and 42 or 16) * size)
-    N.flare(fx + 6, fy - math.floor(24 * size) - 5, Slop(210, 380) * (.7 + .09 * word), (1.5 + .3 * word) * power, .8, .9, 1)
-    star(fx, fy, math.floor((9 + 3 * word) * size * power) + 1)
-  end
+  local fx, fy, power = starAt(p, age, x, y)
+  if fx then star(fx, fy, math.floor((9 + 3 * word) * size * power) + 1) end
 end
 
 local function drawCount(tick)
@@ -431,10 +452,19 @@ local function drawPhrase(tick)
   Draw.clip()
 end
 
-N.on("over", "combo", function()
+local function measure()
   tall = N.height
   x0, y0 = math.floor(N.left), math.floor(N.top)
   x1, y1 = x0 + math.floor(N.width), y0 + math.floor(tall)
+end
+
+N.on("draw", "combo", function()
+  measure()
+  if word then wordHits(N.tick) end
+end)
+
+N.on("over", "combo", function()
+  measure()
   drawCount(N.tick)
   if word then drawWord(N.tick) end
   if shoutAt then drawPhrase(N.tick) end
