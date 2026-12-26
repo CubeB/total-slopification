@@ -165,8 +165,11 @@ end
 test("shaders: the water's steps draw where the view has water or a coast, and not at all where it has none", function()
   local shore = 1500
   local c = client(function(env)
-    env.Map.size = function() return 4096, 4096, 75 end
-    env.Map.height = function(x) return x < shore and 20 or 100 end
+    env.Map.size = function() return 400, 180, 75 end        -- cells: 6400 by 2880 pixels, with a lake in the last columns too
+    env.Map.height = function(x, z)
+      assert(x >= 0 and z >= 0 and x < 6400 and z < 2880, "past the map's edge")
+      return (x < shore or x >= 6300) and 20 or 100
+    end
   end)
   for _, name in ipairs {"nature", "glow", "shadows"} do c.env.Slopify.off[name] = true end
   c.camera = {1200, 1000}
@@ -185,6 +188,9 @@ test("shaders: the water's steps draw where the view has water or a coast, and n
   c.draw(101) c.draw(102)
   for _, name in ipairs {"web", "surf", "waves", "caustics", "around"} do assert(not c.sent[name .. ".wgsl"], name) end
   assert(c.sent["water.wgsl"], "the other steps draw on what it gives")
+  c.camera = {6400 - (c.width - 128), 1000}
+  c.draw(103) c.draw(104)
+  assert(c.sent["caustics.wgsl"], "the water at the map's far side is missing")
 end)
 
 test("shaders: an explosion's light has the place and the size of the game's own by its age, and a splash has none", function()

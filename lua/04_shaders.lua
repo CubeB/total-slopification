@@ -565,10 +565,9 @@ local WET_ROWS = 8                    -- of the map's cells looked at in a frame
 local wetBlocks, wetWide, wetHigh, wetRow = {}, 0, 0, 0
 
 local function lookForWater()
-  local w, h = Map.size()
-  local cells, rows = w // 16, h // 16
+  local cells, rows = Map.size()
   if wetRow >= rows then return true end
-  wetWide, wetHigh = w // BLOCK + 1, h // BLOCK + 1
+  wetWide, wetHigh = cells * 16 // BLOCK + 1, rows * 16 // BLOCK + 1
   local height, sea = Map.height, N.sea
   for row = wetRow, min(rows, wetRow + WET_ROWS) - 1 do
     for i = 0, wetWide - 1 do
