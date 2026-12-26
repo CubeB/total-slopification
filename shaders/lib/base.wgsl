@@ -1,0 +1,34 @@
+// Places and sizes are in pixels of the world, from the view's corner. The picture may be finer: `fine()` of its pixels to one of the
+// world's, each way; whole numbers are its own pixels.
+const TAU = 6.2831853;
+
+fn fine() -> i32 { return i32(btm_view.scale); }
+
+fn px(at: vec2<f32>) -> vec2<i32> { return vec2<i32>(floor(at * btm_view.scale)); }
+
+fn mid(p: vec2<i32>) -> vec2<f32> { return (vec2<f32>(p) + 0.5) / btm_view.scale; }
+
+// The pixel of the map's picture at a place.
+fn map_at(at: vec2<f32>) -> vec2<f32> { return btm_view.camera + at; }
+
+fn held_in(at: vec2<f32>) -> vec2<f32> { return clamp(at, vec2<f32>(0.5), btm_view.size - 0.5); }
+
+// The corners of a rectangle's two triangles, from -1 to 1.
+fn side(i: i32) -> vec2<f32> {
+    let k = array<i32, 6>(0, 1, 2, 2, 1, 3)[i % 6];
+    return vec2<f32>(f32(k & 1), f32(k >> 1u)) * 2.0 - 1.0;
+}
+
+const NOWHERE = vec2<f32>(4.0e6, 4.0e6);
+
+fn top_of(c: vec3<f32>) -> f32 { return max(c.r, max(c.g, c.b)); }
+
+fn luma(c: vec3<f32>) -> f32 { return dot(c, vec3<f32>(0.299, 0.587, 0.114)); }
+
+fn bump(x: f32, w: f32) -> f32 { return exp(-x * x / (w * w)); }
+
+// Under the gray of the fog of war an effect is faint and gray.
+fn dimmed(c: vec3<f32>, seen: u32) -> vec3<f32> {
+    if (seen == 1u) { return mix(c, vec3<f32>(luma(c)), 0.8) * 0.25; }
+    return c;
+}

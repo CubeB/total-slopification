@@ -21,7 +21,7 @@ local CROWD = 45          -- and with more than this, one line from the tail ins
 local HURT = .4           -- the part of its health below which an aircraft burns
 local LOST = 90           -- pixels in a tick that are no way flown
 local HIGH = 24           -- pixels over the ground from which one that is shot down still falls
-local GRAVITY = .085
+local GRAVITY, SLOWER = .11, .085           -- on plates, and on a whole aircraft, which is to be seen as it turns
 local SPIN, SPINS, FASTEST = .09, .006, .36         -- radians a tick that one which falls turns at first, how much that grows a tick, and at most
 local DIVE, NOSE = .75, .022                        -- how far its nose goes down, and how fast
 local BROAD = 40          -- pixels: a wider one turns flat, like a leaf; of the others half do, and half roll around their length
@@ -172,10 +172,12 @@ local function shotDown(u)
   local j, ground = jets[u.id], N.ground(u.x // 1, u.z // 1)
   if not j or not ground or u.y - max(ground, N.sea) < HIGH or #falling == MAX_FALLING then return end
   local way = j.way or rnd(0, 2 * pi)
-  local flat = j.wide > BROAD or math.random() < .5
+  -- by the mod's shaders it is plates that are lit, as dots would not be
+  local model = not N.shaded() and N.model and N.model(u.type)
+  local flat = model and (j.wide > BROAD or math.random() < .5)
   falling[#falling + 1] = {x = u.x, z = u.z, h = u.y, way = way, speed = max(2.5, min(7, j.speed)), vh = rnd(.6, 1.6),
     turn = rnd(.02, .05), side = math.random() < .5 and -1 or 1, wide = max(10, min(60, j.wide)), seed = math.random(1, 1000),
-    model = N.model and N.model(u.type), owner = u.owner, flat = flat, yaw = way, pitch = 0, roll = 0, spin = SPIN, age = 0}
+    model = model, owner = u.owner, flat = flat, yaw = way, pitch = 0, roll = 0, spin = SPIN, age = 0}
 end
 
 local function crash(f, h, wet)
@@ -195,7 +197,7 @@ end
 
 -- Whether it is down.
 local function fall(f, tick)
-  f.vh = max(-5, f.vh - GRAVITY)
+  f.vh = max(-5, f.vh - (f.model and SLOWER or GRAVITY))
   f.turn = min(.2, f.turn + .0022)                               -- the spiral gets tighter
   f.speed = f.speed * .99
   f.way = f.way + f.turn * f.side

@@ -154,17 +154,64 @@ function stock(env, c, off)
     end,
     clip = function() end,
   }
+  -- looks of units and features (specs/client-lua.md, section 4.19)
+  if off.looks then
+    local FIELDS = {x = 4096, y = 4096, up = 4096, lean = 1e6, toward = 1e6, bendX = 4096, bendY = 4096}
+    for _, k in ipairs {"red", "green", "blue", "tint", "shade", "alpha", "shadow", "solid", "split", "aboveRed", "aboveGreen", "aboveBlue", "aboveTint", "aboveShade",
+      "aboveAlpha"} do FIELDS[k] = 1 end
+    c.looks, c.given, c.looking = {}, {}, off.looks
+    local function give(ids, more, columns)
+      count("looks", 1 + #ids)
+      assert(not more or #more == #ids)
+      for k, v in pairs(columns) do
+        local most = FIELDS[k] or error("no field " .. tostring(k))
+        for i = 1, #ids do
+          local own = type(v) == "table" and v[i] or v
+          finite(own)
+          assert(math.abs(own) <= most and (most > 1 or own >= 0), k .. " is out of its range")
+          local id = more and ids[i] .. "," .. more[i] or ids[i]
+          c.given[id] = c.given[id] or {}
+          c.given[id][k] = own
+        end
+      end
+    end
+    env.Look = {
+      unit = function(id, fields) give({id}, nil, fields) end,
+      feature = function(cx, cz, fields) give({cx}, {cz}, fields) end,
+      units = function(ids, columns) give(ids, nil, columns) end,
+      features = function(cxs, czs, columns) give(cxs, czs, columns) end,
+      shadows = function(on) c.given.shadows = on end,
+      state = function() return c.looking end,
+    }
+  end
   if not off.shaders then return end
-  -- with mods' shaders (draft: specs/client-lua.md, section 4.16)
-  c.states, c.sent, c.pending = {}, {}, {}
-  for _, name in ipairs {"land.wgsl", "light.wgsl", "smoke.wgsl", "warp.wgsl", "lens.wgsl"} do c.states[name] = "on" end
+  -- with the mod's own shaders and pictures (section 4.16, version 1.3): an effect takes 256 values, shapes 65536 and as many shapes
+  c.states, c.sent, c.pending, c.pictures, c.asked, c.shapes, c.effects = {}, {}, {}, {}, {}, {}, {}
+  local f = assert(io.open("shaders/steps.json", "rb"))
+  local json = f:read("a")
+  f:close()
+  local at = json:find('"steps"', 1, true)
+  for name in json:sub(1, at):gmatch('"name": "([^"]+)"') do c.pictures[name] = 1 end
+  for step in json:sub(at):gmatch('{"name": [^\n]+}') do
+    local name = step:match('"name": "([^"]+)"')
+    local w = assert(io.open("shaders/" .. (step:match('"of": "([^"]+)"') or name) .. ".wgsl", "rb"))
+    c.states[name .. ".wgsl"], c.effects[name .. ".wgsl"] = "on", w:read("a"):find("fn effect(", 1, true) and true or false
+    w:close()
+  end
   env.Shader = {
-    state = function(name) return c.states[name] or error("the mod has no shader " .. tostring(name)) end,
-    send = function(name, bytes)
+    version = function() return 3 end,
+    time = function() return c.took end,
+    made = function(name) return c.pictures[name] or error("the mod has no picture " .. tostring(name)) end,
+    state = function(name)
+      c.asked[name] = true
+      return c.states[name] or error("the mod has no shader " .. tostring(name))
+    end,
+    send = function(name, bytes, shapes)
       assert(c.states[name], "the mod has no shader " .. tostring(name))
-      assert(#bytes % 16 == 0 and #bytes <= 4096, "a shader takes up to 256 times 16 bytes: four 32-bit floats each")
-      c.pending[name] = bytes
-      count("numbers", 1 + #bytes // 16)
+      assert(#bytes % 16 == 0 and #bytes <= (c.effects[name] and 4096 or 1048576), "too many values for " .. name)
+      assert(math.type(shapes) == "integer" and shapes >= 0 and shapes <= 65536)
+      c.pending[name], c.shapes[name] = bytes, shapes
+      count("numbers", 1 + #bytes // 16 + shapes)
     end,
   }
 end
@@ -427,7 +474,8 @@ local function client(off, setup)
     prepare("deaths", c.deaths, {id = "id", type = "type", owner = "owner", x = "x", y = "h", z = "z", byMe = not off.old and "byMe" or nil})
     prepare("hits", c.hits, {x = "x", y = "h", z = "z", target = "target", type = "type", weapon = "weapon", damage = "damage", kill = "kill"})
     c.deaths, c.hits = {}, {}
-    prepare("features", c.features, {type = "type", cx = "cx", cz = "cz", x = "x", y = "h", z = "z"})
+    for _, f in ipairs(c.features) do if f.seen == nil then f.seen = true end end
+    prepare("features", c.features, {type = "type", cx = "cx", cz = "cz", x = "x", y = "h", z = "z", seen = "seen"})
     limited("frame", c.callbacks.frame)
     if c.callbacks.frame2 then limited("frame2", c.callbacks.frame2) end
     camera = at or c.camera or {1000, 1000}            -- btm scrolls the view between the two
@@ -443,6 +491,7 @@ local function client(off, setup)
     if c.callbacks.draw2 then limited("draw2", c.callbacks.draw2) end
     c.firings = firedInFrame
     if c.pending then c.sent, c.pending = c.pending, {} end       -- they count for one frame
+    if c.given then c.looks, c.given = c.given, {} end
     assert(firedInFrame < (off.stock and 4000 or MOST_FIRINGS), "too many instructions in a frame")
     check(c.frame, not c.bare)
     -- an effect's error is caught by the scripts themselves, and logged

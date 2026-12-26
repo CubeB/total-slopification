@@ -6,8 +6,8 @@ mod.json holds the manifest's name, version, requires and settings. Every lua/*.
 order, and every file under data/ an unsynced data file at the same path in the game's namespace (data/objects3d/armcom.3do
 replaces objects3d/armcom.3do). "when" in mod.json maps a script's or data file's path to the setting that switches it.
 
-With --shaders the mod has shaders/*.wgsl too, for a btm that runs mods' shaders (--gpu-renderer --mod-shaders). An older btm refuses a
-mod that has any, so without it the mod is packed for every btm, and draws all with its painter.
+With --shaders the mod has the steps of shaders/steps.json too, for a btm that runs mods' shaders with pictures of their own (--gpu-renderer
+--mod-shaders). An older btm refuses a mod that has any, so without it the mod is packed for every btm, and draws all with its painter.
 
 The main menu's picture is made from the player's own copy of the game (tools/menu.py): --game, else $TA_DIR, else Steam's folder.
 Without the game, or Pillow and numpy, the mod is packed without it.
@@ -18,7 +18,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import menu  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SHADERS = ["land.wgsl", "light.wgsl", "smoke.wgsl", "warp.wgsl", "lens.wgsl"]
+SHADERS = ROOT / "shaders"
 
 
 def default_store():
@@ -41,6 +41,28 @@ def menu_picture(game):
     if data is None:
         print(f"packed without the main menu's lettering: {why}", file=sys.stderr)
     return data
+
+
+def shader_steps():
+    """The pictures of the shaders, and each step's name, text and keys, in the order in which they run.
+
+    A step's text is the pieces of shaders/lib that it "uses", after the base, and its own file: the one "of" its name, or its own name.
+    "reads" are the pictures it reads. Its file has the place of each as R_ and the picture's name, or the name before a "=". "with" are
+    numbers that make several steps of one file."""
+    text = lambda path: path.read_text("utf-8")
+    table = json.loads(text(SHADERS / "steps.json"))
+    steps = []
+    for step in table["steps"]:
+        reads = [r.split("=") for r in step.get("reads", "").split()]
+        numbers = {f"R_{role[0]}": k for k, role in enumerate(reads)} | step.get("with", {})
+        pieces = ["".join(f"const {name}: i32 = {k};\n" for name, k in numbers.items())]
+        pieces += [text(SHADERS / "lib" / f"{piece}.wgsl") for piece in ["base", *step["uses"].split()]]
+        pieces.append(text(SHADERS / f"{step.get('of', step['name'])}.wgsl"))
+        keys = {k: step[k] for k in ("into", "blend", "corners") if k in step}
+        if reads:
+            keys["reads"] = [r[-1] for r in reads]
+        steps.append((f"{step['name']}.wgsl", "\n".join(pieces).encode(), keys))
+    return table["pictures"], steps
 
 
 def put(store, data):
@@ -69,10 +91,9 @@ def main():
         parts.append(("lua/" + f.name, {"kind": "lua", "name": f.name, "digest": put(store, f.read_bytes().replace(b"\r\n", b"\n"))}))
     if args.shaders:
         manifest["requires"]["shaders"] = 1
-        # in the order in which they run, each on the last one's picture
-        for name in SHADERS:
-            text = (ROOT / "shaders" / name).read_bytes().replace(b"\r\n", b"\n")
-            parts.append(("shaders/" + name, {"kind": "shader", "name": name, "digest": put(store, text)}))
+        manifest["pictures"], steps = shader_steps()
+        for name, text, keys in steps:
+            parts.append(("shaders/" + name, {"kind": "shader", "name": name, "digest": put(store, text), **keys}))
     data = ROOT / "data"
     for f in sorted(p for p in data.rglob("*") if p.is_file() and not p.name.startswith(".")):
         path = f.relative_to(data).as_posix()

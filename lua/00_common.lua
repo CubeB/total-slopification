@@ -47,6 +47,9 @@ function N.on(hook, name, fn)
   list[#list + 1] = {name = name, fn = fn, failures = 0}
 end
 
+-- Whether the frame is drawn by the mod's shaders, and not by the painter's dots: 04_shaders.lua says when.
+function N.shaded() return false end
+
 -- Whether an effect's script is loaded and hasn't failed.
 function N.works(name)
   local loaded = false

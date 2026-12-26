@@ -83,11 +83,12 @@ Slopify.on("last", "lights", function()
   local small = layers > LAYERS and (LAYERS / layers) ^ .5 or 1
   -- and the large ones together don't flash too often
   -- (one that grows past that size mustn't jump, so it comes to count bit by bit)
-  local from, sum = WIDE / small * NARROW, 0
+  local hard = Slopify.shaded()         -- all or nothing with the shaders: so it was made for them
+  local from, sum = WIDE / small * (hard and 1 or NARROW), 0
   local over = 2 * (WIDE / small - from)
   for i = 1, shown do
     local radius = radii[i]
-    local part = radius > from and min(1, (radius - from) / over) or 0
+    local part = radius > from and (hard and 1 or min(1, (radius - from) / over)) or 0
     larges[i] = part
     sum = sum + part * peaks[i] * radius * radius
   end

@@ -1,86 +1,76 @@
--- With a btm that runs the mod's shaders: what they are sent must say what the effects asked for, and the painter must do the part of any that
--- doesn't run.
+-- With a btm that runs the mod's shaders: what the steps are sent must say what the effects asked for, and the painter must do all of it when
+-- one of them doesn't run.
 local kit = ...
 local test, long = kit.test, kit.long
-local NAMES = {"land.wgsl", "light.wgsl", "smoke.wgsl", "warp.wgsl", "lens.wgsl"}
 
-local function client(setup)
-  return kit.client({stock = true, old = true, shaders = true}, setup)
+local function client(setup, looks)
+  return kit.client({stock = true, old = true, shaders = true, looks = looks}, setup)
 end
 local function numbers(bytes)
   local out = {}
   for i = 1, #(bytes or "") // 4 do out[i] = string.unpack("<f", bytes, i * 4 - 3) end
   return out
 end
-local function two(v) v = math.tointeger(v) return v >> 12, v & 4095 end
--- The things of a tiled shader: each with its four numbers, and the tiles that name it.
-local function things(bytes)
-  local v = numbers(bytes)
-  local n, across, down = math.tointeger(v[1] or 0), math.tointeger(v[2] or 0), math.tointeger(v[3] or 0)
-  local out = {across = across, down = down, strength = v[4]}
-  for i = 1, n do
-    local k = 4 + across * down * 8 + (i - 1) * 4
-    out[i] = {v[k + 1], v[k + 2], v[k + 3], v[k + 4], tiles = {}}
-  end
-  for tile = 0, across * down - 1 do
-    for word = 0, 7 do
-      local bits = math.tointeger(v[5 + tile * 8 + word] or 0)
-      assert(bits < 1 << 24)
-      for b = 0, 23 do
-        if bits >> b & 1 == 1 then out[word * 24 + b + 1].tiles[tile] = true end
-      end
+local function step(c, name) return c.sent[name .. ".wgsl"] and numbers(c.sent[name .. ".wgsl"]), c.shapes[name .. ".wgsl"] end
+-- What a list of columns says: a row for each thing, with its call's number last.
+local function rows(v, columns)
+  local out = {x = v[1], y = v[2]}
+  for call = 1, v[3] do
+    local first, n, start, number = v[call * 4 + 1], v[call * 4 + 2], v[call * 4 + 3], v[call * 4 + 4]
+    assert(first == #out)
+    local long = (n + 3) // 4 * 4
+    for i = 1, n do
+      local row = {}
+      for k = 1, columns do row[k] = v[start * 4 + (k - 1) * long + i] end
+      row[columns + 1] = number
+      out[#out + 1] = row
     end
   end
   return out
 end
+local function near(a, b) return math.abs(a - b) < 1e-4 end
 -- What a script asks Paint for in a frame's "draw2".
 local function asks(c, fn) c.env.Slopify.on("draw2", "test", fn) end
-local function quiet(c) for _, name in ipairs {"water", "nature", "glow"} do c.env.Slopify.off[name] = true end end
+local function quiet(c) for _, name in ipairs {"water", "nature", "glow", "shadows"} do c.env.Slopify.off[name] = true end end
+local function painted(c)
+  for k in pairs(c.kinds) do if k:find("/images") or k:find("/circle") or k:find("/dots") then return k end end
+end
 
-test("shaders: a light goes to the shader with its place, height, reach and colour, and to the tiles it reaches", function()
+test("shaders: the steps are those that the mod is packed with", function()
   local c = client()
-  quiet(c)
-  local N = c.env.Slopify
-  asks(c, function() N.light(128 + 100, 32 + 50, 40, 1, .5, .25, 90) N.lightRow(128 + 300, 32 + 200, 80, 60, -30, 0, 6, 45, .5, 0, 0, 1, 1, 1, 1) end)
   c.draw(1) c.draw(2)
-  local l = things(c.sent["light.wgsl"])
-  assert(#l == 2, #l)
-  local beam, light = l[1], l[2]
-  local x, y = two(light[1])
-  assert(x - 128 == 100 and y - 128 == 50 and math.tointeger(light[2]) == 90 << 10 | 40)
-  local rgb = math.tointeger(light[3])
-  assert(rgb >> 16 == 64 and rgb >> 8 & 255 == 32 and rgb & 255 == 16)
-  x, y = two(beam[1])
-  local dx, dy = two(beam[4])
-  assert(x - 128 == 300 and y - 128 == 200 and dx - 2048 == 60 and dy - 2048 == -30)
-  -- every tile that a light's circle touches knows it
-  local w, h = (c.width - 128) / l.across, (c.height - 64) / l.down
-  for tile = 0, l.across * l.down - 1 do
-    local left, top = tile % l.across * w, tile // l.across * h
-    local fx, fy = math.max(left, math.min(left + w, 100)) - 100, math.max(top, math.min(top + h, 50)) - 50
-    if fx * fx + fy * fy < 40 * 40 then assert(light.tiles[tile], "a tile misses a light") end
-  end
-  assert(not c.kinds["drawworld/images"], "the painter drew it too")
+  for name in pairs(c.states) do assert(c.asked[name], name .. " is packed and not asked after") end
 end)
 
-test("shaders: smoke has its place, size and thickness, the strongest when there is too much", function()
+test("shaders: a light goes to its step with its place, height, reach and colour, the strongest first", function()
+  local c = client()
+  quiet(c)
+  asks(c, function() c.env.Paint.lights({128 + 300, 128 + 100}, {32 + 200, 32 + 50}, {40, 40}, {.5, 1}, {.2, .5}, {.1, .25}, {6, 90}, 2) end)
+  c.draw(1) c.draw(2)
+  local v, n = step(c, "lights")
+  assert(n == 2)
+  for i, want in ipairs {100, 50, 90, 40, 1, .5, .25, 0, 300, 200, 6, 40, .5, .2, .1, 0} do assert(near(v[i], want), i .. ": " .. v[i]) end
+  assert(not c.sent["lit.wgsl"] and not painted(c), "the painter drew it too")
+end)
+
+test("shaders: smoke has its place, height, size and thickness", function()
   local c = client()
   quiet(c)
   asks(c, function()
     local x, r = {}, {}
     for i = 1, 300 do x[i], r[i] = 200 + i, i <= 192 and 40 or 8 end
     c.env.Paint.puffs(x, 200, 77, r, .5, .6, .5, .4, 3, 300)
+    c.env.Paint.puffs({500}, {210}, {5}, {9}, {.25}, {1}, {1}, {1}, {4}, 1)
   end)
   c.draw(1) c.draw(2)
-  local l = things(c.sent["smoke.wgsl"])
-  assert(#l == 192)
-  for i = 1, 192 do
-    local how = math.tointeger(l[i][2])
-    assert(two(l[i][1]) - 128 == 200 + i - 128 and how >> 14 == 40 and how >> 8 & 63 == 32 and l[i][4] == 77 and next(l[i].tiles))
-  end
+  local v, n = step(c, "puffs")
+  local l = rows(v, 9)
+  assert(n == 301 and #l == 301 and l.x == 128 and l.y == 32)
+  for i = 1, 300 do assert(l[i][1] == 200 + i and l[i][2] == 200 and l[i][3] == 77 and l[i][4] == (i <= 192 and 40 or 8) and l[i][5] == .5) end
+  assert(l[301][1] == 500 and l[301][4] == 9 and l[301][5] == .25)
 end)
 
-test("shaders: rings, hot air and the shake go to one shader, and the camera stays", function()
+test("shaders: rings and the shake have steps of their own, and the camera stays", function()
   local c = client()
   quiet(c)
   c.camera = {1000, 1000}
@@ -91,70 +81,119 @@ test("shaders: rings, hot air and the shake go to one shader, and the camera sta
     P.shake(6, -4, .02)
   end)
   c.draw(1) c.draw(2) c.draw(3)
-  local l, v = things(c.sent["warp.wgsl"]), numbers(c.sent["warp.wgsl"])
-  assert(#l == 2 and v[#v - 3] == 6 and v[#v - 2] == -4 and math.abs(v[#v - 1] - .02) < 1e-6)
-  assert(l[1][1] == 100 and l[1][2] == 100 and l[1][3] == 90 << 12 | 30 and l[1][4] == 7 and l[1].tiles[0])
-  assert(l[2][1] == 200 and l[2][2] == 200 and l[2][3] == 50 << 12 and l[2][4] == 1.5 and next(l[2].tiles))
-  assert(#c.moves == 0 and not c.kinds["drawworld/circle"])
+  local v, n = step(c, "rings")
+  assert(n == 1 and v[1] == 100 and v[2] == 100 and v[3] == 90 and v[4] == 30 and v[5] == 7)
+  v, n = step(c, "heat")
+  local l = rows(v, 5)
+  assert(n == 1 and l[1][1] == 328 and l[1][3] == 80 and l[1][5] == 1.5)
+  v = step(c, "shake")
+  -- it is made larger by as much as it takes to hide the edges
+  local part = math.sqrt(v[1] ^ 2 + v[2] ^ 2)
+  assert(part < 1 and part > .9 and near(math.atan(v[2], v[1]), .02) and v[3] == (c.width - 128) / 2 + 6 and v[4] == (c.height - 64) / 2 - 4)
+  assert(#c.moves == 0, "the camera moved")
+  assert(not painted(c), painted(c))
 end)
 
-test("shaders: a ring is in every tile that its band crosses, and not in those inside it", function()
+test("shaders: marks and stains go to different steps, and craters to the light too", function()
   local c = client()
   quiet(c)
-  asks(c, function() c.env.Paint.ring(128 + 900, 32 + 500, 460, 20, 7) end)
-  c.draw(1) c.draw(2)
-  local l = things(c.sent["warp.wgsl"])
-  local w, h = (c.width - 128) / l.across, (c.height - 64) / l.down
-  local inside = 0
-  for tile = 0, l.across * l.down - 1 do
-    local hit = false
-    for y = 0, h - 1, 4 do
-      for x = 0, w - 1, 4 do
-        local dx, dy = tile % l.across * w + x - 900, tile // l.across * h + y - 500
-        if math.abs(math.sqrt(dx * dx + dy * dy) - 460) < 20 then hit = true end
-      end
-    end
-    if hit then assert(l[1].tiles[tile], "a tile misses the ring") elseif not l[1].tiles[tile] then inside = inside + 1 end
-  end
-  assert(inside > 0)
-end)
-
-test("shaders: water, wind, flares and a flash are sent, and nothing when there is nothing", function()
-  local c = client()
-  for _, name in ipairs {"nature", "glow"} do c.env.Slopify.off[name] = true end
-  c.draw(1) c.draw(2)
-  local v = numbers(c.sent["land.wgsl"])
-  assert(#v == 8 and v[1] > 0 and v[2] > 0 and v[5] == 0 and v[8] == 0)
-  for _, name in ipairs {"light.wgsl", "smoke.wgsl", "warp.wgsl", "lens.wgsl"} do assert(not c.sent[name], name) end
   local P = c.env.Paint
   asks(c, function()
-    P.flare(228, 132, 80, 1, 1, .5, .25)
-    P.grade {flash = {1, .9, .8, .5}}
-    P.wind(1.5, 0)
-    P.gust(328, 132, 500, 200, 2)
+    P.marks("tread", {200}, {200}, {210}, {200}, {4}, {.5}, {.6}, 1)
+    P.mark("crater", 300, 300, 0, 0, 20, 0, .8)
+    P.mark("scorch", 400, 300, 0, 0, 30, 0, .7)
+    c.env.Slopify.light(300, 300, 60, 1, 1, 1, 20)
   end)
-  c.draw(3)
-  v = numbers(c.sent["lens.wgsl"])
-  assert(#v == 12 and v[1] == 0 and v[2] == 1 and v[3] == 1 and v[8] == .5 and v[9] == 100 and v[11] == 80 and v[12] == 64 << 16 | 32 << 8 | 16)
-  v = numbers(c.sent["land.wgsl"])
-  assert(#v == 12 and v[5] == 1.5 and v[6] == 1 and v[8] == 1 and v[9] == 200 and v[11] == 500 << 12 | 200)
+  c.draw(1) c.draw(2)
+  local l = rows(step(c, "marks"), 7)
+  assert(#l == 2 and l[1][8] == 0 and l[1][3] == 210 and l[2][8] == 3 and l[2][5] == 20)
+  l = rows(step(c, "stains"), 4)
+  assert(#l == 1 and l[1][1] == 400 and l[1][3] == 30 and near(l[1][4], .7) and l[1][5] == 0)
+  assert(c.shapes["dents.wgsl"] == 1 and c.sent["land.wgsl"])
+end)
+
+test("shaders: only the steps that a frame needs are sent", function()
+  local c = client()
+  quiet(c)
+  for t = 1, 60 do c.draw(t) end
+  local have = {}
+  for name in pairs(c.sent) do have[#have + 1] = name end
+  table.sort(have)
+  assert(table.concat(have, " ") == "last.wgsl shade.wgsl shape.wgsl tags.wgsl water.wgsl", table.concat(have, " "))
+end)
+
+test("shaders: what is worked out once for a map is worked out again when its pictures were made anew", function()
+  local c = client()
+  quiet(c)
+  c.camera = {1000, 1000}
+  c.draw(1)
+  assert(c.sent["tile.wgsl"] and c.sent["relief.wgsl"] and c.sent["floor.wgsl"])
+  for t = 2, 60 do c.draw(t) end
+  assert(not c.sent["relief.wgsl"] and not c.sent["shore.wgsl"] and not c.sent["floor.wgsl"])
+  c.camera = {1003, 1000}
+  c.draw(61) c.draw(62)
+  assert(not c.sent["relief.wgsl"])
+  c.pictures.relief = 2
+  c.draw(63)
+  assert(c.sent["relief.wgsl"] and c.sent["floor.wgsl"])
+  c.draw(64)
+  assert(c.sent["shore.wgsl"] and not c.sent["relief.wgsl"])
+  for t = 65, 120 do c.draw(t) end
+  c.pictures.floor = 2
+  c.draw(121)
+  assert(c.sent["floor.wgsl"] and not c.sent["relief.wgsl"])
 end)
 
 for _, why in ipairs {"unavailable", "off", "failed", "slow", "waiting"} do
-  test("shaders: with one " .. why .. ", the painter does its part and no other", function()
+  test("shaders: with one step " .. why .. ", the painter does it all", function()
     local c = client()
     quiet(c)
-    c.states["light.wgsl"] = why
+    c.states["lit.wgsl"] = why
     asks(c, function()
       c.env.Slopify.light(228, 82, 40, 1, .5, .25, 90)
       c.env.Paint.ring(228, 132, 90, 30, 7)
     end)
     c.draw(1) c.draw(2)
-    assert(not c.sent["light.wgsl"] and c.sent["warp.wgsl"] and c.kinds["drawworld/images"] and not c.kinds["drawworld/circle"])
+    assert(not next(c.sent) and painted(c) and not c.env.Slopify.shaded())
+    -- and the steps take over when all of them run
+    c.states["lit.wgsl"], c.kinds = "on", {}
+    c.draw(3) c.draw(4)
+    assert(c.sent["lights.wgsl"] and c.sent["rings.wgsl"] and not painted(c))
   end)
 end
 
-test("shaders: a zoomed or scaled view has them too, and what is at its far edge gets there", function()
+test("shaders: they get less work when they take too long, and more again much later", function()
+  local c = client()
+  quiet(c)
+  local N, level = c.env.Slopify, nil
+  c.draw(1)
+  local first = N.level_of_shaders()
+  local changes, tick, before = 0, 1, first
+  -- as long as an adapter would take for each level
+  local function run(frames, takes)
+    for _ = 1, frames do
+      tick = tick + 1
+      c.took = takes(before) * (1 + tick % 7 / 100)
+      c.draw(tick)
+      level = N.level_of_shaders()
+      if level ~= before then changes, before = changes + 1, level end
+    end
+  end
+  run(200, function() return 5 end)
+  assert(level == first and changes == 0, "it changed without a reason")
+  run(60, function(l) return ({20, 14, 7, 5})[l] end)
+  assert(level == 3 and changes == 1)
+  run(1200, function(l) return ({20, 14, 7, 5})[l] end)
+  assert(level == 3 and changes == 1, "it goes back and forth")
+  run(1200, function(l) return ({2.4, 1.5, 1, 1})[l] end)
+  assert(level == 1)
+  -- nothing is known of an adapter that can't be timed
+  c.took, changes = nil, 0
+  for _ = 1, 100 do tick = tick + 1 c.draw(tick) end
+  assert(N.level_of_shaders() == 1)
+end)
+
+test("shaders: a zoomed or scaled view has them too", function()
   for _, zoomed in ipairs {{"zoom", .28, 3712, 2096}, {"zoom", 2, 448, 352}, {"scale", 1.5, 896, 704}} do
     local c = client(function(env)
       local state = env.UI.state
@@ -165,38 +204,37 @@ test("shaders: a zoomed or scaled view has them too, and what is at its far edge
     local x, y = 128 + zoomed[3] - 20, 32 + zoomed[4] - 20
     asks(c, function() c.env.Paint.ring(x, y, 90, 30, 7) c.env.Paint.shake(20, 20, 0) end)
     c.draw(1) c.draw(2)
-    assert(c.sent["warp.wgsl"] and #c.moves == 0 and not c.kinds["drawworld/circle"])
-    local found
-    for at = 1, #c.sent["warp.wgsl"], 16 do
-      local a, b = string.unpack("<ff", c.sent["warp.wgsl"], at)
-      if math.abs(a - (zoomed[3] - 20)) < 1 and math.abs(b - (zoomed[4] - 20)) < 1 then found = true end
-    end
-    assert(found, "the ring isn't where it was asked for")
+    local v = step(c, "rings")
+    assert(#c.moves == 0 and not painted(c) and near(v[1], zoomed[3] - 20) and near(v[2], zoomed[4] - 20))
   end
 end)
 
-test("shaders: a mod packed without them, on a btm that has the calls, uses the painter", function()
-  local c = client(function(env) env.Shader.state = function() error("the mod has no shader light.wgsl") end end)
-  for t = 1, 20 do kit.battle(c, t) c.draw(t) end
-  assert(not next(c.sent) and c.kinds["drawworld/images"])
+test("shaders: a mod packed without them, or on an older btm, uses the painter", function()
+  for _, old in ipairs {function(s) s.state = function() error("the mod has no shader last.wgsl") end end, function(s) s.version = nil end, function(s) s.version = function() return 2 end end} do
+    local c = client(function(env) old(env.Shader) end)
+    for t = 1, 20 do kit.battle(c, t) c.draw(t) end
+    assert(not next(c.sent) and painted(c))
+  end
 end)
 
 for _, level in ipairs {0, 50, 101} do
   long("shaders: a huge battle at level " .. level .. " keeps to its limits", function()
-    local c = client()
+    local c = client(nil, "on")
     c.env.Slopify.setLevel(level)
-    local most = 0
+    local most, got = 0, {}
     for t = 1, 240 do
       kit.battle(c, t)
       c.draw(t)
       most = math.max(most, c.firings)
       for name, bytes in pairs(c.sent) do
+        got[name] = true
         for _, v in ipairs(numbers(bytes)) do assert(v == v and math.abs(v) < 2 ^ 24 + 1, name) end
       end
+      assert(not painted(c))
     end
     local p = kit.peak
     print(("      level %d: at most %dk instructions a frame of 4000k (frame %d, drawground %d, drawworld %d, draw %d, of 1000k each)")
       :format(level, most, p.frame, p.drawground, p.drawworld, p.draw))
-    for _, name in ipairs(NAMES) do assert(c.sent[name], name .. " got nothing") end
+    for _, name in ipairs {"lights", "rings", "puffs", "last", "water", "shade"} do assert(got[name .. ".wgsl"], name .. " got nothing") end
   end)
 end

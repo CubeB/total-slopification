@@ -46,9 +46,10 @@ Press `;` or click the `SLOP` tab in a match for the slider and a switch for eac
     python tools/pack.py                          # prints the mod's digest
     btm-playtest --client-mod <digest>
 
-- `python tools/pack.py --shaders` packs it with its shaders (`shaders/`), for smooth light, smoke, water and bent air. That is for a btm that
-  runs mods' shaders ([ozgb/btm#448](https://github.com/ozgb/btm/pull/448), not in a release yet), started with `--gpu-renderer --mod-shaders`.
-  Every other btm refuses that pack. Where a shader doesn't run or is too slow for the graphics card, the dots are back.
+- `python tools/pack.py --shaders` packs it with its shaders (`shaders/`), for smooth light and shadows, smoke, water, tracks and bent air. That
+  is for a btm whose mods' shaders have pictures of their own (version 1.3 of them, not in a release yet), started with
+  `--gpu-renderer --mod-shaders`. Every other btm refuses that pack. The shaders do less when the graphics card needs too long for them, and
+  where one of them doesn't run, the dots are back.
 - On a btm with `--hd-units`, that draws units with the screen's own pixels when the game is shown at twice its size or more: `960x540` for a 1080p screen.
 - To leave an effect out, add `--client-setting <digest>:<name>=0`. Names: `flares`, `shockwaves`, `glow`, `water`, `wakes`, `shake`,
   `smoke`, `tracks`, `shadows`, `wreckage`, `drop`, `lensflares`, `crisp`, `hitmarkers`, `combo`, `scorch`, `casings`, `jets`, `nuke`,
@@ -78,7 +79,7 @@ Made from your own copy of the game, for all 278 units. They hold the game's art
 | `lua/01_stock.lua` | works out what btm 0.2.0 doesn't tell: hits, deaths, blasts, what flies |
 | `lua/03_paint.lua`, `lua/04_shaders.lua` | how the effects get on the screen: in dots, or by the shaders |
 | `lua/05_models.lua` | reads a unit's model from the game, to draw what is left of an aircraft |
-| `shaders/` | the shaders |
+| `shaders/` | the shaders, one file for each step; `steps.json` has their order and their pictures, and `shaders/lib/` what they share |
 | `data/` | files that replace the game's, at the same paths: `data/objects3d/<unit>.3do` is that unit's model |
 | `units/` | the unit sharpener, its viewer, and each unit's own fittings in `units/details/`; see `units/STYLE.md` |
 | `tools/test.lua` | the tests: `lua tools/test.lua` (Lua 5.4) |

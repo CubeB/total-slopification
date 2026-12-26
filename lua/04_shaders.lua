@@ -1,324 +1,666 @@
--- The soft things by the mod's own shaders (shaders/*.wgsl), where btm runs them: lights and their halo, smoke, what bends the picture, water and
--- grass, flares and colours. Each takes the place of the painter's dots while it runs, and the dots are back in the frame in which it doesn't:
--- the player hasn't allowed shaders, or btm has switched it off. A zoomed view has them too, in its own pixels. The interface is btm's specs/client-lua.md, section 4.16.
+-- The effects by the mod's own shaders, where btm runs them (shaders/steps.json says which there are and in which order). What the other scripts
+-- ask of Paint is kept as lists, and sent when the frame's asking is over. They are all or none: while a step doesn't run, as the player
+-- hasn't allowed shaders or btm has switched them off, the painter's dots do all of it (03_paint.lua). The interface is btm's
+-- specs/client-lua.md, section 4.16.
 --
 -- A mod has shaders only when it is packed with them (tools/pack.py --shaders).
 local N = Slopify
-if not (N.painted and Shader and pcall(Shader.state, "light.wgsl")) then return end
+if not (N.painted and Shader and Shader.version and Shader.version() >= 3 and pcall(Shader.state, "last.wgsl")) then return end
 
-local floor, min, max = math.floor, math.min, math.max
-local LIGHT, SMOKE, WARP, LAND, LENS = "light.wgsl", "smoke.wgsl", "warp.wgsl", "land.wgsl", "lens.wgsl"
-local FAILURES = 3        -- errors after which a shader gets nothing more, and the painter does its part
-local runs, jobs = {}, nil        -- runs: [name] = whether it draws this frame; jobs: {name, what sends its numbers, errors}, below
+local floor, min, max, sqrt, abs = math.floor, math.min, math.max, math.sqrt, math.abs
+local pack, unpack, concat = string.pack, table.unpack, table.concat
+
+local STEPS = {"tile", "relief", "shore", "open", "beach", "sea", "counts", "floor", "tags", "shape", "dents", "cast", "plates", "reach", "plate_reach", "bed", "web",
+  "surf", "wakes", "waves", "caustics", "around", "water", "stains", "gusts", "breeze", "land", "holo", "rings", "many", "calm", "heat", "haze", "shards", "shard_shapes", "cases",
+  "case_shapes", "marks", "shade", "trails", "puffs", "lit", "lights", "bright", "trail_glow", "holo_glow", "shard_glow", "down2", "down3", "down4", "down5",
+  "down6", "up5", "up4", "up3", "up2", "up1", "flares", "last", "shake"}
+local FAILURES = 3        -- errors in sending after which the painter does it all
+-- How much work the steps do, the most first: how much longer the steps to a light are, whether the water has all of its detail, how
+-- many lights cast shadows, how many times the lights may cover the view, how many of its pixels there are to one of the waves each way, and
+-- the most pixels of the view for which light and shade are made at half of one.
+local QUALITY = {{1, 1, 4, 8, 1, math.huge}, {1.5, 1, 2, 5, 2, 6e5}, {2.2, 0, 1, 3, 2, 0}, {3, 0, 0, 1.5, 3, 0}}
+local FEW = {rings = 40, wakes = 1500, puffs = 420, marks = 3000, shards = 1400, cases = 400, trails = 500, builds = 60}      -- 03_paint.lua's
+local ALL = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, cases = 1024, trails = 2048, builds = 128}
+
+local runs, failures = false, 0
+
+-- ---- how much work they get: the most at which they take no more of a frame than btm lets them (Shader.time), as past 10 ms it switches a
+-- mod's shaders off after a while. A level is given up soon and tried again late, and later each time it had to be given up again.
+local TOO_LONG = 8.5      -- milliseconds
+local ROOM = .33          -- of that: more work is tried when they take less
+local FIRST = 2           -- the level to begin with, until it is known what the adapter can do
+local SURE, PATIENT = 8, 150                                       -- frames measured before less work is given, and before more is
+local level, mean, seen, failed, last = FIRST, 0, 0, 0, nil
+local function pace()
+  local ms = Shader.time and Shader.time()
+  if not ms or ms == last or ms == 0 then return end               -- one frame's time is told in several
+  last = ms
+  mean = seen == 0 and ms or mean * .8 + ms * .2
+  seen = seen + 1
+  if seen >= SURE and mean > TOO_LONG and level < #QUALITY then
+    level, seen, failed = level + 1, 0, failed + 1
+  elseif seen >= PATIENT << min(failed, 6) and mean < TOO_LONG * ROOM and level > 1 then
+    level, seen = level - 1, 0
+  end
+end
+function N.level_of_shaders() return level, mean end
 
 -- An argument that may be a list or one number for all.
 local function at(v, i) if type(v) == "table" then return v[i] end return v end
 
--- ---- numbers for a shader: up to 256 times four
+-- ---- numbers for a shader
 
-local VALUES = 256
-local formats = {}
-local function send(name, list, n)
-  local form = formats[n]
-  if not form then
-    form = "<" .. ("f"):rep(n)
-    formats[n] = form
+local forms = {}
+local function form(n)
+  local f = forms[n]
+  if not f then
+    f = "<" .. ("f"):rep(n)
+    forms[n] = f
   end
-  Shader.send(name, form:pack(table.unpack(list, 1, n)))
+  return f
 end
--- A 32-bit float holds whole numbers of 24 bits: two of 12, or a colour's three of 8.
-local function two(a, b) return max(0, min(4095, floor(a))) << 12 | max(0, min(4095, floor(b))) end
-local function three(r, g, b, one)
-  return max(0, min(255, floor(r * one))) << 16 | max(0, min(255, floor(g * one))) << 8 | max(0, min(255, floor(b * one)))
-end
-
--- Many things, each one value, with a table of which reach what tile of the view, so that a pixel looks only at those near it.
-local ACROSS, DOWN = 6, 5
-local WORDS, BITS = 8, 24
-local THINGS = WORDS * BITS
-local FIRST = 4 + ACROSS * DOWN * WORDS          -- the numbers before the things
-assert(FIRST / 4 + THINGS <= VALUES)
-local EDGE = 128          -- a place is sent as this much more than it is
-local tiled = {}
-local things = 0
-local tileW, tileH = 1, 1
-local function begin()
-  things, tileW, tileH = 0, N.view.viewW / ACROSS, N.view.viewH / DOWN
-  for i = 1, FIRST do tiled[i] = 0 end
-end
--- One that covers x0, y0 to x1, y1 of the view, with its four numbers. A ring at cx, cy leaves out the tiles that are all nearer than `inner`.
-local function add(x0, y0, x1, y1, a, b, c, d, cx, cy, inner)
-  if things >= THINGS then return end
-  local left, right, top, bottom = max(0, x0 // tileW), min(ACROSS - 1, x1 // tileW), max(0, y0 // tileH), min(DOWN - 1, y1 // tileH)
-  if left > right or top > bottom then return end
-  local word, bit = things // BITS, 1 << things % BITS
-  for ty = top, bottom do
-    for tx = left, right do
-      local dx = inner and max(cx - tx * tileW, (tx + 1) * tileW - cx) or 0
-      local dy = inner and max(cy - ty * tileH, (ty + 1) * tileH - cy) or 0
-      if not inner or dx * dx + dy * dy >= inner * inner then
-        local k = 5 + ((ty * ACROSS + tx) * WORDS + word) // 1 | 0
-        tiled[k] = tiled[k] | bit
-      end
-    end
+local AT_ONCE = 256
+-- The first n numbers of a list, or one number n times, up to a whole number of values of four.
+local function column(v, n)
+  local full = (n + 3) // 4 * 4
+  if type(v) ~= "table" then return pack("<f", v):rep(full) end
+  local parts = {}
+  for first = 1, n, AT_ONCE do
+    local last = min(n, first + AT_ONCE - 1)
+    parts[#parts + 1] = pack(form(last - first + 1), unpack(v, first, last))
   end
-  local k = FIRST + things * 4
-  tiled[k + 1], tiled[k + 2], tiled[k + 3], tiled[k + 4] = a, b, c, d
-  things = things + 1
+  if full > n then parts[#parts + 1] = ("\0"):rep((full - n) * 4) end
+  return concat(parts)
 end
-local function sendThings(name, strength)
-  tiled[1], tiled[2], tiled[3], tiled[4] = things, ACROSS, DOWN, strength
-  if things > 0 then send(name, tiled, FIRST + things * 4) end
-end
+local ONE = ("\0"):rep(16)
+local function send(step, bytes, shapes) Shader.send(step .. ".wgsl", bytes or ONE, shapes or 1) end
 
--- ---- what the frame asked for. Each of these keeps it, and "draw" sends it.
+-- ---- what the frame asked for: for each kind its calls, each the columns with `n`, how many there are, and `number`, which the step takes with it
+
+local KINDS = {"lights", "wakes", "puffs", "trails", "marks", "craters", "stains", "shards", "cases", "hazes"}
+local asked, count = {}, {}
+for _, kind in ipairs(KINDS) do asked[kind], count[kind] = {}, 0 end
+local function ask(kind, n, number, ...)
+  if n <= 0 then return end
+  local calls = asked[kind]
+  calls[#calls + 1] = {n = n, number = number, ...}
+  count[kind] = count[kind] + n
+end
 
 local plain = {}
 for name, paint in pairs(Paint) do plain[name] = paint end
-local function instead(name, shader, take)
+local function instead(name, take)
   local before = plain[name]
   Paint[name] = function(...)
-    if runs[shader] then return take(...) end
+    if runs then return take(...) end
     if before then return before(...) end
   end
 end
 
-local lights, glow = nil, 0
-instead("lights", LIGHT, function(...) lights = {...} end)
-instead("glow", LIGHT, function(strength) glow = strength end)
-
--- A beam is one light with a length, and no row of them.
-local MOST_BEAMS = 96
-local BEAM = 1.7          -- how much brighter than one light of its row
-local beams, beamCount = {}, 0
-local row = N.lightRow
-function N.lightRow(x, y, h, dx, dy, dh, pieces, radius, r, g, b, ...)
-  if not runs[LIGHT] then return row(x, y, h, dx, dy, dh, pieces, radius, r, g, b, ...) end
-  if beamCount >= MOST_BEAMS then return end
-  beamCount = beamCount + 1
-  local o = beams[beamCount] or {}
-  beams[beamCount] = o
-  o[1], o[2], o[3], o[4], o[5], o[6], o[7], o[8], o[9] = x, y, h + dh / 2, dx, dy, radius, r, g, b
+instead("lights", function(x, y, radius, r, g, b, h, n) ask("lights", n, 0, x, y, h, radius, r, g, b) end)
+instead("wakes", function(ax, ay, bx, by, wa, wb, ha, hb, fa, fb, n) ask("wakes", n, 0, ax, ay, bx, by, wa, wb, ha, hb, fa, fb) end)
+instead("puffs", function(x, y, h, radius, alpha, r, g, b, seed, n) ask("puffs", n, 0, x, y, h, radius, alpha, r, g, b, seed) end)
+instead("trails", function(ax, ay, bx, by, wa, wb, ha, hb, aa, ab, r, g, b, n) ask("trails", n, 0, ax, ay, bx, by, wa, wb, ha, hb, aa, ab, r, g, b) end)
+instead("shards", function(x, y, h, size, a1, a2, a3, r, g, b, heat, n) ask("shards", n, 0, x, y, h, size, a1, a2, a3, r, g, b, heat) end)
+instead("cases", function(x, y, h, long, angle, r, g, b, thick, alpha, n) ask("cases", n, 0, x, y, h, long, angle, r, g, b, thick, alpha) end)
+-- The glass of a hologram is a look of the unit (05_looks.lua): without it btm shows its own way of building.
+local builds = {}
+instead("build", function(unit, strength, r, g, b)
+  if strength > 0 and N.looks and N.looks() then builds[#builds + 1] = {unit, strength, r, g, b} end
+end)
+instead("hazes", function(x, y, h, radius, strength, n) ask("hazes", n, 0, x, y, h, radius, strength) end)
+local PRESSED, STAINS = {tread = 0, wheel = 1, foot = 2}, {scorch = 0, oil = 1}
+local function marks(kind, ax, ay, bx, by, half, phase, alpha, n)
+  if STAINS[kind] then return ask("stains", n, STAINS[kind], ax, ay, half, alpha) end
+  if kind ~= "crater" then return ask("marks", n, PRESSED[kind], ax, ay, bx, by, half, phase, alpha) end
+  ask("marks", n, 3, ax, ay, ax, ay, half, 0, alpha)
+  ask("craters", n, 0, ax, ay, half, alpha)
 end
+instead("marks", marks)
+instead("mark", function(kind, ax, ay, bx, by, half, phase, alpha) marks(kind, ax, ay, bx, by, half, phase, alpha, 1) end)
 
-local puffs, puffCount = {}, 0
-instead("puffs", SMOKE, function(...)
-  puffCount = puffCount + 1
-  puffs[puffCount] = {...}
-end)
-
-local rings, ringCount, hazes, shakeX, shakeY, shakeTurn = {}, 0, nil, 0, 0, 0
-local MOST_RINGS, MOST_HAZES = 40, 64
-instead("ring", WARP, function(x, y, radius, width, strength)
-  if ringCount >= MOST_RINGS then return end
-  ringCount = ringCount + 1
-  local o = rings[ringCount] or {}
-  rings[ringCount] = o
-  o[1], o[2], o[3], o[4], o[5] = x, y, radius, width, strength
-end)
-instead("hazes", WARP, function(...) hazes = {...} end)
--- The whole picture moves, and the camera stays: smooth, and a click is never off. It is for the next frame drawn, as the camera is.
-local nextX, nextY, nextTurn = 0, 0, 0
-function Paint.shake(x, y, turn)
-  if runs[WARP] then
-    nextX, nextY, nextTurn = x, y, turn
-    x, y, turn = 0, 0, 0
-  end
-  plain.shake(x, y, turn)
+-- Rings, gusts and flares come one by one: the numbers of each are two values.
+local rings, gusts, flares = {}, {}, {}
+local function pair(list, a, b, c, d, e, f, g, h)
+  local n = #list
+  list[n + 1], list[n + 2], list[n + 3], list[n + 4], list[n + 5], list[n + 6], list[n + 7], list[n + 8] = a, b, c, d, e, f, g, h
 end
+instead("ring", function(x, y, radius, width, strength) pair(rings, x - N.view.viewX, y - N.view.viewY, radius, width, strength, 0, 0, 0) end)
+instead("gust", function(x, y, radius, width, strength)
+  if strength > 0 then pair(gusts, x - N.view.viewX, y - N.view.viewY, radius, width, strength, 0, 0, 0) end
+end)
+instead("flare", function(x, y, size, strength, r, g, b) pair(flares, x - N.view.viewX, y - N.view.viewY, size, strength, r, g, b, 0) end)
 
-local water, wind, windX, windZ = nil, 0, 1, 0
-local gusts, gustCount = {}, 0
-local MOST_GUSTS = 48
-instead("water", LAND, function(fields) water = fields end)
-instead("wind", LAND, function(strength, heading) wind, windX, windZ = strength, math.cos(heading), math.sin(heading) end)
-instead("gust", LAND, function(x, y, radius, width, strength)
-  if gustCount >= MOST_GUSTS then return end
-  gustCount = gustCount + 1
-  local o = gusts[gustCount] or {}
-  gusts[gustCount] = o
-  o[1], o[2], o[3], o[4], o[5] = x, y, radius, width, strength
+local shadows, crisp, glow, water, wind, grade, shake
+Paint.shadows = function(strength, softness, lights) if runs then shadows = {strength, max(.3, min(24, softness)), lights and 1 or 0} end end
+Paint.crisp = function(on) crisp = on end
+instead("glow", function(strength, radius) glow = {strength, radius} end)
+instead("water", function(fields) water = fields end)
+instead("wind", function(strength, heading) wind = {strength, heading} end)
+-- The calls of a frame come one on the other: what one flash hides of the picture, it hides of the flash under it too.
+instead("grade", function(fields)
+  local g = grade or {0, 1, 1, 0, 0, 0, 0}
+  local f, under = fields.flash or {0, 0, 0, 0}, g[7]
+  local alpha = f[4] + under * (1 - f[4])
+  grade = {g[1] + (fields.hue or 0), min(4, g[2] * (fields.saturation or 1)), min(4, g[3] * (fields.contrast or 1)), 0, 0, 0, alpha}
+  for i = 1, alpha > 0 and 3 or 0 do grade[3 + i] = (f[i] * f[4] + g[3 + i] * under * (1 - f[4])) / alpha end
+end)
+-- The whole picture moves, and the camera stays: a click is never off.
+local FARTHEST, STEEPEST = 96, .2
+instead("shake", function(x, y, turn)
+  local s = shake or {0, 0, 0}
+  shake = {max(-FARTHEST, min(FARTHEST, s[1] + x)), max(-FARTHEST, min(FARTHEST, s[2] + y)), max(-STEEPEST, min(STEEPEST, s[3] + turn))}
 end)
 
-local flares, flareCount = {}, 0
-local MOST_FLARES = 20
-local hue, saturation, flash = 0, 1, nil
-instead("flare", LENS, function(x, y, size, strength, r, g, b)
-  if flareCount >= MOST_FLARES then return end
-  flareCount = flareCount + 1
-  local o = flares[flareCount] or {}
-  flares[flareCount] = o
-  o[1], o[2], o[3], o[4] = x, y, size, three(r * strength, g * strength, b * strength, 64)
-end)
-instead("grade", LENS, function(fields)
-  hue, saturation, flash = fields.hue or hue, fields.saturation or saturation, fields.flash or flash
-end)
+function N.shaded() return runs end
 
--- Called before the effects ask: which shaders draw this frame, and nothing asked for yet.
+-- Called before the effects ask: whether the steps draw this frame, and nothing asked for yet.
 local forget = N.forget
 function N.forget()
   forget()
-  for _, job in ipairs(jobs) do runs[job[1]] = job[3] < FAILURES and Shader.state(job[1]) == "on" end
-  lights, glow, beamCount, puffCount, ringCount, hazes = nil, 0, 0, 0, 0, nil
-  water, wind, gustCount, flareCount, hue, saturation, flash = nil, 0, 0, 0, 0, 1, nil
-  shakeX, shakeY, shakeTurn, nextX, nextY, nextTurn = nextX, nextY, nextTurn, 0, 0, 0
-end
-
--- ---- sending
-
-local value, order = {}, {}
-local LONGEST = 2000      -- pixels of a beam, one way
-
--- The part of a line that is near the view: from what part of it to what.
-local function clip(x, y, dx, dy, w, h, reach)
-  local from, to = 0, 1
-  for axis = 1, 2 do
-    local p, d, far = axis == 1 and x or y, axis == 1 and dx or dy, axis == 1 and w or h
-    if math.abs(d) < .01 then
-      if p < -reach or p > far + reach then return end
-    else
-      local a, b = (-reach - p) / d, (far + reach - p) / d
-      if a > b then a, b = b, a end
-      from, to = max(from, a), min(to, b)
+  local on = failures < FAILURES
+  for i = 1, on and #STEPS or 0 do
+    if Shader.state(STEPS[i] .. ".wgsl") ~= "on" then
+      on = false
+      break
     end
   end
-  if from < to then return from, to end
+  if on ~= runs then N.most(on and ALL or FEW) end
+  runs = on
+  if on then pace() end
+  for _, kind in ipairs(KINDS) do
+    if count[kind] > 0 then asked[kind], count[kind] = {}, 0 end
+  end
+  if #rings > 0 then rings = {} end
+  if #gusts > 0 then gusts = {} end
+  if #flares > 0 then flares = {} end
+  if #builds > 0 then builds = {} end
+  shadows, crisp, glow, water, wind, grade, shake = nil, false, nil, nil, nil, nil, nil
 end
 
-local WIDER = 1.12        -- a light's circle on the screen, over its radius: a place lower than it shows farther down
-local function sendLights(ui)
-  begin()
-  local ox, oy, w, h = ui.viewX, ui.viewY, ui.viewW, ui.viewH
-  local dim = BEAM / (1 + beamCount / 40)
-  for i = 1, beamCount do
-    local o = beams[i]
-    local x, y, dx, dy, radius = o[1] - ox, o[2] - oy, o[4], o[5], min(1023, o[6])
-    local from, to = clip(x, y, dx, dy, w, h, 100)
-    if from then
-      x, y, dx, dy = x + dx * from, y + dy * from, dx * (to - from), dy * (to - from)
-      local long = max(math.abs(dx), math.abs(dy))
-      if long > LONGEST then dx, dy = dx * LONGEST / long, dy * LONGEST / long end
-      local reach = radius * WIDER
-      add(min(x, x + dx) - reach, min(y, y + dy) - reach, max(x, x + dx) + reach, max(y, y + dy) + reach, two(x + EDGE, y + EDGE),
-        max(0, min(1023, floor(o[3]))) << 10 | floor(radius), three(o[7] * dim, o[8] * dim, o[9] * dim, 64), two(dx + 2048, dy + 2048))
+-- ---- lists: the view's corner, how many calls, and `last`; each call's first shape, how many, where its columns start and its number; the columns
+
+-- Without `last` it is where the numbers after the lists will be.
+local function listed(kind, columns, last)
+  local calls, head, body = asked[kind], {}, {}
+  local first, start = 0, 1 + #calls
+  for i = 1, #calls do
+    local c = calls[i]
+    head[i + 1] = pack("<ffff", first, c.n, start, c.number)
+    for k = 1, columns do body[#body + 1] = column(c[k], c.n) end
+    first, start = first + c.n, start + columns * ((c.n + 3) // 4)
+  end
+  head[1] = pack("<ffff", N.view.viewX, N.view.viewY, #calls, last or start)
+  return concat(head) .. concat(body)
+end
+
+-- The things of a kind from the lowest up, the number of each: their heights are the third column. A few hundred heights are told apart.
+local HEIGHTS = 1023
+local heights, order, tally = {}, {}, {}
+local function lowestFirst(kind)
+  local n, low, high = 0, math.huge, -math.huge
+  for _, c in ipairs(asked[kind]) do
+    local h = c[3]
+    for i = 1, c.n do
+      local v = at(h, i)
+      n = n + 1
+      heights[n] = v
+      if v < low then low = v end
+      if v > high then high = v end
     end
   end
-  if lights then
-    local X, Y, R, red, green, blue, H, n = table.unpack(lights)
-    for i = 1, n do value[i] = min(63, max(red[i], green[i], blue[i]) * R[i] * .3) end
-    local level, left = N.cut(value, n, THINGS - things)
-    local still = two(2048, 2048)
-    for i = 1, n do
-      local v = floor(value[i])
-      if v == level then left = left - 1 end
-      if v > level or v == level and left >= 0 then
-        local x, y, radius = X[i] - ox, Y[i] - oy, max(2, min(1023, floor(R[i])))
-        local reach = radius * WIDER
-        add(x - reach, y - reach, x + reach, y + reach, two(x + EDGE, y + EDGE), max(0, min(1023, floor(H[i]))) << 10 | radius,
-          three(red[i], green[i], blue[i], 64), still)
+  local part = high > low and HEIGHTS / (high - low) or 0
+  for i = 0, HEIGHTS do tally[i] = 0 end
+  for i = 1, n do
+    local k = (heights[i] - low) * part // 1 | 0
+    heights[i], tally[k] = k, tally[k] + 1
+  end
+  local sum = 0
+  for i = 0, HEIGHTS do tally[i], sum = sum, sum + tally[i] end
+  for i = 1, n do
+    local k = heights[i]
+    local place = tally[k] + 1
+    tally[k], order[place] = place, i - 1
+  end
+  return column(order, n)
+end
+
+-- ---- how many there are, those much weaker than others counting less: 0 with up to `few` of them, 1 from `many` on
+
+local function crowded(sum, squares, few, many)
+  local x = squares > 0 and max(0, min(1, (sum * sum / squares - few) / (many - few))) or 0
+  return x * x * (3 - 2 * x)
+end
+
+-- ---- lights
+
+-- The frame's lights that shine, the strongest first: their columns, the order, how many, and how crowded they are.
+local BUCKETS = 255
+local strong, sorted = {}, {}
+local function strongest()
+  local c = asked.lights[1]
+  if not c then return nil, 0, 0 end
+  local R, red, green, blue = c[4], c[5], c[6], c[7]
+  local most, sum, squares = 0, 0, 0
+  for i = 1, c.n do
+    local s = max(red[i], green[i], blue[i]) * R[i]
+    strong[i], sum, squares = s, sum + s, squares + s * s
+    if s > most then most = s end
+  end
+  for i = 0, BUCKETS do tally[i] = 0 end
+  local part = most > 0 and BUCKETS / most or 0
+  for i = 1, c.n do
+    local k = BUCKETS - (strong[i] * part // 1 | 0)
+    tally[k] = tally[k] + 1
+  end
+  local before = 0
+  for i = 0, BUCKETS do tally[i], before = before, before + tally[i] end
+  for i = 1, c.n do
+    local k = BUCKETS - (strong[i] * part // 1 | 0)
+    tally[k] = tally[k] + 1
+    sorted[tally[k]] = i
+  end
+  -- those of one bucket among themselves
+  local n = c.n
+  for i = 2, n do
+    local own, k = sorted[i], i
+    local s = strong[own]
+    while k > 1 and strong[sorted[k - 1]] < s do
+      sorted[k] = sorted[k - 1]
+      k = k - 1
+    end
+    sorted[k] = own
+  end
+  while n > 0 and strong[sorted[n]] <= 0 do n = n - 1 end
+  return c, n, crowded(sum, squares, 10, 40)
+end
+
+-- The numbers of the first `most` of them, two values each, for what takes light from them in its corners.
+local function lampsOf(c, n, most)
+  local list, k, ox, oy = {}, 0, N.view.viewX, N.view.viewY
+  for i = 1, min(n, most) do
+    local l = sorted[i]
+    list[k + 1], list[k + 2], list[k + 3], list[k + 4] = c[1][l] - ox, c[2][l] - oy, c[3][l], c[4][l]
+    list[k + 5], list[k + 6], list[k + 7], list[k + 8] = c[5][l], c[6][l], c[7][l], 0
+    k = k + 8
+  end
+  return column(list, k), min(n, most)
+end
+
+-- Those that are drawn, two values each: the strongest, as long as they cover the view no more than so often. The first few cast shadows.
+local function shown(c, n, casts, quality)
+  local list, lit, k, m, ox, oy = {}, {}, 0, 0, N.view.viewX, N.view.viewY
+  local area = N.view.viewW * N.view.viewH
+  local left = area * quality[4]
+  for i = 1, n do
+    local l = sorted[i]
+    local radius = c[4][l]
+    local own = min(radius * radius * 4, area)
+    if own <= left then
+      left = left - own
+      local x, y, h, r, g, b, number = c[1][l] - ox, c[2][l] - oy, c[3][l], c[5][l], c[6][l], c[7][l], casts and i <= quality[3] and i or 0
+      list[k + 1], list[k + 2], list[k + 3], list[k + 4], list[k + 5], list[k + 6], list[k + 7], list[k + 8] = x, y, h, radius, r, g, b, number
+      k = k + 8
+      if number > 0 then
+        lit[m + 1], lit[m + 2], lit[m + 3], lit[m + 4], lit[m + 5], lit[m + 6], lit[m + 7], lit[m + 8] = x, y, h, radius, r, g, b, number
+        m = m + 8
       end
     end
   end
-  sendThings(LIGHT, glow * .4)
+  return column(list, k), k // 8, column(lit, m), m // 8
 end
 
-local function sendPuffs(ui)
-  begin()
-  local ox, oy, w, h = ui.viewX, ui.viewY, ui.viewW, ui.viewH
-  local all = 0
-  for k = 1, puffCount do
-    local p = puffs[k]
-    local x, y, radius, alpha = p[1], p[2], p[4], p[5]
-    for i = 1, p[10] do
-      local px, py, r, a = at(x, i) - ox, at(y, i) - oy, at(radius, i), at(alpha, i)
-      if a > .02 and px + r > 0 and px - r < w and py + r > 0 and py - r < h then
-        all = all + 1
-        order[all], value[all] = k << 16 | i, min(63, a * r * .8)
+-- ---- what casts shadows: the models in the view, two values each, and the highest of them
+
+local MOST_THINGS = 700
+local FEATURES_EVERY = 10       -- ticks between two looks at what lies on the map
+local SHOT = {[1] = 10, [3] = 10, [6] = 8}      -- by its kind half the size of one that is a model
+local lying, lookedAt = {}, nil
+
+-- The features that are models, as {x, z, y, half, high}.
+local function lookAtFeatures()
+  if lookedAt and N.tick >= lookedAt and N.tick < lookedAt + FEATURES_EVERY then return end
+  lookedAt = N.tick
+  lying = {}
+  local v = View.features({"type", "x", "y", "z", "seen"})
+  local type, xs, ys, zs, seen = v.type, v.x, v.y, v.z, v.seen
+  local models = N.modelFeatures
+  if not models then
+    models = {}
+    N.modelFeatures = models
+  end
+  for i = 1, v.n do
+    local t = type[i]
+    local m = models[t]
+    if m == nil then
+      local d = FeatureDefs[t]
+      m = d and d.model and {max(d.footprintX, d.footprintZ) * 8 + 12, max(d.height, 24) + 16} or false
+      models[t] = m
+    end
+    if m and seen[i] then lying[#lying + 1] = {xs[i], zs[i], ys[i], m[1], m[2]} end
+  end
+end
+
+-- Their list and number, and the highest of those that stand, the highest and the lowest of those that fly or dive (no
+-- shadow is looked for past these).
+local NONE_FLY = 1e6
+local function things()
+  local list, k, standing, flying, low = {}, 0, 0, 0, NONE_FLY
+  local view, lifted = N.view, N.lifted or {}
+  local sx, sz, w, h, sea, ground = view.scrollX, view.scrollZ, view.viewW, view.viewH, N.sea, Map.height
+  local function add(x, z, foot, half, high, id)
+    local px, py = x - sx, z - sz
+    local row = py - foot / 2
+    if k >= MOST_THINGS * 8 or px + half < 0 or px - half > w or row + half < 0 or row - high / 2 - half > h then return end
+    local over = foot - max(sea, ground(x, z) or 0)
+    list[k + 1], list[k + 2], list[k + 3], list[k + 4] = px, py, foot, high
+    list[k + 5], list[k + 6], list[k + 7], list[k + 8] = half, (over > 14 or foot + high < sea) and 1 or 0, id, over + high
+    k = k + 8
+    local flies, top = list[k - 2] == 1, foot + high + 4
+    if not flies and top > standing then standing = top end
+    if flies or foot - 4 < sea then flying, low = max(flying, top), min(low, foot - 4) end
+  end
+  local v = N.units()
+  for i = 1, v.n do
+    local d = UnitDefs[v.type[i]]
+    if d then add(v.x[i], v.z[i], v.y[i] + (lifted[v.id[i]] or 0), sqrt(d.modelWidth ^ 2 + d.modelLength ^ 2) / 2, d.modelHeight + 4, v.id[i]) end
+  end
+  lookAtFeatures()
+  for i = 1, #lying do
+    local f = lying[i]
+    add(f[1], f[2], f[3], f[4], f[5], 0)
+  end
+  local shots, n = N.shots()
+  for i = 1, n do
+    local s = shots[i]
+    local half = SHOT[s.kind]
+    if half then add(s.x, s.z, s.h - half, half, half * 2, 0) end
+  end
+  return list, k // 8, standing, flying, low
+end
+
+-- ---- what is being built: three values each
+
+local AROUND = 12         -- pixels around the unit in which pieces of it may move
+local function holograms()
+  local list, k, v, of = {}, 0, N.units(), {}
+  for i = 1, v.n do of[v.id[i]] = i end
+  local view = N.view
+  for _, b in ipairs(builds) do
+    local i = of[b[1]]
+    local built = i and v.built and v.built[i] / 1000 or 1
+    if built < 1 then
+      local d = UnitDefs[v.type[i]]
+      local x, z, foot = v.x[i] - view.scrollX, v.z[i] - view.scrollZ, v.y[i]
+      local half = sqrt(d.modelWidth ^ 2 + d.modelLength ^ 2) / 2 + AROUND
+      local top, bottom = max(0, z - (foot + d.modelHeight) / 2 - half), min(view.viewH, z - foot / 2 + half)
+      local left, right = max(0, x - half), min(view.viewW, x + half)
+      if left < right and top < bottom then
+        list[k + 1], list[k + 2], list[k + 3], list[k + 4] = left, top, right, bottom
+        list[k + 5], list[k + 6], list[k + 7], list[k + 8] = foot, foot + d.modelHeight, built, b[2]
+        list[k + 9], list[k + 10], list[k + 11], list[k + 12] = b[3], b[4], b[5], b[1]
+        k = k + 12
       end
     end
   end
-  local level, left = N.cut(value, all, THINGS)
-  for j = 1, all do
-    local v = floor(value[j])
-    if v == level then left = left - 1 end
-    if v > level or v == level and left >= 0 then
-      local p, i = puffs[order[j] >> 16], order[j] & 0xffff
-      local x, y, r = at(p[1], i) - ox, at(p[2], i) - oy, max(2, min(1023, floor(at(p[4], i))))
-      local reach = r * 1.15
-      add(x - reach, y - reach, x + reach, y + reach, two(x + EDGE, y + EDGE),
-        r << 14 | max(1, min(63, floor(at(p[5], i) * 63 + .5))) << 8 | floor(at(p[9], i) * 37.7) & 255,
-        three(at(p[6], i), at(p[7], i), at(p[8], i), 128), at(p[3], i))
+  return column(list, k), k // 12
+end
+
+-- ---- wakes: how far along its ribbon each piece's ends are from the boat
+
+local AlongA, AlongB = {}, {}
+local function along()
+  local c = asked.wakes[1]
+  local ax, ay, bx, by, ha, hb, fa, fb, n = c[1], c[2], c[3], c[4], c[7], c[8], c[9], c[10], c.n
+  local from = 1
+  while from <= n do
+    local to, far = from, 0
+    while true do
+      local dx, dy = bx[to] - ax[to], by[to] - ay[to]
+      AlongA[to] = far
+      far = far + sqrt(dx * dx + dy * dy)
+      AlongB[to] = far
+      if to == n or ax[to + 1] ~= bx[to] or ay[to + 1] ~= by[to] then break end
+      to = to + 1
     end
+    -- the boat is at the end that is higher
+    if at(ha, from) + at(fa, from) < at(hb, to) + at(fb, to) then
+      for i = from, to do AlongA[i], AlongB[i] = far - AlongA[i], far - AlongB[i] end
+    end
+    from = to + 1
   end
-  sendThings(SMOKE, 0)
+  c[11], c[12] = AlongA, AlongB
 end
 
-local list = {}
-local function put(k, a, b, c, d)
-  k = k * 4
-  list[k + 1], list[k + 2], list[k + 3], list[k + 4] = a, b, c, d
+-- ---- what is worked out once for a map, a step or a few in each frame; again when btm has made the pictures anew
+
+local KEPT = {"noise", "relief", "shore", "open", "counts", "beach", "sea"}
+local SHORE, OPEN, TONES, TONES_DOWN = 12, 5, 19, 10       -- how many steps each has
+local made, step = {}, 0
+local function once()
+  for _, name in ipairs(KEPT) do
+    local times = Shader.made(name)
+    if times > (made[name] or 1) then step = 0 end
+    made[name] = max(1, times)
+  end
+  local function chart(name, k) send(name, pack("<ffff", k, 0, 0, 0)) end
+  if step == 0 then
+    send("tile")
+    chart("relief", 0)
+  end
+  if N.sea <= 0 then step = SHORE + OPEN + TONES end
+  if step < SHORE then
+    chart("shore", step)
+  elseif step < SHORE + OPEN then
+    chart("open", step - SHORE)
+  elseif step < SHORE + OPEN + TONES then
+    local k = step - SHORE - OPEN
+    if k < TONES_DOWN then chart("counts", k) end
+    chart("beach", k)
+    chart("sea", k)
+  end
+  step = step + 1
 end
 
-local function sendWarp(ui)
-  begin()
-  local ox, oy = ui.viewX, ui.viewY
-  for i = 1, ringCount do
-    local o = rings[i]
-    local x, y, radius, width = o[1] - ox, o[2] - oy, o[3], max(1, o[4])
-    local reach, inner = radius + width, radius - width
-    add(x - reach, y - reach, x + reach, y + reach, x, y, two(radius, width), o[5], x, y, inner > 0 and inner or nil)
-  end
-  if hazes then
-    local X, Y, _, R, S, count = table.unpack(hazes)
-    for i = 1, count do value[i] = min(63, at(S, i) * at(R, i) * .4) end
-    local level, left = N.cut(value, count, MOST_HAZES)
-    for i = 1, count do
-      local v = floor(value[i])
-      if v == level then left = left - 1 end
-      if v > level or v == level and left >= 0 then
-        local x, y, radius = at(X, i) - ox, at(Y, i) - oy, max(1, at(R, i))
-        add(x - radius, y - radius, x + radius, y + radius, x, y, two(radius, 0), at(S, i))
+-- ---- the frame
+
+local WAYS = 16           -- that waves in the grass may run: a wind between two of them is a blend of both
+local MOST_BEAMS = 240
+local FULL_TURN = 2 * math.pi
+
+local function beams()
+  local list, k, view = {}, 0, N.view
+  local shots, n = N.shots()
+  local ox, oy, w, h = view.scrollX, view.scrollZ, view.viewW, view.viewH
+  for i = 1, n do
+    local s = shots[i]
+    if N.isBeam(s) and k < MOST_BEAMS * 4 then
+      local ax, ay, bx, by = s.sx - ox, s.sz - s.sh / 2 - oy, s.x - ox, s.z - s.h / 2 - oy
+      if max(ax, bx) > -4 and min(ax, bx) < w + 4 and max(ay, by) > -4 and min(ay, by) < h + 4 then
+        list[k + 1], list[k + 2], list[k + 3], list[k + 4] = ax, ay, bx, by
+        k = k + 4
       end
     end
   end
-  if things == 0 and shakeX == 0 and shakeY == 0 and shakeTurn == 0 then return end
-  tiled[1], tiled[2], tiled[3], tiled[4] = things, ACROSS, DOWN, 0
-  local k = FIRST + things * 4
-  tiled[k + 1], tiled[k + 2], tiled[k + 3], tiled[k + 4] = shakeX, shakeY, shakeTurn, 0
-  send(WARP, tiled, k + 4)
+  return column(list, k), k // 4
 end
 
-local function sendLand(ui)
-  if not water and wind == 0 and gustCount == 0 then return end
-  put(0, water and water.caustics or 0, water and water.scale or 0, water and water.surf or 0, water and water.reach or 0)
-  put(1, wind, windX, windZ, gustCount)
-  for i = 1, gustCount do
-    local o = gusts[i]
-    put(1 + i, o[1] - ui.viewX, o[2] - ui.viewY, two(o[3], o[4]), o[5])
+local LEAST_RADIUS, MOST_LEVELS = 2, 6
+local floorMade, floorX, floorZ             -- when the ground's shape was drawn last, and for which view
+local function sendAll(ui)
+  local quality = QUALITY[level]
+  once()
+  if Look and shadows then Look.shadows(false) end           -- in place of the game's flat ones
+  local lights, lightCount, crowd = strongest()
+  local sun = shadows and shadows[1] > 0
+  local stains, blowing = count.stains > 0, wind and wind[1] > 0
+  local windy = blowing or #gusts > 0
+  local wet = step > SHORE + OPEN and N.sea > 0 and (water or count.wakes > 0)
+  local fields = water or {caustics = 0, scale = 48, surf = 0, reach = 0}
+  local bend = #rings > 0 or count.hazes > 0
+  local ringSum, ringSquares = 0, 0
+  for i = 5, #rings, 8 do ringSum, ringSquares = ringSum + rings[i], ringSquares + rings[i] ^ 2 end
+  local ringCrowd = crowded(ringSum, ringSquares, 8, 24)
+
+  local hot = false
+  for _, c in ipairs(asked.trails) do
+    for k = 11, 13 do
+      for i = 1, type(c[k]) == "table" and c.n or 1 do hot = hot or at(c[k], i) > 1 end
+    end
   end
-  send(LAND, list, (2 + gustCount) * 4)
-end
+  local holos, holoCount = "", 0
+  if #builds > 0 then holos, holoCount = holograms() end
+  local bright = glow and glow[1] > 0
+  if not bright then glow = (hot or holoCount > 0) and {.8, 24} or nil end
+  local levels = 0
+  if glow then levels = max(2, min(MOST_LEVELS, math.ceil(math.log(max(glow[2], LEAST_RADIUS) / 2, 2)) + 1)) end
 
-local function sendLens(ui)
-  if flareCount == 0 and hue == 0 and saturation == 1 and not flash then return end
-  put(0, hue, saturation, flareCount, 0)
-  if flash then put(1, flash[1], flash[2], flash[3], flash[4]) else put(1, 0, 0, 0, 0) end
-  for i = 1, flareCount do
-    local o = flares[i]
-    put(1 + i, o[1] - ui.viewX, o[2] - ui.viewY, max(1, o[3]), o[4])
+  local list, n, standing, flying, low = {}, 0, 0, 0, NONE_FLY
+  if sun then list, n, standing, flying, low = things() end
+  if sun then
+    for _, c in ipairs(asked.shards) do
+      for i = 1, c.n do
+        local h, size = at(c[3], i), at(c[4], i) * 1.5
+        if h + size > flying then flying = h + size end
+        if h - size < low then low = h - size end
+      end
+    end
   end
-  send(LENS, list, (2 + flareCount) * 4)
+  local lines, lineCount = beams()
+  local dense = ui.viewW * ui.viewH <= quality[6] and 2 or 1
+
+  local g, way = grade or {0, 1, 1, 0, 0, 0, 0}, 0
+  if blowing then way = wind[2] / FULL_TURN % 1 * WAYS end
+  local first, part = floor(way), way % 1
+  local a, b = first / WAYS * FULL_TURN, (first + 1) / WAYS * FULL_TURN
+  local params = pack(form(48),
+    fields.caustics or 0, fields.scale or 64, fields.surf or 0, fields.reach or 96,
+    step > SHORE + OPEN + TONES and fields.shallows or 0, wet and 1 or 0, 1, low,
+    sun and min(1, shadows[1]) or 0, sun and shadows[2] or 0, sun and 1 or 0, sun and shadows[3] or 0,
+    glow and glow[1] or 0, 1 / max(1, levels), lightCount > 0 and 1 or 0, bend and 1 or 0,
+    #flares > 0 and 1 or 0, crisp and 1 or 0, count.marks > 0 and 1 or 0, (count.puffs > 0 or count.trails > 0) and 1 or 0,
+    quality[1], quality[2], 0, crowd,
+    g[1], g[2], g[3], grade and 1 or 0,
+    g[4], g[5], g[6], g[7],
+    math.cos(a), math.sin(a), math.cos(b), math.sin(b),
+    part * part * (3 - 2 * part), blowing and wind[1] or 0, N.tick / 30, #gusts > 0 and 1 or 0,
+    stains and 1 or 0, windy and 1 or 0, ringCrowd, lineCount,
+    dense, quality[5], 0, 0) .. lines
+
+  -- the shape of what shows
+  send("tags", params)
+  local view = N.view
+  local times = Shader.made("floor")
+  if step <= 2 or times ~= floorMade or view.scrollX ~= floorX or view.scrollZ ~= floorZ then
+    floorMade, floorX, floorZ = times, view.scrollX, view.scrollZ
+    send("floor")
+  end
+  send("shape")
+  if count.craters > 0 and lightCount > 0 then send("dents", listed("craters", 4, 0), count.craters) end
+  -- what casts shadows
+  local plates = count.shards > 0 and listed("shards", 11) .. lowestFirst("shards")
+  if sun then
+    if n > 0 then
+      local bytes = column(list, n * 8)
+      send("cast", bytes, n)
+      send("reach", bytes, n)
+    end
+    if plates then
+      send("plates", plates, count.shards)
+      send("plate_reach", plates, count.shards)
+    end
+  end
+  -- the water
+  if wet then
+    if sun then send("bed", params) end
+    send("web")
+    send("surf", params)
+    if count.wakes > 0 then
+      along()
+      send("wakes", listed("wakes", 12, 0), count.wakes)
+    end
+    send("waves", params)
+    send("caustics", params)
+    send("around", params)
+  end
+  send("water", params)
+  -- the ground
+  if stains then send("stains", listed("stains", 4, 0), count.stains) end
+  if #gusts > 0 then send("gusts", column(gusts, #gusts), #gusts // 8) end
+  if blowing then send("breeze", params) end
+  if stains or windy then send("land", params) end
+  if holoCount > 0 then send("holo", holos, holoCount) end
+  -- what bends the picture
+  if #rings > 0 then
+    local bytes = column(rings, #rings)
+    send("rings", bytes, #rings // 8)
+    if ringCrowd > 0 then
+      send("many", bytes, #rings // 8)
+      send("calm", params)
+    end
+  end
+  if count.hazes > 0 then
+    send("heat", listed("hazes", 5, 0), count.hazes)
+    send("haze", params)
+  end
+  -- wreckage and cartridge cases
+  if plates then
+    send("shards", plates, count.shards)
+    send("shard_shapes", plates, count.shards)
+    if bright then send("shard_glow", plates, count.shards) end
+  end
+  if count.cases > 0 then
+    local bytes = listed("cases", 10) .. lowestFirst("cases")
+    send("cases", bytes, count.cases)
+    send("case_shapes", bytes, count.cases)
+  end
+  if count.marks > 0 then send("marks", listed("marks", 7, 0), count.marks) end
+  send("shade", params)
+  -- smoke
+  if count.trails > 0 or count.puffs > 0 then
+    local lamps, lampCount = "", 0
+    if lightCount > 0 then lamps, lampCount = lampsOf(lights, lightCount, 64) end
+    if count.trails > 0 then
+      local bytes = listed("trails", 13, lampCount) .. lamps
+      send("trails", bytes, count.trails)
+      if hot then send("trail_glow", bytes, count.trails) end
+    end
+    if count.puffs > 0 then send("puffs", listed("puffs", 9, lampCount) .. lamps, count.puffs) end
+  end
+  -- light
+  if lightCount > 0 then
+    local bytes, m, lit, casters = shown(lights, lightCount, sun and shadows[3] == 1 and (n > 0 or plates), quality)
+    local work = pack("<ffffffff", dense, low, standing, flying, sun and min(1, shadows[1]) or 0, sun and shadows[2] or 0, quality[1], 0)
+    if casters > 0 then send("lit", lit .. work, casters) end
+    send("lights", bytes .. work, m)
+  end
+  if levels > 0 then
+    if bright then send("bright") end
+    if holoCount > 0 then send("holo_glow", holos, holoCount) end
+    for i = 2, levels do send("down" .. i) end
+    for i = levels - 1, 1, -1 do send("up" .. i) end
+  end
+  if #flares > 0 then send("flares", column(flares, #flares), #flares // 8 * 9) end
+  send("last", params)
+  if shake then
+    -- the picture is moved, turned, and made as much larger as it takes for no bare edge to show
+    local x, y, turn = shake[1], shake[2], shake[3]
+    local s, c, hx, hy, size = math.sin(turn), math.cos(turn), ui.viewW / 2, ui.viewH / 2, 1
+    for i = -1, 1, 2 do
+      for j = -1, 1, 2 do
+        local dx, dy = i * hx - x, j * hy - y
+        size = max(size, abs(c * dx + s * dy) / hx, abs(c * dy - s * dx) / hy)
+      end
+    end
+    send("shake", pack("<ffff", c / size, s / size, hx + x, hy + y))
+  end
 end
 
-jobs = {{LIGHT, sendLights, 0}, {SMOKE, sendPuffs, 0}, {WARP, sendWarp, 0}, {LAND, sendLand, 0}, {LENS, sendLens, 0}}
 function N.sendShaders(ui)
-  for _, job in ipairs(jobs) do
-    if runs[job[1]] then
-      local ok, e = pcall(job[2], ui)
-      if not ok then
-        job[3] = job[3] + 1
-        Client.log(job[1] .. ": " .. tostring(e))
-      end
-    end
+  if not runs then return end
+  local ok, e = pcall(sendAll, ui)
+  if not ok then
+    failures = failures + 1
+    Client.log("shaders: " .. tostring(e))
   end
 end
