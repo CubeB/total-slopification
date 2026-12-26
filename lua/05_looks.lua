@@ -9,6 +9,7 @@ local max, min, sin, cos, sqrt, abs, pi = math.max, math.min, math.sin, math.cos
 -- For the first frame it isn't known yet, and it is taken to work.
 function N.looks() return Look.state() ~= "unavailable" end
 N.lifted = {}             -- [unit] = how high it is drawn over its place in this frame
+N.toppled = nil           -- what Paint.topples was asked for in this frame
 
 local still = {}          -- the cells, cx << 16 | cz, whose tree is falling or lies
 local wind, gusts = nil, {}
@@ -18,7 +19,7 @@ function N.forget()
   if next(N.lifted) then N.lifted = {} end
   if next(still) then still = {} end
   if #gusts > 0 then gusts = {} end
-  wind = nil
+  wind, N.toppled = nil, nil
 end
 
 -- Has `look` do it where btm can; else what was there before.
@@ -37,6 +38,7 @@ end)
 
 local CHARRED = .73       -- how much darker one that is burnt through is
 instead("topples", function(_, cx, cz, angle, heading, burnt, n)
+  N.toppled = {cx = cx, cz = cz, angle = angle, heading = heading, burnt = burnt, n = n}
   local xs, zs, dark = {}, {}, {}
   for i = 1, n do
     xs[i], zs[i], dark[i] = cx[i], cz[i], burnt[i] * CHARRED

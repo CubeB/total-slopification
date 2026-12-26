@@ -10,7 +10,7 @@ if not (N.painted and Shader and Shader.version and Shader.version() >= 3 and pc
 local floor, min, max, sqrt, abs = math.floor, math.min, math.max, math.sqrt, math.abs
 local pack, unpack, concat = string.pack, table.unpack, table.concat
 
-local STEPS = {"tile", "relief", "shore", "open", "beach", "sea", "counts", "floor", "tags", "shape", "dents", "cast", "plates", "reach", "plate_reach", "bed", "web",
+local STEPS = {"tile", "relief", "shore", "open", "beach", "sea", "counts", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "bed", "web",
   "surf", "wakes", "waves", "caustics", "around", "water", "stains", "gusts", "breeze", "land", "holo", "rings", "many", "calm", "heat", "haze", "shards", "shard_shapes", "cases",
   "case_shapes", "marks", "shade", "trails", "puffs", "lit", "lights", "bright", "trail_glow", "holo_glow", "shard_glow", "down2", "down3", "down4", "down5",
   "down6", "up5", "up4", "up3", "up2", "up1", "flares", "last", "shake"}
@@ -315,14 +315,15 @@ end
 local MOST_THINGS = 700
 local FEATURES_EVERY = 10       -- ticks between two looks at what lies on the map
 local SHOT = {[1] = 10, [3] = 10, [6] = 8}      -- by its kind half the size of one that is a model
-local lying, lookedAt = {}, nil
+local lying, lyingX, lyingZ, lookedAt = {}, {}, {}, nil
 
--- The features that are models, as {x, z, y, half, high}.
+-- The features that are models, as {x, z, y, half, high}, and their cells.
 local function lookAtFeatures()
   if lookedAt and N.tick >= lookedAt and N.tick < lookedAt + FEATURES_EVERY then return end
   lookedAt = N.tick
-  lying = {}
-  local v = View.features({"type", "x", "y", "z", "seen"})
+  lying, lyingX, lyingZ = {}, {}, {}
+  local v = View.features({"type", "cx", "cz", "x", "y", "z", "seen"})
+  local cxs, czs = v.cx, v.cz
   local type, xs, ys, zs, seen = v.type, v.x, v.y, v.z, v.seen
   local models = N.modelFeatures
   if not models then
@@ -337,14 +338,64 @@ local function lookAtFeatures()
       m = d and d.model and {max(d.footprintX, d.footprintZ) * 8 + 12, max(d.height, 24) + 16} or false
       models[t] = m
     end
-    if m and seen[i] then lying[#lying + 1] = {xs[i], zs[i], ys[i], m[1], m[2]} end
+    if m and seen[i] then
+      local k = #lying + 1
+      lying[k], lyingX[k], lyingZ[k] = {xs[i], zs[i], ys[i], m[1], m[2]}, cxs[i], czs[i]
+    end
   end
+end
+
+-- The trees that fall or lie, three values each, which add themselves to what casts shadows: {x, z, foot, half, high}.
+local WIDE, TALL = .42, 1.1          -- of a tree's height half the width of its picture, and the rows of it over the foot
+local LYING, THICK = 1.3, .5         -- how long one that lies is drawn, of its height, and the least of that
+local feet = {}                      -- [cell] = {x, z, y, height}, or false where there is none
+local function fallenTrees(things)
+  local t = N.toppled
+  if not t then return "", 0 end
+  local missing = false
+  for i = 1, t.n do
+    local cell = t.cx[i] << 16 | t.cz[i]
+    if feet[cell] == nil then feet[cell], missing = false, true end
+  end
+  if missing then
+    local v = View.features({"type", "cx", "cz", "x", "y", "z"})
+    local type, cxs, czs = v.type, v.cx, v.cz
+    for i = 1, v.n do
+      local cell = cxs[i] << 16 | czs[i]
+      if feet[cell] == false then
+        local d = FeatureDefs[type[i]]
+        if d and not d.model then feet[cell] = {v.x[i], v.z[i], v.y[i], max(12, min(96, d.height or 0))} end
+      end
+    end
+  end
+  local list, k, view = {}, 0, N.view
+  for i = 1, t.n do
+    local f = feet[t.cx[i] << 16 | t.cz[i]]
+    local angle = max(0, min(math.pi / 2, t.angle[i]))
+    if f and (angle > 0 or t.burnt[i] > 0) then
+      local s, c, ex, ey = math.sin(angle), math.cos(angle), math.cos(t.heading[i]), math.sin(t.heading[i])
+      -- one that falls straight at the viewer goes by one side
+      if abs(ex) < .12 then ex = ex < 0 and -.12 or .12 end
+      local x, y = LYING * s * ex, LYING * s * ey - c
+      local long = max(1e-6, sqrt(x * x + y * y))
+      local half, rows, px, pz = f[4] * WIDE, f[4] * TALL, f[1] - view.scrollX, f[2] - view.scrollZ
+      local reach = max(long, THICK) * rows + half
+      if px + reach > 0 and px - reach < view.viewW and pz - f[3] / 2 + reach > 0 and pz - f[3] / 2 - reach < view.viewH then
+        list[k + 1], list[k + 2], list[k + 3], list[k + 4] = px, pz - f[3] / 2, f[3], half
+        list[k + 5], list[k + 6], list[k + 7], list[k + 8] = x / long, y / long, max(long, THICK), rows
+        list[k + 9], list[k + 10], list[k + 11], list[k + 12] = s, c, 0, 0
+        k = k + 12
+        things[#things + 1] = {f[1], f[2], f[3], reach, 2 * c * rows + .6 * half * s}
+      end
+    end
+  end
+  return column(list, k), k // 12
 end
 
 -- Their list and number, and the highest of those that stand, the highest and the lowest of those that fly or dive (no
 -- shadow is looked for past these).
 local NONE_FLY = 1e6
-local function things()
+local function things(trees)
   local list, k, standing, flying, low = {}, 0, 0, 0, NONE_FLY
   local view, lifted = N.view, N.lifted or {}
   local sx, sz, w, h, sea, ground = view.scrollX, view.scrollZ, view.viewW, view.viewH, N.sea, Map.height
@@ -370,6 +421,7 @@ local function things()
     local f = lying[i]
     add(f[1], f[2], f[3], f[4], f[5], 0)
   end
+  for _, f in ipairs(trees) do add(f[1], f[2], f[3], f[4], f[5], 0) end
   local shots, n = N.shots()
   for i = 1, n do
     local s = shots[i]
@@ -486,11 +538,11 @@ local function beams()
 end
 
 local LEAST_RADIUS, MOST_LEVELS = 2, 6
+local NO_SHADOW = {shadow = 0}
 local floorMade, floorX, floorZ             -- when the ground's shape was drawn last, and for which view
 local function sendAll(ui)
   local quality = QUALITY[level]
   once()
-  if Look and shadows then Look.shadows(false) end           -- in place of the game's flat ones
   local lights, lightCount, crowd = strongest()
   local sun = shadows and shadows[1] > 0
   local stains, blowing = count.stains > 0, wind and wind[1] > 0
@@ -516,8 +568,16 @@ local function sendAll(ui)
   if glow then levels = max(2, min(MOST_LEVELS, math.ceil(math.log(max(glow[2], LEAST_RADIUS) / 2, 2)) + 1)) end
 
   local list, n, standing, flying, low = {}, 0, 0, 0, NONE_FLY
-  if sun then list, n, standing, flying, low = things() end
+  local trees = {}
+  local fallen, fallenCount = fallenTrees(trees)
   if sun then
+    list, n, standing, flying, low = things(trees)
+    -- in place of the models' flat ones: the pictures of trees keep theirs
+    if N.looks and N.looks() then
+      local v = N.units()
+      if v.n > 0 then Look.units(v.id, NO_SHADOW) end
+      if #lying > 0 then Look.features(lyingX, lyingZ, NO_SHADOW) end
+    end
     for _, c in ipairs(asked.shards) do
       for i = 1, c.n do
         local h, size = at(c[3], i), at(c[4], i) * 1.5
@@ -556,6 +616,7 @@ local function sendAll(ui)
     send("floor")
   end
   send("shape")
+  if fallenCount > 0 then send("fallen", fallen, fallenCount) end
   if count.craters > 0 and lightCount > 0 then send("dents", listed("craters", 4, 0), count.craters) end
   -- what casts shadows
   local plates = count.shards > 0 and listed("shards", 11) .. lowestFirst("shards")

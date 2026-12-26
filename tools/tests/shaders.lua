@@ -247,6 +247,23 @@ test("looks: trees sway and fall and a unit is lifted by btm, or by the painter 
   end
 end)
 
+test("looks: with shadows by the shaders the models have no flat ones, and pictures keep theirs", function()
+  local c = client(function(env) env.FeatureDefs[2].model = true env.FeatureDefs[2].footprintX, env.FeatureDefs[2].footprintZ, env.FeatureDefs[2].height = 2, 2, 20 end, "on")
+  quiet(c)
+  c.boats = {kit.boat {id = 7, x = 1500, z = 1500}}
+  c.features = {{type = 1, cx = 90, cz = 90, x = 1440, h = 80, z = 1440}, {type = 2, cx = 95, cz = 90, x = 1520, h = 80, z = 1440}}
+  asks(c, function()
+    c.env.Paint.shadows(.8, 3, true)
+    c.env.Paint.topples({90}, {90}, {1.3}, {.5}, {0}, 1)
+  end)
+  c.draw(1) c.draw(2) c.draw(3)
+  assert(c.looks[7].shadow == 0 and c.looks["95,90"].shadow == 0 and not c.looks["90,90"].shadow and c.looks.shadows == nil)
+  -- the tree that lies has a shape, and casts a shadow
+  local v, n = step(c, "fallen")
+  assert(n == 1 and v[1] == 440 and v[2] == 400 and v[3] == 80 and near(v[9], math.sin(1.3)))
+  assert(c.shapes["cast.wgsl"] == 3, c.shapes["cast.wgsl"])
+end)
+
 for _, level in ipairs {0, 50, 101} do
   long("shaders: a huge battle at level " .. level .. " keeps to its limits", function()
     local c = client(nil, "on")

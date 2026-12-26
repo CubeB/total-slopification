@@ -17,12 +17,8 @@ fn effect(at: vec2<f32>) -> vec4<f32> {
     let over = btm_over(at);
     if (kind == BTM_GROUND && over == 0) { tag |= 4u; }
     let model = is_model(at);
-    let ground = btm_picture_pixel(R_floor, vec2<i32>(at));
-    var shows = like(ground.w, select(ground.xy, vec2<f32>(0.0), ground.w == WATER));
-    if (model) {
-        tag |= 32u;
-        shows = like(MODEL, btm_normal(at).xz);
-    }
+    let s = shape_px(px(at));
+    if (model) { tag |= 32u; }
     if (kind == BTM_SHOT) {
         tag |= 8u;
         if (on_beam(at)) { tag |= 16u; } else if (!model) { tag |= 64u; }
@@ -31,5 +27,5 @@ fn effect(at: vec2<f32>) -> vec4<f32> {
     if (over == BTM_FLAME) { tag |= 72u; }
     if (over == BTM_SPARK) { tag |= 8u; }
     if (over == BTM_LIGHT) { tag |= 128u; }
-    return vec4<f32>(f32(tag) / 255.0, shows / 255.0, 0.0, 1.0);
+    return vec4<f32>(f32(tag) / 255.0, like(s.w, s.xy) / 255.0, 0.0, 1.0);
 }
