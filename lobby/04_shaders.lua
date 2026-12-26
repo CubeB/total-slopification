@@ -18,54 +18,70 @@ local FAILURES = 3        -- errors in sending after which the painter does it a
 -- How much work the steps do, the most first: how much longer the steps to a light are, whether the water has all of its detail, how
 -- many lights cast shadows, how many times the lights may cover the view, how many of its pixels there are to one of the waves each way, and
 -- how many numbers of light and shade there are to one of its pixels each way, as far as the screen has that many, and up to how many pixels
--- of the view: past that it is one. Those pictures have one size in every view, so in a very
+-- of the view: past that it is one; and the side of the caustics' tile. Those pictures have one size in every view, so in a very
 -- large one a step is coarser than asked for here (shaders/lib/base.wgsl, `fit`).
-local QUALITY = {{1, 1, 4, 8, 1, 2, math.huge}, {1.5, 1, 2, 5, 2, 2, math.huge}, {2.2, 0, 1, 3, 2, 1, 0}, {3, 0, 0, 1.5, 3, 1, 0}}
+local QUALITY = {{1, 1, 4, 8, 1, 2, math.huge, 768}, {1.5, 1, 2, 5, 2, 2, math.huge, 512}, {2.2, 0, 1, 3, 2, 1, 0, 384}, {3, 0, 0, 1.5, 3, 1, 0, 256}}
 local FEW = {rings = 40, wakes = 1500, puffs = 420, marks = 3000, shards = 1400, cases = 400, trails = 500, builds = 60}      -- 03_paint.lua's
 local ALL = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, cases = 1024, trails = 2048, builds = 128}
 
 local runs, failures = false, 0
 
 -- ---- how much work they get. btm counts how long a mod's shaders took more than a frame may take (Shader.limit: 10 ms, or 20 on a dedicated
--- adapter since version 1.8 of the interface), less how long they didn't, and at 3 s it switches them off (Shader.time). This counts the same, a little sooner and with room to spare: at each step of `STEP_DOWN` they get less to do. A level
--- is no matter of the time alone, as an adapter with little to do lowers its clock until a frame takes long again.
+-- adapter since version 1.8 of the interface), less how long they didn't, and at 3 s it switches them off (Shader.time).
+--
+-- Where btm says it, the levels of QUALITY go as in the old FX version: from the finest, down when the mean of `SOME` measures or more is over
+-- the limit, and up when that of `MANY` is under a third of it, of twice as many after each step down. The mean starts anew at each level,
+-- without the first `LATE` measures, which may still be of the level before: btm tells a frame's time two to four frames later.
+--
+-- The rest is the safety net under that, and all there is on a btm that doesn't say it. It counts as btm does, a little sooner and with room
+-- to spare: at each step of `STEP_DOWN` they get less to do. A level is no matter of the time alone, as an adapter with little to do lowers
+-- its clock until a frame takes long again.
 --
 -- After the levels of QUALITY come those of need: at each the dearest thing left goes, and at last the painter's dots do it all, as with the
 -- shaders off the player would have none until the next match. More is tried after some calm, and later each time that it was too much, so
 -- that the look doesn't go to and fro.
 local ALLOWED, PART = 10, .98                 -- milliseconds, where btm doesn't say; and how much of the time is taken
-local FIRST = 2                               -- the level to begin with, until it is known what the adapter can do
-local STEP_DOWN, GROWN, AGAIN, LAST_RESORT, NOW = 1000, 200, 300, 2500, 2750                       -- of the count, in milliseconds; what it must have grown at a level that is too much; the time between two steps down
+local FIRST = Shader.limit and 1 or 2         -- the level to begin with, until it is known what the adapter can do
+local SOME, MANY, LATE, ROOM = 8, 150, 3, 1 / 3        -- measures, and the part of the limit
+-- Of the count, in milliseconds; what it must have grown at a level that is too much; the time between two steps down.
+local STEP_DOWN, GROWN, AGAIN, LAST_RESORT, NOW = 1000, 200, 300, 2500, 2750
 local CALM, MOST_CALM = 10000, 320000         -- milliseconds
 local NO_GLOW, NO_WAVES, NO_SUN, NO_LIGHTS, NO_MARKS, PAINTER = 5, 6, 7, 8, 9, 10
 local level, mean, over, calm, last = FIRST, 0, 0, CALM, nil
 local least = 0                               -- of the count at this level: it sinks slowly, also where the level is right
 local measuredAt, changedAt, triedAt, dotsUntil = nil, 0, nil, nil
+local seen, failed = 0, 0                     -- how many measures there were at this level, and how many steps down there ever were
 local function pace()
   local ms, now = Shader.time and Shader.time(), Client.time()
   if not ms or ms == last or ms == 0 then return end               -- one frame's time is told in several
   last = ms
-  mean = mean == 0 and ms or mean * .9 + ms * .1
+  seen = seen + 1
+  if seen > 0 then mean = seen == 1 and ms or mean * .8 + ms * .2 end
   local since = min(250, now - (measuredAt or now))
   measuredAt = now
-  local limit = (Shader.limit and Shader.limit() or ALLOWED) * PART
+  local told = Shader.limit and Shader.limit()
+  local limit = (told or ALLOWED) * PART
   over = max(0, over + (ms > limit and since or -since))
   least = min(least, over)
-  if over >= STEP_DOWN and level < PAINTER and (over - least >= GROWN and now - changedAt >= AGAIN or over >= NOW) then
+  local more
+  if told and level <= #QUALITY then more = seen >= MANY << min(failed, 6) and mean < limit * ROOM
+  else more = over == 0 and now - changedAt >= calm end
+  if told and level < #QUALITY and seen >= SOME and mean > limit
+    or over >= STEP_DOWN and level < PAINTER and (over - least >= GROWN and now - changedAt >= AGAIN or over >= NOW) then
     -- what was tried lately was too much
     if triedAt and now - triedAt < 2 * CALM then calm = min(MOST_CALM, calm * 2) end
-    level, changedAt, triedAt, least = level + 1, now, nil, over
+    level, changedAt, triedAt, least, seen, failed = level + 1, now, nil, over, -LATE, failed + 1
     if over >= LAST_RESORT then level = PAINTER end
     if level == PAINTER then dotsUntil = now + max(calm, 60000) end
-  elseif over == 0 and level > 1 and now - changedAt >= calm then
-    level, changedAt, triedAt = level - 1, now, now
+  elseif more and level > 1 then
+    level, changedAt, triedAt, seen = level - 1, now, now, -LATE
   end
 end
 -- Whether the shaders have a rest, as even the least of them was too much.
 local function resting()
   if level < PAINTER then return false end
   if Client.time() < dotsUntil then return true end
-  level, changedAt, triedAt, measuredAt, least = PAINTER - 1, Client.time(), Client.time(), nil, over
+  level, changedAt, triedAt, measuredAt, least, seen = PAINTER - 1, Client.time(), Client.time(), nil, over, -LATE
   return false
 end
 function N.level_of_shaders() return level, mean, over end
@@ -453,6 +469,7 @@ end
 -- Their list and number, and the highest of those that stand, the highest and the lowest of those that fly or dive (no
 -- shadow is looked for past these).
 local NONE_FLY = 1e6
+local OPENS, HIGHER = 2, 1.5         -- how many times its size a building is taken to reach at most, and its height
 local function things(trees)
   local list, k, standing, flying, low = {}, 0, 0, 0, NONE_FLY
   local view, lifted = N.view, N.lifted or {}
@@ -476,7 +493,13 @@ local function things(trees)
   local v = N.units()
   for i = 1, v.n do
     local d = UnitDefs[v.type[i]]
-    if d then add(v.x[i], v.z[i], v.y[i] + (lifted[v.id[i]] or 0), sqrt(d.modelWidth ^ 2 + d.modelLength ^ 2) / 2, d.modelHeight + 4, v.id[i]) end
+    if d then
+      local half, high = sqrt(d.modelWidth ^ 2 + d.modelLength ^ 2) / 2, d.modelHeight
+      -- what a building opens or turns may reach past its size. Others are looked for in no more than that, as it takes time.
+      local reach = not d.mobile and N.reach and N.reach(v.type[i])
+      if reach then half, high = max(half, min(reach[1], half * OPENS + 8)), max(high, min(reach[2], high * HIGHER)) end
+      add(v.x[i], v.z[i], v.y[i] + (lifted[v.id[i]] or 0), half, high + 4, v.id[i])
+    end
   end
   lookAtFeatures()
   for i = 1, #lying do
@@ -731,7 +754,6 @@ end
 local LEAST_RADIUS, MOST_LEVELS = 2, 6
 local NO_SHADOW = {shadow = 0}
 local floorMade, floorX, floorZ             -- when the ground's shape was drawn last, and for which view
-local webMade, webTurn                      -- and the caustics' web, and whether it is its turn
 local function sendAll(ui)
   local quality = QUALITY[min(level, #QUALITY)]
   if level >= NO_GLOW then glow, flares = nil, {} end
@@ -808,7 +830,7 @@ local function sendAll(ui)
     math.cos(a), math.sin(a), math.cos(b), math.sin(b),
     part * part * (3 - 2 * part), blowing and wind[1] or 0, N.tick / 30, #gusts > 0 and 1 or 0,
     stains and 1 or 0, windy and 1 or 0, ringCrowd, lineCount,
-    dense, quality[5], thrownCount, 0)
+    dense, quality[5], thrownCount, quality[8])
 
   -- the shape of what shows
   send("tags", params .. lines .. thrown)
@@ -836,11 +858,7 @@ local function sendAll(ui)
   end
   -- the water
   if wet then
-    -- (with little time the web takes a new shape in every other frame, and drifts in each)
-    local made = Shader.made("web")
-    webTurn = not webTurn
-    if level < 3 or webTurn or made ~= webMade then send("web") end
-    webMade = made
+    send("web", pack("<ffff", quality[8], 0, 0, 0))
     local bytes = params .. wet
     send("surf", bytes, wetCount)
     if count.wakes > 0 then

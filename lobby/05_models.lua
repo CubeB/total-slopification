@@ -132,16 +132,46 @@ local function build(bytes)
   return m
 end
 
+-- How far the pieces of a model reach from its middle, and how high, turned any way about their own joints: a solar collector opens far
+-- beyond its size, which is of its model as the file has it. The first piece stands still.
+local function spread(bytes)
+  local wide, top, count = 0, 0, 0
+  local function piece(at, ox, oy, oz, depth)
+    count = count + 1
+    if count > MOST_PIECES or depth > DEEPEST then return 0 end
+    local _, vertices, _, _, x, y, z, _, _, vertexAt, _, _, below = unpack("<i4i4i4i4i4i4i4i4i4i4i4i4i4", bytes, at + 1)
+    x, y, z = ox + x / 65536, oy + y / 65536, oz + z / 65536
+    local own = 0
+    for i = 0, depth > 0 and vertices - 1 or -1 do
+      local vx, vy, vz = unpack("<i4i4i4", bytes, vertexAt + i * 12 + 1)
+      own = max(own, vx * vx + vy * vy + vz * vz)
+    end
+    own = sqrt(own) / 65536
+    while below > 0 and count <= MOST_PIECES do
+      local dx, dy, dz, _, _, _, _, beside = unpack("<i4i4i4i4i4i4i4i4", bytes, below + 17)
+      own = max(own, sqrt(dx * dx + dy * dy + dz * dz) / 65536 + piece(below, x, y, z, depth + 1))
+      below = beside
+    end
+    if depth > 0 then wide, top = max(wide, sqrt(x * x + z * z) + own), max(top, y + own) end
+    return own
+  end
+  piece(0, 0, 0, 0, 0)
+  return {wide, top}
+end
+
 local models, wanted = {}, {}             -- [type] = the model, or false when there is none; and those to be read soon
+local reaches, asked = {}, {}             -- the same of how far they reach
+local function fileOf(type)
+  local name = UnitDefs[type].unitname:lower()
+  local unit = Client.file("units/" .. name .. ".fbi")
+  name = unit and unit:lower():match("[%s;{]objectname%s*=%s*([%w_%-]+)") or name
+  return Client.file("objects3d/" .. name .. ".3do") or ""
+end
 -- The model of a unit type, or false.
 function N.model(type)
   local m = models[type]
   if m == nil then
-    local name = UnitDefs[type].unitname:lower()
-    local unit = Client.file("units/" .. name .. ".fbi")
-    name = unit and unit:lower():match("[%s;{]objectname%s*=%s*([%w_%-]+)") or name
-    local bytes = Client.file("objects3d/" .. name .. ".3do")
-    local ok, made = pcall(build, bytes or "")
+    local ok, made = pcall(build, fileOf(type))
     m = ok and made or false
     models[type] = m
   end
@@ -152,8 +182,20 @@ end
 function N.modelSoon(type)
   if models[type] == nil then wanted[type] = true end
 end
+-- How far and how high the pieces of a unit type reach, as {far, high}: false where its model can't be read, and nil until it was, soon.
+function N.reach(type)
+  if reaches[type] == nil then asked[type] = true end
+  return reaches[type]
+end
 N.on("drawscreen", "models", function()
-  local type = next(wanted)
+  local type = next(asked)
+  if type then
+    asked[type] = nil
+    local ok, far = pcall(spread, fileOf(type))
+    reaches[type] = ok and far
+    return
+  end
+  type = next(wanted)
   if not type then return end
   wanted[type] = nil
   N.model(type)

@@ -61,9 +61,14 @@ fn paint(p: BtmPoint) -> vec4<f32> { return step_at(p.at); }
 
 // A tile of 24 by 24 cells of two moving fields of points, and for each how far the nearest edge between two of its cells is. The lines
 // are drawn from it where the tile is read, as wide in pixels whatever the size of a cell.
+// The tile's side goes with how much work the steps may do. One smaller than the picture, which itself repeats, has a pixel of what is
+// past each of its edges around it, so that it can be read as one that repeats (lib/slope.wgsl, `web_at`).
 const CELLS = 24;
 
-fn extent() -> vec2<f32> { return vec2<f32>(768.0); }
+fn extent() -> vec2<f32> {
+    let wide = btm_data(0).x;
+    return vec2<f32>(select(wide + 2.0, 768.0, wide >= 768.0));
+}
 
 fn hash(c: vec2<i32>, salt: u32) -> vec2<f32> {
     let w = vec2<u32>((c % CELLS + CELLS) % CELLS);
@@ -95,7 +100,8 @@ fn cells(p: vec2<f32>, salt: u32, t: f32) -> vec2<f32> {
 }
 
 fn step_at(at: vec2<f32>) -> vec4<f32> {
-    let p = at / 32.0;
+    let wide = btm_data(0).x;
+    let p = select(at - 1.0, at, wide >= 768.0) * f32(CELLS) / wide;
     let t = btm_view.time;
     // whole numbers of waves over the tile, so that it still repeats
     let k = TAU / f32(CELLS);

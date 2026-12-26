@@ -102,6 +102,8 @@ fn dense() -> f32 { return min(btm_data(11).x, finest()); }
 // how many explosions throw light: they come after the beams
 fn thrown() -> i32 { return i32(btm_data(11).z); }
 fn waves_wide() -> f32 { return max(btm_data(11).y, 1.0 / grid()); }
+// the side of the caustics' tile
+fn web_wide() -> f32 { return btm_data(11).w; }
 const BEAMS = 12;
 
 // What takes effects and what gives light, as tags.wgsl puts it down: how well a pixel is seen (0 to 2), 4 where it is the terrain's own,
