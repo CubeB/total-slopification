@@ -41,6 +41,8 @@
     {"name": "tile", "into": "noise", "blend": "set", "uses": "whole"},
     {"name": "relief", "into": "relief", "blend": "set", "uses": "chart relief_size sun"},
     {"name": "shore", "into": "shore", "reads": "shore", "blend": "set", "uses": "chart shore_size"},
+    {"name": "shore2", "of": "shore", "into": "shore", "reads": "shore", "blend": "set", "uses": "chart shore_size"},
+    {"name": "shore3", "of": "shore", "into": "shore", "reads": "shore", "blend": "set", "uses": "chart shore_size"},
     {"name": "open", "into": "open", "reads": "shore open", "blend": "set", "uses": "chart shore_size"},
     {"name": "beach", "of": "tones", "into": "beach", "reads": "tone=beach counts shore", "blend": "set", "uses": "chart shore_size tones", "with": {"SEA": 0}},
     {"name": "sea", "of": "tones", "into": "sea", "reads": "tone=sea counts shore", "blend": "set", "uses": "chart shore_size tones", "with": {"SEA": 1}},

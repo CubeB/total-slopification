@@ -10,7 +10,7 @@ if not (N.painted and Shader and Shader.version and Shader.version() >= 3 and pc
 local floor, min, max, sqrt, abs = math.floor, math.min, math.max, math.sqrt, math.abs
 local pack, unpack, concat = string.pack, table.unpack, table.concat
 
-local STEPS = {"tile", "relief", "shore", "open", "beach", "sea", "counts", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "web",
+local STEPS = {"tile", "relief", "shore", "shore2", "shore3", "open", "beach", "sea", "counts", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "web",
   "surf", "wakes", "waves", "caustics", "around", "water", "stains", "gusts", "breeze", "marks", "land", "holo", "rings", "many", "heat", "haze", "shards", "shard_shapes", "cases",
   "case_shapes", "shade", "trails", "puffs", "lit", "lights", "bright", "trail_glow", "holo_glow", "shard_glow", "down2", "down3", "down4", "down5",
   "down6", "up5", "up4", "up3", "up2", "up1", "flares", "last", "shake"}
@@ -349,7 +349,40 @@ end
 -- The trees that fall or lie, three values each, which add themselves to what casts shadows: {x, z, foot, half, high}.
 local WIDE, TALL = .45, 1            -- of a tree's height half the width of its picture, and the rows of it over the foot: so are most of the game's
 local LYING, THICK = 1.3, .5         -- how long one that lies is drawn, of its height, and the least of that
-local feet = {}                      -- [cell] = {x, z, y, height}, or false where there is none
+local feet = {}                      -- [cell] = {x, z, y, half its picture's width, its rows}, or false where there is none
+
+-- Half the width of a tree's picture and its rows, from the game's files: many a tree of 70 rows is 40 high by FeatureDefs.
+local PLANTS = {"green/trees", "archi/trees", "archi/trees2", "lush/trees"}
+local plants, sizes = nil, {}
+local function sizeOf(d)
+  local name = (d.name or ""):lower()
+  local size = sizes[name]
+  if size then return size[1], size[2] end
+  if not plants then
+    plants = {}
+    for _, f in ipairs(PLANTS) do
+      local text = Client.file and Client.file("features/" .. f .. ".tdf") or ""
+      for of, body in text:gmatch("%[([^%]]+)%]%s*{([^{}]*)}") do plants[of:lower()] = body end
+    end
+  end
+  local high = max(12, min(96, d.height or 0))
+  size = {high * WIDE, high * TALL}
+  local body = plants[name]
+  local function value(key)
+    local _, to = body:lower():find(key .. "%s*=%s*")
+    return to and body:match("^[^;%s]+", to + 1)
+  end
+  local file, entry = body and value("filename"), body and value("seqname")
+  local picture = file and entry and Image and Image.gaf and Image.gaf("anims/" .. file .. ".gaf", entry, 0)
+  if picture then
+    local w, h = Image.size(picture)
+    Image.free(picture)
+    size = {max(4, min(96, w / 2)), max(12, min(192, h))}
+  end
+  sizes[name] = size
+  return size[1], size[2]
+end
+
 local function fallenTrees(things)
   local t = N.toppled
   if not t then return "", 0 end
@@ -365,7 +398,7 @@ local function fallenTrees(things)
       local cell = cxs[i] << 16 | czs[i]
       if feet[cell] == false then
         local d = FeatureDefs[type[i]]
-        if d and not d.model then feet[cell] = {v.x[i], v.z[i], v.y[i], max(12, min(96, d.height or 0))} end
+        if d and not d.model then feet[cell] = {v.x[i], v.z[i], v.y[i], sizeOf(d)} end
       end
     end
   end
@@ -379,7 +412,7 @@ local function fallenTrees(things)
       if abs(ex) < .12 then ex = ex < 0 and -.12 or .12 end
       local x, y = LYING * s * ex, LYING * s * ey - c
       local long = max(1e-6, sqrt(x * x + y * y))
-      local half, rows, px, pz = f[4] * WIDE, f[4] * TALL, f[1] - view.scrollX, f[2] - view.scrollZ
+      local half, rows, px, pz = f[4], f[5], f[1] - view.scrollX, f[2] - view.scrollZ
       local reach = max(long, THICK) * rows + half
       if px + reach > 0 and px - reach < view.viewW and pz - f[3] / 2 + reach > 0 and pz - f[3] / 2 - reach < view.viewH then
         list[k + 1], list[k + 2], list[k + 3], list[k + 4] = px, pz - f[3] / 2, f[3], half
@@ -503,7 +536,11 @@ local function once()
   end
   if N.sea <= 0 then step = SHORE + OPEN + TONES end
   if step < SHORE then
+    -- three in a frame, as the sea is seen from the first one on
     chart("shore", step)
+    chart("shore2", step + 1)
+    chart("shore3", step + 2)
+    step = step + 2
   elseif step < SHORE + OPEN then
     chart("open", step - SHORE)
   elseif step < SHORE + OPEN + TONES then
@@ -613,7 +650,7 @@ local function sendAll(ui)
   send("tags", params)
   local view = N.view
   local times = Shader.made("floor")
-  if step <= 2 or times ~= floorMade or view.scrollX ~= floorX or view.scrollZ ~= floorZ then
+  if step <= 6 or times ~= floorMade or view.scrollX ~= floorX or view.scrollZ ~= floorZ then
     floorMade, floorX, floorZ = times, view.scrollX, view.scrollZ
     send("floor")
   end

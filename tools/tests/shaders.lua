@@ -289,6 +289,30 @@ test("looks: with shadows by the shaders the models have no flat ones, and pictu
   assert(c.shapes["cast.wgsl"] == 3, c.shapes["cast.wgsl"])
 end)
 
+test("looks: a fallen tree is as large as its picture in the game's files", function()
+  local c = client(function(env)
+    env.FeatureDefs[1].name, env.FeatureDefs[1].height = "Oak9", 40
+    local file, free = env.Client.file, env.Image.free
+    env.Client.file = function(path)
+      if path == "features/green/trees.tdf" then return "[Oak9]\n{\nworld=green;\nFileName=Oaks;\n seqname = oak9;\n}\n[Oak8]\n{\nfilename=no;\n}\n" end
+      return file and file(path)
+    end
+    env.Image.gaf = function(path, entry, frame)
+      assert(path == "anims/Oaks.gaf" and entry == "oak9" and frame == 0, path)
+      return 77
+    end
+    local size = env.Image.size
+    env.Image.size = function(image) if image == 77 then return 52, 71 end return size(image) end
+    env.Image.free = function(image) if image ~= 77 then free(image) end end
+  end, "on")
+  quiet(c)
+  c.features = {{type = 1, cx = 90, cz = 90, x = 1440, h = 80, z = 1440}}
+  asks(c, function() c.env.Paint.topples({90}, {90}, {1.3}, {.5}, {0}, 1) end)
+  c.draw(1) c.draw(2) c.draw(3)
+  local v, n = step(c, "fallen")
+  assert(n == 1 and v[4] == 26 and v[8] == 71, v[4] .. " " .. v[8])
+end)
+
 for _, level in ipairs {0, 50, 101} do
   long("shaders: a huge battle at level " .. level .. " keeps to its limits", function()
     local c = client(nil, "on")
