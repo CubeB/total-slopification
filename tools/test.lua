@@ -11,7 +11,7 @@ local FAMILIES = {"10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes
   "78_nature", "79_nanolathe", "88_lensflares"}
 local NAMES = {"flares", "shockwaves", "glow", "water", "wakes", "shake", "smoke", "tracks", "shadows", "drop", "wreckage", "lensflares", "crisp",
   "hitmarkers", "combo", "scorch", "casings", "jets", "nuke", "haze", "nature", "nanolathe", "sounds"}
-local TESTS = {"hits", "combo", "scorch", "casings", "jets", "nuke", "haze", "nature", "nanolathe", "stock", "shaders"}     -- in tools/tests, if there
+local TESTS = {"hits", "combo", "scorch", "casings", "jets", "nuke", "haze", "nature", "nanolathe", "stock", "damage", "shaders"}     -- in tools/tests, if there
 local ALWAYS = {"00_common", "01_scene", "01_stock", "02_slop", "03_paint", "04_shaders", "05_looks", "05_models", "68_debris", "80_panel", "86_slop101", "90_lights"}
 local KINDS = {"light", "ring", "wake", "puff", "mark", "shard", "flare", "topple", "haze", "trail", "gust", "build"}
 local LIMIT = {light = 1024, ring = 64, wake = 4096, puff = 2048, mark = 8192, shard = 4096, flare = 64, topple = 1024, haze = 256, trail = 2048, gust = 64,
@@ -402,6 +402,7 @@ local function client(off, setup)
     end
   end
   if off.old then env.View.hits = nil end
+  if off.told then env.View.hits, env.View.deaths = nil, nil end        -- a btm that tells the damage and an explosion's picture instead
   env.View.players = function() return {n = 2, index = {0, 1}, color = {0, 1}} end
   env.FeatureDefs = {{category = "trees"}, {category = "rocks"}}
   local ship = {mobile = true, footprintX = 3, footprintZ = 3, metal = 400, flying = false, canHover = false, floater = true, minWaterDepth = 0, modelLength = 60, modelWidth = 24,
@@ -465,11 +466,12 @@ local function client(off, setup)
     c.now = tick
     prepare("projectiles", c.shots, off.stock and {weapon = "weapon", x = "x", y = "h", z = "z"} or {weapon = "weapon", x = "x", y = "h", z = "z", kind = "kind", startX = "sx", startY = "sh",
       startZ = "sz", startSeen = "startSeen", tick = "tick", color = "color", own = not off.old and "own" or nil})
-    prepare("explosions", c.explosions, {id = "id", x = "x", y = "h", z = "z", frame = "frame", size = "size", splash = "splash"})
+    prepare("explosions", c.explosions, {id = "id", x = "x", y = "h", z = "z", frame = "frame", size = "size", splash = "splash", picture = off.told and "picture" or nil})
     for _, u in ipairs(off.stock and c.boats or {}) do u.kills = u.kills or 0 end
     prepare("units", c.boats, {id = "id", type = "type", x = "x", y = "h", z = "z", heading = "heading", building = "building", owner = "owner",
       health = "health", own = "own", allied = "allied", moving = "moving", bank = "bank",
-      kills = off.stock and "kills" or nil, flying = not off.old and "flying" or nil, speed = not off.old and "speed" or nil, built = not off.old and "built" or nil})
+      kills = off.stock and "kills" or nil, flying = not off.old and "flying" or nil, speed = not off.old and "speed" or nil, built = not off.old and "built" or nil,
+      damaged = off.told and "damaged" or nil})
     for _, d in ipairs(c.deaths) do d.byMe = d.byMe or false end
     prepare("deaths", c.deaths, {id = "id", type = "type", owner = "owner", x = "x", y = "h", z = "z", byMe = not off.old and "byMe" or nil})
     prepare("hits", c.hits, {x = "x", y = "h", z = "z", target = "target", type = "type", weapon = "weapon", damage = "damage", kill = "kill"})
