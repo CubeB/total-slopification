@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Total Slopification",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Far too much glow. Shockwaves, screen shake, true shadows, burning wreckage, hitmarkers and a combo counter. It changes only what players see and hear. WARNING: flashes and shakes the picture a lot; don't play it if that can harm you. Needs btm 0.5.0 with GPU renderer and Mod shaders turned on in btm's settings.",
   "readme": "README.md",
   "requires": {"client_lua": 1, "shaders": 1},
@@ -76,7 +76,7 @@
     {"kind": "lua", "name": "01_stock.lua", "digest": "7759f38ec56e15f715b3becf2a8964222e5388dee9cd00512a601aceb9793594", "synced": false},
     {"kind": "lua", "name": "02_slop.lua", "digest": "9c1ca011ac2fe03a2d2e64b8f808390e9724cda04370269327b475da25140315", "synced": false},
     {"kind": "lua", "name": "03_paint.lua", "digest": "7a798dcc9b19e0103de7f04fa324f3b3bc09132758c4d9830eee124414e6c26a", "synced": false},
-    {"kind": "lua", "name": "04_shaders.lua", "digest": "eee4afbd399946bc16e9106886de26cb104792f841f6ac64ffe752ca029fb5fb", "synced": false},
+    {"kind": "lua", "name": "04_shaders.lua", "digest": "1e10bc0317473c51fbf8f54eadb4a8255fa40ff2782655befd7d0ae0a75b01c5", "synced": false},
     {"kind": "lua", "name": "05_looks.lua", "digest": "3a10068b58c39ea5ba472d485d579c5f912b7e4f6865eb3067815a96c702e7d0", "synced": false},
     {"kind": "lua", "name": "05_models.lua", "digest": "bfdd13676b9b3457fc1b4d1f7630014cb92e17b99dd44b6cbc19bf18a9f1075a", "synced": false},
     {"kind": "lua", "name": "10_flares.lua", "digest": "0c1631e6854e8a2cfcf4b7032496f93d12058babfd2fd0d8d163cdfbb0854b82", "synced": false, "when": "flares"},

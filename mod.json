@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Total Slopification",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "requires": {"client_lua": 1},
   "settings": [
     {"name": "flares", "type": "bool", "scope": "client", "default": true},
