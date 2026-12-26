@@ -84,5 +84,5 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
     if (over == BTM_FLAME) { tag |= 72u; }
     if (over == BTM_SPARK) { tag |= 8u; }
     if ((over == BTM_LIGHT || over == BTM_SMOKE) && too_white(at)) { tag |= 128u; }
-    return vec4<f32>(f32(tag) / 255.0, like(s.w, s.xy) / 255.0, 0.0, 1.0);
+    return vec4<f32>(f32(tag) / 255.0, like(s.w, s.xy) / 255.0, f32((tag & 8u) >> 3u), 1.0);
 }

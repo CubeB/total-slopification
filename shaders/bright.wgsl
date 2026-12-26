@@ -4,6 +4,7 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
     let p = px(at - 0.99);
     var sum = vec3<f32>(0.0);
     var most = vec3<f32>(0.0);
+    if (!any_gives(p, side)) { return vec4<f32>(0.0, 0.0, 0.0, 1.0); }
     for (var i = 0; i < side * side; i++) {
         let q = p + vec2<i32>(i % side, i / side);
         let m = mask_at(q);

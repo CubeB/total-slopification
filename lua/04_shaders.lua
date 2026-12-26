@@ -7,7 +7,7 @@
 local N = Slopify
 if not (N.painted and Shader and Shader.version and Shader.version() >= 3 and pcall(Shader.state, "last.wgsl")) then return end
 
-local floor, min, max, sqrt, abs = math.floor, math.min, math.max, math.sqrt, math.abs
+local floor, ceil, min, max, sqrt, abs = math.floor, math.ceil, math.min, math.max, math.sqrt, math.abs
 local pack, unpack, concat = string.pack, table.unpack, table.concat
 
 local STEPS = {"tile", "relief", "shore", "shore2", "shore3", "open", "beach", "sea", "counts", "beach2", "sea2", "counts2", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "web",
@@ -20,7 +20,7 @@ local FAILURES = 3        -- errors in sending after which the painter does it a
 -- how many numbers of light and shade there are to one of its pixels each way, as far as the screen has that many, and up to how many pixels
 -- of the view: past that it is one. Those pictures have one size in every view, so in a very
 -- large one a step is coarser than asked for here (shaders/lib/base.wgsl, `fit`).
-local QUALITY = {{1, 1, 4, 8, 1, 4, math.huge}, {1.5, 1, 2, 5, 2, 2, 6e5}, {2.2, 0, 1, 3, 2, 1, 0}, {3, 0, 0, 1.5, 3, 1, 0}}
+local QUALITY = {{1, 1, 4, 8, 1, 2, math.huge}, {1.5, 1, 2, 5, 2, 2, math.huge}, {2.2, 0, 1, 3, 2, 1, 0}, {3, 0, 0, 1.5, 3, 1, 0}}
 local FEW = {rings = 40, wakes = 1500, puffs = 420, marks = 3000, shards = 1400, cases = 400, trails = 500, builds = 60}      -- 03_paint.lua's
 local ALL = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, cases = 1024, trails = 2048, builds = 128}
 
@@ -829,7 +829,7 @@ local function sendAll(ui)
   if #gusts > 0 then send("gusts", column(gusts, #gusts), #gusts // 8) end
   if blowing then send("breeze", params) end
   if count.marks > 0 then send("marks", listed("marks", 7, 0), count.marks) end
-  if stains or windy or count.marks > 0 then send("land", params) end
+  if stains or windy or count.marks > 0 then send("land", params, ceil(ui.viewW / 32) * ceil(ui.viewH / 32)) end
   if holoCount > 0 then send("holo", holos, holoCount) end
   -- what bends the picture
   if #rings > 0 then

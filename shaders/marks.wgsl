@@ -1,5 +1,5 @@
 // Marks pressed into the ground: how deep, and the light on the rim. Columns: ax, ay, bx, by, half width, phase, alpha; the call's number
-// is the kind: 0 a tread, 1 a wheel, 2 a foot, 3 a crater, whose middle is a. A corner has its place along from a and across; the length,
+// is the kind: 0 a tread, 1 a wheel, 2 a foot, 3 a crater, whose middle is a. The picture's fourth number is 1 where any is (land.wgsl). A corner has its place along from a and across; the length,
 // half width, phase and alpha; the way to the sun, along and across, and the kind.
 fn corner(shape: i32, corner: i32) -> BtmCorner {
     let r = row_of(shape);
@@ -62,9 +62,9 @@ fn paint(p: BtmPoint) -> vec4<f32> {
     let here = p.at / finest();
     if (!is_ground(px(here))) { return vec4<f32>(0.0); }
     let kind = round(p.c.z);
-    if (kind == 3.0) { return vec4<f32>(crater(p.a.xy, here, max(p.b.y, 1.0)), 0.0, 0.0) * p.b.w; }
+    if (kind == 3.0) { return vec4<f32>(crater(p.a.xy, here, max(p.b.y, 1.0)) * p.b.w, 0.0, 1.0); }
     let deep = pressed(p.a.xy, p.b, kind);
     // the wall of the mark that faces the sun is the one away from it: it is deeper on its sunny side
     let rim = max(pressed(p.a.xy + p.c.xy * 1.3, p.b, kind) - deep, 0.0);
-    return vec4<f32>(deep * 0.65, rim * 0.5, 0.0, 0.0) * p.b.w;
+    return vec4<f32>(vec2<f32>(deep * 0.65, rim * 0.5) * p.b.w, 0.0, 1.0);
 }

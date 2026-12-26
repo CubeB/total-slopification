@@ -9,10 +9,32 @@ fn speck_at(m: vec2<i32>) -> f32 {
     return f32((h ^ (h >> 15u)) & 0xffffu) / 65535.0 - 0.5;
 }
 
-fn green(c: vec3<f32>) -> f32 {
-    let g = max(c.g, 0.004);
-    return smoothstep(-0.02, 0.07, (g - c.r) / g) * smoothstep(0.08, 0.24, (g - c.b) / g) * smoothstep(0.03, 0.09, g);
+// Shapes are the blocks of the view, and one with no grass, no stain and no mark in it isn't drawn. The smaller levels of these pictures tell: they
+// have the mean of what is there. The corners of a block are read too, as a level's pixels aren't quite the blocks'.
+const BLOCK = 32.0;
+fn corner(shape: i32, corner: i32) -> BtmCorner {
+    let columns = i32(ceil(btm_view.size.x / BLOCK));
+    let first = vec2<f32>(f32(shape % columns), f32(shape / columns)) * BLOCK;
+    var has_grass = 0.0;
+    var has_stain = 0.0;
+    var has_mark = 0.0;
+    for (var i = 0; i < 9; i++) {
+        let q = first + vec2<f32>(f32(i % 3), f32(i / 3)) * BLOCK * 0.5;
+        if (also().y != 0.0) { has_grass += btm_picture_level(R_floor, q, 4.0).w; }
+        if (also().x != 0.0) { has_stain += dot(btm_picture_level(R_stains, q, 4.0), vec4<f32>(1.0)); }
+    }
+    if (has().z != 0.0) {
+        for (var i = 0; i < 25; i++) {
+            let q = first + vec2<f32>(f32(i % 5), f32(i / 5)) * BLOCK * 0.25;
+            has_mark += btm_picture_level(R_marks, q * finest(), 5.0).a;
+        }
+    }
+    if (has_grass + has_stain + has_mark <= 0.0) { return BtmCorner(NOWHERE, vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0)); }
+    let to = min(first + (side(corner) * 0.5 + 0.5) * BLOCK, btm_view.size);
+    return BtmCorner(to * on_view(), vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0));
 }
+
+fn paint(p: BtmPoint) -> vec4<f32> { return step_at(p.at / on_view()); }
 
 fn step_at(at: vec2<f32>) -> vec4<f32> {
     let p = px(at);

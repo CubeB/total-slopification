@@ -23,6 +23,15 @@ fn texel_for(p: vec2<i32>, code: u32) -> vec2<i32> {
     }
     return near;
 }
+// The light and the shade themselves, blended between those around a place, where all four are of what the pixel shows and face its way: then the
+// picture shows none of their own pixels. Else `all_like` is false.
+struct Around { sun: f32, at: vec2<f32>, all_like: bool }
+fn around_(at: vec2<f32>, code: u32) -> Around {
+    let q = clamp(at * dense(), vec2<f32>(0.5), btm_view.size * dense() - 0.5);
+    if (dense() == detail()) { return Around(0.0, q, false); }
+    let s = btm_picture(R_shade, q);
+    return Around(s.r, q, abs(s.a * 255.0 - f32(code & 255u)) < 0.02);
+}
 fn shown_by(q: vec2<i32>) -> u32 { return u32(btm_picture_pixel(R_shade, q).a * 255.0 + 0.5); }
 
 // The scene at a place between pixels, from those that are seen only.
@@ -103,16 +112,21 @@ fn effect(at: vec2<f32>) -> vec3<f32> {
     let beam = (code & 512u) != 0u;
     // what a pixel shows of the picture may come from beside it
     let from_ = clamp(p + vec2<i32>(round(moved * detail())), vec2<i32>(0), px(btm_view.size) - 1);
-    let texel = texel_for(p, code);
+    let bent = any(from_ != p);
+    let near = around_(select(at, mid(from_), bent), code);
+    var texel = vec2<i32>(0);
+    if (!near.all_like) { texel = texel_for(p, code); }
     let shadows = shadow();
     if (shadows.z != 0.0 && !gives) {
-        let sun = btm_picture_pixel(R_shade, select(texel, lit_px(from_), any(from_ != p))).r;
+        var sun = near.sun;
+        if (!near.all_like) { sun = btm_picture_pixel(R_shade, select(texel, lit_px(from_), bent)).r; }
         let dark = (1.0 - sun) * shadows.x * select(1.0, 0.4, seen == 1u);
         c *= mix(vec3<f32>(1.0), select(vec3<f32>(0.36, 0.40, 0.50), vec3<f32>(0.50, 0.53, 0.60), what == MODEL), dark);
     }
     let many = work().w;
     if (glows.z != 0.0) {
-        let given = btm_picture_pixel(R_light, texel);
+        var given = vec4<f32>(0.0);
+        if (near.all_like && !bent) { given = btm_picture(R_light, near.at); } else { given = btm_picture_pixel(R_light, select(texel, lit_px(p), near.all_like)); }
         let l = given.rgb;
         // The light multiplies what the surface is, so that its hue and texture stay; much of it is held.
         // Where many add up they colour the place more than they brighten it, so that what stands there can be seen.
