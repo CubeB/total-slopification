@@ -433,17 +433,21 @@ local function things(trees)
   local list, k, standing, flying, low = {}, 0, 0, 0, NONE_FLY
   local view, lifted = N.view, N.lifted or {}
   local sx, sz, w, h, sea, ground = view.scrollX, view.scrollZ, view.viewW, view.viewH, N.sea, Map.height
-  local function add(x, z, foot, half, high, id)
+  local function add(x, z, foot, half, high, id, leans)
     local px, py = x - sx, z - sz
     local row = py - foot / 2
     if k >= MOST_THINGS * 8 or px + half < 0 or px - half > w or row + half < 0 or row - high / 2 - half > h then return end
     local over = foot - max(sea, ground(x, z) or 0)
     list[k + 1], list[k + 2], list[k + 3], list[k + 4] = px, py, foot, high
-    list[k + 5], list[k + 6], list[k + 7], list[k + 8] = half, (over > 14 or foot + high < sea) and 1 or 0, id, over + high
+    list[k + 5], list[k + 6], list[k + 7], list[k + 8] = half, leans and 2 or (over > 14 or foot + high < sea) and 1 or 0, id, over + high
     k = k + 8
-    local flies, top = list[k - 2] == 1, foot + high + 4
-    if not flies and top > standing then standing = top end
-    if flies or foot - 4 < sea then flying, low = max(flying, top), min(low, foot - 4) end
+    local how, top = list[k - 2], foot + high + 4
+    if how ~= 1 and top > standing then standing = top end
+    if how == 1 or foot - 4 < sea then
+      flying, low = max(flying, top), min(low, foot - 4)
+    elseif how == 2 then
+      flying, low = max(flying, top), min(low, foot + 14)
+    end
   end
   local v = N.units()
   for i = 1, v.n do
@@ -455,7 +459,7 @@ local function things(trees)
     local f = lying[i]
     add(f[1], f[2], f[3], f[4], f[5], 0)
   end
-  for _, f in ipairs(trees) do add(f[1], f[2], f[3], f[4], f[5], 0) end
+  for _, f in ipairs(trees) do add(f[1], f[2], f[3], f[4], f[5], 0, true) end
   local shots, n = N.shots()
   for i = 1, n do
     local s = shots[i]
