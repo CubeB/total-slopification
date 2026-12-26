@@ -260,7 +260,7 @@ test("shaders: the pictures leave room under a mod's 768 MiB in a view of 3840 b
     end
     assert(n <= 8, line)
   end
-  for line in text:match('"pictures".-%]\n'):gmatch("{[^\n]+}") do
+  for line in text:match('"pictures".-\n  %],\n'):gmatch("{[^\n]+}") do
     local name, format = line:match('"name": "(%w+)"'), line:match('"format": "(%w+)"')
     local w, h = line:match('"size": %[(%d+), (%d+)%]')
     if not w then
