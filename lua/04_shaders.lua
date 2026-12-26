@@ -30,7 +30,8 @@ local runs, failures = false, 0
 -- adapter since version 1.8 of the interface), less how long they didn't, and at 3 s it switches them off (Shader.time).
 --
 -- Where btm says it, the levels of QUALITY go as in the old FX version: from the finest, down when the mean of `SOME` measures or more is over
--- the limit, and up when that of `MANY` is under a third of it, of twice as many after each step down. The mean starts anew at each level.
+-- the limit, and up when that of `MANY` is under a third of it, of twice as many after each step down. The mean starts anew at each level,
+-- without the first `LATE` measures, which may still be of the level before: btm tells a frame's time two to four frames later.
 --
 -- The rest is the safety net under that, and all there is on a btm that doesn't say it. It counts as btm does, a little sooner and with room
 -- to spare: at each step of `STEP_DOWN` they get less to do. A level is no matter of the time alone, as an adapter with little to do lowers
@@ -41,7 +42,7 @@ local runs, failures = false, 0
 -- that the look doesn't go to and fro.
 local ALLOWED, PART = 10, .98                 -- milliseconds, where btm doesn't say; and how much of the time is taken
 local FIRST = Shader.limit and 1 or 2         -- the level to begin with, until it is known what the adapter can do
-local SOME, MANY, ROOM = 8, 150, 1 / 3        -- measures, and the part of the limit
+local SOME, MANY, LATE, ROOM = 8, 150, 3, 1 / 3        -- measures, and the part of the limit
 -- Of the count, in milliseconds; what it must have grown at a level that is too much; the time between two steps down.
 local STEP_DOWN, GROWN, AGAIN, LAST_RESORT, NOW = 1000, 200, 300, 2500, 2750
 local CALM, MOST_CALM = 10000, 320000         -- milliseconds
@@ -54,8 +55,8 @@ local function pace()
   local ms, now = Shader.time and Shader.time(), Client.time()
   if not ms or ms == last or ms == 0 then return end               -- one frame's time is told in several
   last = ms
-  mean = seen == 0 and ms or mean * .8 + ms * .2
   seen = seen + 1
+  if seen > 0 then mean = seen == 1 and ms or mean * .8 + ms * .2 end
   local since = min(250, now - (measuredAt or now))
   measuredAt = now
   local told = Shader.limit and Shader.limit()
@@ -69,18 +70,18 @@ local function pace()
     or over >= STEP_DOWN and level < PAINTER and (over - least >= GROWN and now - changedAt >= AGAIN or over >= NOW) then
     -- what was tried lately was too much
     if triedAt and now - triedAt < 2 * CALM then calm = min(MOST_CALM, calm * 2) end
-    level, changedAt, triedAt, least, seen, failed = level + 1, now, nil, over, 0, failed + 1
+    level, changedAt, triedAt, least, seen, failed = level + 1, now, nil, over, -LATE, failed + 1
     if over >= LAST_RESORT then level = PAINTER end
     if level == PAINTER then dotsUntil = now + max(calm, 60000) end
   elseif more and level > 1 then
-    level, changedAt, triedAt, seen = level - 1, now, now, 0
+    level, changedAt, triedAt, seen = level - 1, now, now, -LATE
   end
 end
 -- Whether the shaders have a rest, as even the least of them was too much.
 local function resting()
   if level < PAINTER then return false end
   if Client.time() < dotsUntil then return true end
-  level, changedAt, triedAt, measuredAt, least, seen = PAINTER - 1, Client.time(), Client.time(), nil, over, 0
+  level, changedAt, triedAt, measuredAt, least, seen = PAINTER - 1, Client.time(), Client.time(), nil, over, -LATE
   return false
 end
 function N.level_of_shaders() return level, mean, over end

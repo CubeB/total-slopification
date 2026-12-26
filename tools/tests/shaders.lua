@@ -293,16 +293,20 @@ test("shaders: btm never has to switch them off, however long they take", functi
   end
 end)
 
--- The rule of the old FX version, in its own numbers: levels from 0 to 3.
+-- The rule of the old FX version, in its own numbers: levels from 0 to 3. The first three measures of a level are still those of the last one.
 local function fx_pace(most)
   local p = {level = 0, mean = 0, seen = 0, failed = 0}
   return function(ms)
+    if p.seen < 0 then
+      p.seen = p.seen + 1
+      return p.level
+    end
     p.mean = p.seen == 0 and ms or p.mean * .8 + ms * .2
     p.seen = p.seen + 1
     if p.seen >= 8 and p.mean > most and p.level < 3 then
-      p.failed, p.level, p.seen = p.failed + 1, p.level + 1, 0
+      p.failed, p.level, p.seen = p.failed + 1, p.level + 1, -3
     elseif p.seen >= 150 << math.min(p.failed, 6) and p.mean < most / 3 and p.level > 0 then
-      p.level, p.seen = p.level - 1, 0
+      p.level, p.seen = p.level - 1, -3
     end
     return p.level
   end
@@ -322,9 +326,10 @@ test("shaders: where btm says what they may take, the level is the FX version's 
       quiet(c)
       c.limit = limit
       c.draw(1)
-      local fx, changes, level = fx_pace(limit * .98), 0, 1
+      local fx, changes, level, before = fx_pace(limit * .98), 0, 1, {1, 1, 1}
       for tick = 2, 3000 do
-        c.took = takes(level, tick / 30) * (1 + tick % 7 / 1000)
+        c.took = takes(before[1], tick / 30) * (1 + tick % 7 / 1000)
+        before = {before[2], before[3], level}
         local want = c.took and fx(c.took) + 1
         c.draw(tick)
         local now = c.env.Slopify.level_of_shaders()
