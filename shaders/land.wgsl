@@ -9,6 +9,11 @@ fn speck_at(m: vec2<i32>) -> f32 {
     return f32((h ^ (h >> 15u)) & 0xffffu) / 65535.0 - 0.5;
 }
 
+// How much the wind's waves and a gust's push change what is wholly green, at the most: half a step of a colour is not seen.
+const LEAST = 0.5 / 255.0;
+fn flat_grass(hard: f32) -> f32 { return (1.0 - exp(-hard * 1.1)) * 0.40; }
+fn most_of(waves: f32, hard: f32) -> f32 { return (waves + flat_grass(hard) * 1.45) * 1.8; }
+
 // Shapes are the blocks of the view, and one with no grass, no stain and no mark in it isn't drawn. The smaller levels of these pictures tell: they
 // have the mean of what is there. The corners of a block are read too, as a level's pixels aren't quite the blocks'. The marks have no such levels:
 // none is less than 4 pixels wide, so places 2.7 apart find all.
@@ -16,12 +21,14 @@ const BLOCK = 32.0;
 fn corner(shape: i32, corner: i32) -> BtmCorner {
     let columns = i32(ceil(btm_view.size.x / BLOCK));
     let first = vec2<f32>(f32(shape % columns), f32(shape / columns)) * BLOCK;
-    var has_grass = 0.0;
+    var grass = 0.0;
+    var hard = 0.0;
     var has_stain = 0.0;
     var has_mark = 0.0;
     for (var i = 0; i < 9; i++) {
         let q = first + vec2<f32>(f32(i % 3), f32(i / 3)) * BLOCK * 0.5;
-        if (also().y != 0.0) { has_grass += btm_picture_level(R_floor, q, 4.0).w; }
+        if (also().y != 0.0) { grass = max(grass, btm_picture_level(R_floor, q, 4.0).w); }
+        if (how_windy().w != 0.0) { hard = max(hard, length(btm_picture(R_push, q).xy)); }
         if (also().x != 0.0) { has_stain += dot(btm_picture_level(R_stains, q, 4.0), vec4<f32>(1.0)); }
     }
     if (has().z != 0.0) {
@@ -30,7 +37,9 @@ fn corner(shape: i32, corner: i32) -> BtmCorner {
             has_mark = btm_picture(R_marks, q * finest()).a;
         }
     }
-    if (has_grass + has_stain + has_mark <= 0.0) { return BtmCorner(NOWHERE, vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0)); }
+    // the waves' light is no more than this (breeze.wgsl)
+    let blown = grass * most_of(min(how_windy().y, 2.0) * 0.15, hard);
+    if (blown < LEAST && has_stain + has_mark <= 0.0) { return BtmCorner(NOWHERE, vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0)); }
     let to = min(first + (side(corner) * 0.5 + 0.5) * BLOCK, btm_view.size);
     return BtmCorner(to * on_view(), vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0));
 }
@@ -47,22 +56,23 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
     if (also().x != 0.0) { stain = 1.0 - exp(-btm_picture(R_stains, at)); }
     var mark = vec2<f32>(0.0);
     if (has().z != 0.0) { mark = btm_picture_pixel(R_marks, vec2<i32>(mid(p) * finest())).rg; }
-    if (grass + stain.r + stain.g + stain.b + mark.r + mark.g < 0.004 || !is_ground(p) || shape_px(p).w != GROUND) { return vec4<f32>(0.0); }
+    var hard = 0.0;
+    var waves = 0.0;
+    if (grass > 0.0) {
+        if (how_windy().w != 0.0) { hard = length(btm_picture(R_push, at).xy); }
+        if (how_windy().y > 0.0) { waves = btm_picture(R_breeze, at).x; }
+    }
+    let blown = grass * most_of(abs(waves), hard) >= LEAST;
+    if (!blown && stain.r + stain.g + stain.b + mark.r + mark.g < 0.004 || !is_ground(p) || shape_px(p).w != GROUND) { return vec4<f32>(0.0); }
     let gray = (mask_at(p) & 3u) == 1u;
     let part = select(1.0, 0.4, gray);
     let m = map_at(at);
     let grain = noise(floor(m) / 61.0);
     // another number for each pixel of the map, so that an edge is as crisp as the ground is
     let speck = speck_at(vec2<i32>(floor(m)));
-    if (grass > 0.0) {
-        let how = how_windy();
-        var push = vec2<f32>(0.0);
-        if (how.w != 0.0) { push = btm_picture(R_push, at).xy; }
-        let hard = length(push);
-        var light = 0.0;
-        if (how.y > 0.0) { light = btm_picture(R_breeze, at).x; }
+    if (blown) {
         // grass laid flat shows its bright side, in streaks
-        light += (1.0 - exp(-hard * 1.1)) * 0.40 * (0.25 + 1.2 * smoothstep(0.32, 0.68, grain.w));
+        let light = waves + flat_grass(hard) * (0.25 + 1.2 * smoothstep(0.32, 0.68, grain.w));
         c *= 1.0 + light * (0.55 + 0.9 * grain.y + 0.7 * speck) * grass * part * (1.0 - stain.r);
     }
     if (stain.r + stain.g > 0.004) {

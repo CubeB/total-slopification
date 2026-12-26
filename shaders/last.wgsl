@@ -140,16 +140,19 @@ fn effect(place: vec2<f32>) -> vec3<f32> {
         var given = vec4<f32>(0.0);
         if (near.all_like && !bent) { given = btm_picture(R_light, near.at); } else { given = btm_picture_pixel(R_light, select(texel, lit_px(p), near.all_like)); }
         let l = given.rgb;
-        // The light multiplies what the surface is, so that its hue and texture stay; much of it is held.
-        // Where many add up they colour the place more than they brighten it, so that what stands there can be seen.
-        let bright = max(top_of(l), 0.0001);
-        let hue = pow(l / bright, vec3<f32>(1.7));
-        let shine = l / bright * given.a * (1.0 - 0.6 * many);
-        let held = mix(l / (1.0 + 0.22 * bright), hue * 0.55 * (1.0 - exp(-bright)), many);
-        if (what == MODEL) {
-            add += dimmed(held * (c * 2.6 + 0.012) + shine / (1.0 + 0.5 * top_of(shine)) * (c * 0.7 + 0.22), seen);
-        } else {
-            add += dimmed(held * (c * 2.3 + 0.045) + held * min(top_of(l), 1.5) * 0.10 * (1.0 - many) + shine * 0.25, seen);
+        // (most of a picture has none)
+        if (any(given != vec4<f32>(0.0))) {
+            // The light multiplies what the surface is, so that its hue and texture stay; much of it is held.
+            // Where many add up they colour the place more than they brighten it, so that what stands there can be seen.
+            let bright = max(top_of(l), 0.0001);
+            let hue = pow(l / bright, vec3<f32>(1.7));
+            let shine = l / bright * given.a * (1.0 - 0.6 * many);
+            let held = mix(l / (1.0 + 0.22 * bright), hue * 0.55 * (1.0 - exp(-bright)), many);
+            if (what == MODEL) {
+                add += dimmed(held * (c * 2.6 + 0.012) + shine / (1.0 + 0.5 * top_of(shine)) * (c * 0.7 + 0.22), seen);
+            } else {
+                add += dimmed(held * (c * 2.3 + 0.045) + held * min(top_of(l), 1.5) * 0.10 * (1.0 - many) + shine * 0.25, seen);
+            }
         }
     }
     if (has().w != 0.0) {
@@ -160,18 +163,21 @@ fn effect(place: vec2<f32>) -> vec3<f32> {
         add *= 1.0 - s.a * part;
     }
     if (glows.x > 0.0) {
-        // raised so that a single shell has a halo, and held so that a large fire doesn't whiten all around it
-        var g = btm_picture(R_glow, at).rgb * glows.y * select(7.0, 1.2, gives && !beam);
-        let much = top_of(g);
-        g = g / (1.0 + 0.8 * much) * glows.x;
-        // a hull in front of the light is lit by it above, and keeps its look
-        if (what == MODEL && !gives) { g *= 0.3; }
-        // among many fires it is a coloured rim on each, not a mist over all
-        g = mix(g, pow(g / max(top_of(g), 0.0001), vec3<f32>(1.6)) * top_of(g) * 0.4, many);
-        // On bright ground there is no room for more light: the halo shows as its hue there.
-        let tint = 0.6 * (1.0 - exp(-1.6 * top_of(g))) * smoothstep(0.35, 0.95, luma(c)) * select(1.0, 0.25, seen == 1u);
-        c *= 1.0 - tint * (1.0 - g / max(top_of(g), 0.0001));
-        add += dimmed(g, seen);
+        let glowing = btm_picture(R_glow, at).rgb;
+        if (any(glowing != vec3<f32>(0.0))) {
+            // raised so that a single shell has a halo, and held so that a large fire doesn't whiten all around it
+            var g = glowing * glows.y * select(7.0, 1.2, gives && !beam);
+            let much = top_of(g);
+            g = g / (1.0 + 0.8 * much) * glows.x;
+            // a hull in front of the light is lit by it above, and keeps its look
+            if (what == MODEL && !gives) { g *= 0.3; }
+            // among many fires it is a coloured rim on each, not a mist over all
+            g = mix(g, pow(g / max(top_of(g), 0.0001), vec3<f32>(1.6)) * top_of(g) * 0.4, many);
+            // On bright ground there is no room for more light: the halo shows as its hue there.
+            let tint = 0.6 * (1.0 - exp(-1.6 * top_of(g))) * smoothstep(0.35, 0.95, luma(c)) * select(1.0, 0.25, seen == 1u);
+            c *= 1.0 - tint * (1.0 - g / max(top_of(g), 0.0001));
+            add += dimmed(g, seen);
+        }
     }
     if (has().x != 0.0) {
         // it is in the lens, so over all of the world; held by its hue, so that many don't whiten the picture
