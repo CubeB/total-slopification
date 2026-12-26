@@ -3,7 +3,7 @@
 --
 -- The tests run in parts, each a Lua of its own, as many at once as there are processors. `lua tools/test.lua N` runs part N alone, here,
 -- `lua tools/test.lua N 2 8` the second of 8 slices of it, and `lua tools/test.lua nuke` the parts of tools/tests/nuke.lua. Such a file gets what it needs as one table: see "Files of tests".
-local FILES = {"00_common", "01_scene", "01_stock", "02_slop", "03_paint", "04_shaders", "05_models", "10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes", "60_shake", "62_smoke",
+local FILES = {"00_common", "01_scene", "01_stock", "02_slop", "03_paint", "04_shaders", "05_looks", "05_models", "10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes", "60_shake", "62_smoke",
   "64_tracks", "66_shadows", "67_crisp", "68_debris", "69_scorch", "70_wreckage", "71_casings", "72_drop", "73_jets", "74_hitmarkers", "75_nuke", "76_combo",
   "77_haze", "78_nature", "79_nanolathe", "80_panel", "86_slop101", "88_lensflares", "90_lights"}
 local FAMILIES = {"10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes", "60_shake", "62_smoke", "64_tracks", "66_shadows",
@@ -12,7 +12,7 @@ local FAMILIES = {"10_flares", "20_shockwaves", "30_glow", "40_water", "50_wakes
 local NAMES = {"flares", "shockwaves", "glow", "water", "wakes", "shake", "smoke", "tracks", "shadows", "drop", "wreckage", "lensflares", "crisp",
   "hitmarkers", "combo", "scorch", "casings", "jets", "nuke", "haze", "nature", "nanolathe", "sounds"}
 local TESTS = {"hits", "combo", "scorch", "casings", "jets", "nuke", "haze", "nature", "nanolathe", "stock", "shaders"}     -- in tools/tests, if there
-local ALWAYS = {"00_common", "01_scene", "01_stock", "02_slop", "03_paint", "04_shaders", "05_models", "68_debris", "80_panel", "86_slop101", "90_lights"}
+local ALWAYS = {"00_common", "01_scene", "01_stock", "02_slop", "03_paint", "04_shaders", "05_looks", "05_models", "68_debris", "80_panel", "86_slop101", "90_lights"}
 local KINDS = {"light", "ring", "wake", "puff", "mark", "shard", "flare", "topple", "haze", "trail", "gust", "build"}
 local LIMIT = {light = 1024, ring = 64, wake = 4096, puff = 2048, mark = 8192, shard = 4096, flare = 64, topple = 1024, haze = 256, trail = 2048, gust = 64,
   build = 128}

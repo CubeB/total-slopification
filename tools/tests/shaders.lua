@@ -217,6 +217,36 @@ test("shaders: a mod packed without them, or on an older btm, uses the painter",
   end
 end)
 
+test("looks: trees sway and fall and a unit is lifted by btm, or by the painter when it can't", function()
+  for _, state in ipairs {"on", "unavailable"} do
+    local c = client(nil, state)
+    quiet(c)
+    local P = c.env.Paint
+    c.features = {}
+    for i = 0, 5 do c.features[i + 1] = {type = 1, cx = 70 + i, cz = 70, x = 1128 + 16 * i, h = 80, z = 1128} end
+    asks(c, function()
+      P.wind(2, .4)
+      P.topples({70}, {70}, {.9}, {1.5}, {.5}, 1)
+      P.lift(7, 120)
+    end)
+    local swayed = 0
+    for t = 1, 40 do
+      c.draw(t)
+      for id, look in pairs(c.looks) do
+        if look and type(look) == "table" and look.bendX then
+          assert(id ~= "70,70", "one that falls sways too")
+          swayed = swayed + 1
+        end
+      end
+    end
+    if state == "on" then
+      assert(swayed > 40 and near(c.looks["70,70"].lean, .9) and near(c.looks["70,70"].toward, 1.5) and c.looks["70,70"].tint > .3 and c.looks[7].up == 120)
+    else
+      assert(not next(c.looks), "looks for a renderer that has none")
+    end
+  end
+end)
+
 for _, level in ipairs {0, 50, 101} do
   long("shaders: a huge battle at level " .. level .. " keeps to its limits", function()
     local c = client(nil, "on")
