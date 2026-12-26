@@ -37,10 +37,12 @@ local ALLOWED, PART = 10, .98                 -- milliseconds, where btm doesn't
 local FIRST = 2                               -- the level to begin with, until it is known what the adapter can do
 local STEP_DOWN, GROWN, AGAIN, LAST_RESORT, NOW = 1000, 200, 300, 2500, 2750                       -- of the count, in milliseconds; what it must have grown at a level that is too much; the time between two steps down
 local CALM, MOST_CALM = 10000, 320000         -- milliseconds
+local SOON, ROOM = 2000, .7                   -- the first try comes this soon where a frame takes less than this part of the limit
 local NO_GLOW, NO_WAVES, NO_SUN, NO_LIGHTS, NO_MARKS, PAINTER = 5, 6, 7, 8, 9, 10
 local level, mean, over, calm, last = FIRST, 0, 0, CALM, nil
 local least = 0                               -- of the count at this level: it sinks slowly, also where the level is right
 local measuredAt, changedAt, triedAt, dotsUntil = nil, 0, nil, nil
+local first = true                            -- the level was never changed
 local function pace()
   local ms, now = Shader.time and Shader.time(), Client.time()
   if not ms or ms == last or ms == 0 then return end               -- one frame's time is told in several
@@ -54,11 +56,11 @@ local function pace()
   if over >= STEP_DOWN and level < PAINTER and (over - least >= GROWN and now - changedAt >= AGAIN or over >= NOW) then
     -- what was tried lately was too much
     if triedAt and now - triedAt < 2 * CALM then calm = min(MOST_CALM, calm * 2) end
-    level, changedAt, triedAt, least = level + 1, now, nil, over
+    level, changedAt, triedAt, least, first = level + 1, now, nil, over, false
     if over >= LAST_RESORT then level = PAINTER end
     if level == PAINTER then dotsUntil = now + max(calm, 60000) end
-  elseif over == 0 and level > 1 and now - changedAt >= calm then
-    level, changedAt, triedAt = level - 1, now, now
+  elseif over == 0 and level > 1 and now - changedAt >= (first and mean < limit * ROOM and SOON or calm) then
+    level, changedAt, triedAt, first = level - 1, now, now, false
   end
 end
 -- Whether the shaders have a rest, as even the least of them was too much.

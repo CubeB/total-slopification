@@ -299,6 +299,12 @@ test("shaders: they may take as long as btm says, and 10 ms where it doesn't say
   assert(paced(20, function(l) return l == 1 and 18 or 14 end, 20) == 1)
   local _, most, seen = paced(60, function(l) return 52 - 4.8 * l end, 20)
   assert(math.max(table.unpack(seen)) == 7 and most < 3, most .. ": " .. table.concat(seen, " "))
+  -- with much room the finest look comes soon after the start, once; else after the usual calm
+  local early, _, one = paced(4, function(l) return l == 1 and 13 or 12 end, 20)
+  assert(early == 1 and table.concat(one, " ") == "2 1", table.concat(one, " "))
+  assert(paced(4, function() return 8 end, 10) == 2)
+  local back, worst, all_ = paced(9, function(l) return l == 1 and 25 or 12 end, 20)
+  assert(back == 2 and table.concat(all_, " ") == "2 1 2" and worst < 1.5, table.concat(all_, " "))
   -- btm can't say it before its first frame
   local c = client()
   quiet(c)
