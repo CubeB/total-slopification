@@ -2,7 +2,17 @@
 // the thing's pixels that stand on that point of the map: those in the column of the screen above it, each as high as it is far up.
 // A thing is two values: its point (x, z) on the map from the view's corner, its foot and how high it is; half its width, whether it flies
 // (or dives) or is a tree that leans, the unit's number.
+//
+// Pieces of units that broke up fly, and no script knows where. So the shapes after the things are places of the view where some may be, and
+// each that shows one stands for itself (lib/pieces.wgsl).
 fn corner(shape: i32, corner: i32) -> BtmCorner {
+    if (shape >= things()) {
+        let s = piece_at(shape - things());
+        if (s.w == 0.0) { return BtmCorner(NOWHERE, vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0)); }
+        let wide = ceil(pieces_from().z / cast_texel());
+        let to = floor(s.xy / cast_texel()) + (side(corner) * 0.5 + 0.5) * wide;
+        return BtmCorner(to, select(vec4<f32>(1.0, s.z, 0.0, 0.0), vec4<f32>(0.0, 0.0, 1.0, s.z), s.w == FLIES), vec4<f32>(0.0, PIECE, 0.0, 0.0), vec4<f32>(0.0));
+    }
     let a = btm_data(shape * 2);
     let b = btm_data(shape * 2 + 1);
     return BtmCorner((a.xy + side(corner) * (b.x + 2.0)) / cast_texel(), a, b, vec4<f32>(0.0));
@@ -10,6 +20,7 @@ fn corner(shape: i32, corner: i32) -> BtmCorner {
 
 const FLIES = 1.0;
 const LEANS = 2.0;
+const PIECE = 3.0;
 
 // Whether a point of a tree that leans hangs over the ground. What stands is seen down to its foot from there: in the blocks of 16 pixels
 // around, two to each side, one up and three down, its lower parts show, each in its share of the way to the foot. Where the lowest of them
@@ -26,6 +37,7 @@ fn hangs(at: vec2<f32>, top: f32, foot: vec3<f32>) -> bool {
 }
 
 fn paint(p: BtmPoint) -> vec4<f32> {
+    if (p.b.y == PIECE) { return p.a; }
     let t = cast_texel();
     let at = floor(p.at) * t;
     let foot = p.a.z;

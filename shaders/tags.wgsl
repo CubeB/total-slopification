@@ -23,14 +23,13 @@ fn disc(l: vec4<f32>) -> f32 {
     return select(l.z, l.w, n >= 2);
 }
 
-// Whether their light is so white at a place that nothing that flies is seen on it. The game's picture of one has 32 rows, the brightest in its
-// middle, with grain; added up they hide a pixel from 24 rows to 60 on, each pixel by a number of its own.
-const FAINT = 24.0;
-const WHITE = 60.0;
-fn too_white(at: vec2<f32>) -> bool {
+// Their light at a place: the game's picture of one has 32 rows, the brightest in its middle, with grain. The rows of all added up, and how many
+// times as bright they make what is there.
+fn thrown_at(at: vec2<f32>) -> vec2<f32> {
     let first = BEAMS + i32(also().w);
     let place = floor(at);
     var sum = 0.0;
+    var times = 1.0;
     for (var i = 1; i <= thrown(); i++) {
         let l = btm_data(first + i);
         let off = floor(l.xy + 0.5) - place;
@@ -39,12 +38,31 @@ fn too_white(at: vec2<f32>) -> bool {
         if (half <= 0.0) { continue; }
         let grain = floor(fract(sin(dot(place + l.xy, vec2<f32>(12.9898, 78.233))) * 43758.547) * 10.0);
         let row = floor(32.0 * (sqrt(off.x * off.x + 1.33 * off.y * off.y) + grain) / half);
-        sum += clamp(32.0 - row, 0.0, 31.0);
+        let bright = clamp(32.0 - row, 0.0, 31.0);
+        sum += bright;
+        times *= 1.0 + bright / 30.0;
     }
+    return vec2<f32>(sum, times);
+}
+
+// Whether it is so white at a place that nothing that flies is seen on it: from 24 rows to 60 on, each pixel by a number of its own.
+const FAINT = 24.0;
+const WHITE = 60.0;
+fn too_white(at: vec2<f32>) -> bool {
+    let sum = thrown_at(at).x;
     if (sum <= FAINT) { return false; }
-    let p = vec2<f32>(px(at)) + btm_data(first).xy * detail();
+    let p = vec2<f32>(px(at)) + btm_data(BEAMS + i32(also().w)).xy * detail();
     let own = fract(52.98292 * fract(0.06711056 * p.x + 0.00583715 * p.y));
     return sum > FAINT + floor(own * (WHITE - FAINT));
+}
+
+// Whether the white of a picture of an explosion is on ground that their light had made white before: then it changes nothing, and gives no light.
+const ALL_WHITE = 0.96;
+fn on_white(at: vec2<f32>) -> bool {
+    let c = btm_world(at);
+    if (min(c.r, min(c.g, c.b)) < ALL_WHITE || thrown() == 0) { return false; }
+    let ground = btm_map_colour(map_at(at)) * thrown_at(at).y;
+    return min(ground.r, min(ground.g, ground.b)) >= ALL_WHITE;
 }
 
 fn step_at(at: vec2<f32>) -> vec4<f32> {
@@ -56,11 +74,13 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
     let model = is_model(at);
     let s = shape_px(px(at));
     if (model) { tag |= 32u; }
-    if (kind == BTM_SHOT) {
+    // what smoke or another's light lies over shows other colours than its own, and gives no light
+    let own = over == 0 || over == BTM_FLAME || over == BTM_SPARK;
+    if (own && kind == BTM_SHOT) {
         tag |= 8u;
         if (on_beam(at)) { tag |= 16u; } else if (!model) { tag |= 64u; }
     }
-    if (kind == BTM_BLAST) { tag |= 72u; }
+    if (own && kind == BTM_BLAST && !on_white(at)) { tag |= 72u; }
     if (over == BTM_FLAME) { tag |= 72u; }
     if (over == BTM_SPARK) { tag |= 8u; }
     if ((over == BTM_LIGHT || over == BTM_SMOKE) && too_white(at)) { tag |= 128u; }

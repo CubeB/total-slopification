@@ -470,6 +470,40 @@ local function things(trees)
   return list, k // 8, standing, flying, low
 end
 
+-- Pieces of a unit that broke up fly about for some time, and btm tells of none: the part of the view where some may be, as {x, y, how far the
+-- places are apart at which the step looks for one, how many a row has}, how many places, and the highest and the lowest of them.
+local PIECES_FLY, PIECE_SPEED, PIECE_HIGH = 120, 5, 200     -- ticks, pixels a tick, pixels
+local MOST_PLACES = 60000
+local broken, brokenTick = {}, nil
+local function pieces()
+  local tick, view = N.tick, N.view
+  if tick ~= brokenTick then
+    if brokenTick and tick < brokenTick then broken = {} end
+    brokenTick = tick
+    for _, d in ipairs(N.deaths()) do broken[#broken + 1] = {d.x, d.z, d.y, tick} end
+  end
+  local x0, y0, x1, y1, high, low = view.viewW, view.viewH, 0, 0, 0, NONE_FLY
+  for i = #broken, 1, -1 do
+    local d = broken[i]
+    local age = tick - d[4]
+    if age > PIECES_FLY then
+      broken[i] = broken[#broken]
+      broken[#broken] = nil
+    else
+      local far, x, y = 40 + PIECE_SPEED * age, d[1] - view.scrollX, d[2] - d[3] / 2 - view.scrollZ
+      x0, x1 = min(x0, x - far), max(x1, x + far)
+      y0, y1 = min(y0, y - far - PIECE_HIGH / 2), max(y1, y + far)
+      high, low = max(high, d[3] + PIECE_HIGH), min(low, d[3] + 14)
+    end
+  end
+  x0, y0, x1, y1 = max(0, x0 // 1), max(0, y0 // 1), min(view.viewW, x1), min(view.viewH, y1)
+  if x0 >= x1 or y0 >= y1 then return {0, 0, 2, 1}, 0, 0, NONE_FLY end
+  local apart = 2
+  while ((x1 - x0) // apart + 1) * ((y1 - y0) // apart + 1) > MOST_PLACES do apart = apart + 1 end
+  local columns, rows = (x1 - x0) // apart + 1, (y1 - y0) // apart + 1
+  return {x0, y0, apart, columns}, (columns * rows) // 1 | 0, high, low
+end
+
 -- ---- what is being built: three values each
 
 local AROUND = 12         -- pixels around the unit in which pieces of it may move
@@ -705,10 +739,13 @@ local function sendAll(ui)
   if glow then levels = max(2, min(MOST_LEVELS, math.ceil(math.log(max(glow[2], LEAST_RADIUS) / 2, 2)) + 1)) end
 
   local list, n, standing, flying, low = {}, 0, 0, 0, NONE_FLY
-  local trees = {}
+  local trees, flown, places = {}, nil, 0
   local fallen, fallenCount = fallenTrees(trees)
   if sun then
     list, n, standing, flying, low = things(trees)
+    local high, least
+    flown, places, high, least = pieces()
+    flying, low = max(flying, high), min(low, least)
     -- in place of the models' flat ones: the pictures of trees keep theirs
     if N.looks and N.looks() then
       local v = N.units()
@@ -759,10 +796,10 @@ local function sendAll(ui)
   -- what casts shadows
   local plates = count.shards > 0 and listed("shards", 11) .. lowestFirst("shards")
   if sun then
-    if n > 0 then
-      local bytes = column(list, n * 8)
-      send("cast", bytes, n)
-      send("reach", bytes, n)
+    if n + places > 0 then
+      local bytes = column(list, n * 8) .. column(flown, 4)
+      send("cast", bytes, n + places)
+      send("reach", bytes, n + places)
     end
     if plates then
       send("plates", plates, count.shards)
@@ -829,7 +866,7 @@ local function sendAll(ui)
   end
   -- light
   if lightCount > 0 then
-    local bytes, m, lit, casters = shown(lights, lightCount, sun and shadows[3] == 1 and (n > 0 or plates), quality)
+    local bytes, m, lit, casters = shown(lights, lightCount, sun and shadows[3] == 1 and (n + places > 0 or plates), quality)
     local work = pack("<ffffffff", dense, low, standing, flying, sun and min(1, shadows[1]) or 0, sun and shadows[2] or 0, quality[1], 0)
     if casters > 0 then send("lit", lit .. work, casters) end
     send("lights", bytes .. work, m)
