@@ -10,7 +10,7 @@ if not (N.painted and Shader and Shader.version and Shader.version() >= 3 and pc
 local floor, min, max, sqrt, abs = math.floor, math.min, math.max, math.sqrt, math.abs
 local pack, unpack, concat = string.pack, table.unpack, table.concat
 
-local STEPS = {"tile", "relief", "shore", "shore2", "shore3", "open", "beach", "sea", "counts", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "web",
+local STEPS = {"tile", "relief", "shore", "shore2", "shore3", "open", "beach", "sea", "counts", "beach2", "sea2", "counts2", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "web",
   "surf", "wakes", "waves", "caustics", "around", "water", "stains", "gusts", "breeze", "marks", "land", "holo", "rings", "many", "heat", "haze", "shards", "shard_shapes", "cases",
   "case_shapes", "shade", "trails", "puffs", "lit", "lights", "bright", "trail_glow", "holo_glow", "shard_glow", "down2", "down3", "down4", "down5",
   "down6", "up5", "up4", "up3", "up2", "up1", "flares", "last", "shake"}
@@ -521,7 +521,8 @@ end
 -- ---- what is worked out once for a map, a step or a few in each frame; again when btm has made the pictures anew
 
 local KEPT = {"noise", "relief", "shore", "open", "counts", "beach", "sea"}
-local SHORE, OPEN, TONES, TONES_DOWN = 12, 5, 19, 10       -- how many steps each has
+local SHORE, OPEN, TONES, TONES_DOWN = 12, 5, 19, 10       -- how many steps each has: three of the shore's in a frame, then two of the tones'
+local READY = SHORE // 3 + (TONES + 1) // 2                 -- the frames that all of it takes; the mod's water begins then
 local made, step = {}, 0
 local function once()
   for _, name in ipairs(KEPT) do
@@ -534,22 +535,44 @@ local function once()
     send("tile")
     chart("relief", 0)
   end
-  if N.sea <= 0 then step = SHORE + OPEN + TONES end
-  if step < SHORE then
-    -- three in a frame, as the sea is seen from the first one on
-    chart("shore", step)
-    chart("shore2", step + 1)
-    chart("shore3", step + 2)
-    step = step + 2
-  elseif step < SHORE + OPEN then
-    chart("open", step - SHORE)
-  elseif step < SHORE + OPEN + TONES then
-    local k = step - SHORE - OPEN
-    if k < TONES_DOWN then chart("counts", k) end
-    chart("beach", k)
-    chart("sea", k)
+  if N.sea <= 0 then step = READY end
+  local k = step - SHORE // 3
+  if k < 0 then
+    for i, name in ipairs {"shore", "shore2", "shore3"} do chart(name, step * 3 + i - 1) end
+  elseif step < READY then
+    if k < OPEN then chart("open", k) end
+    for i, set in ipairs {{"counts", "beach", "sea"}, {"counts2", "beach2", "sea2"}} do
+      local tone = 2 * k + i - 1
+      if tone < TONES_DOWN then chart(set[1], tone) end
+      if tone < TONES then
+        chart(set[2], tone)
+        chart(set[3], tone)
+      end
+    end
   end
   step = step + 1
+end
+
+-- ---- the shake: the picture is moved, turned, and made as much larger as it takes for no bare edge to show
+
+local function shaking(ui)
+  local x, y, turn = shake[1], shake[2], shake[3]
+  local s, c, hx, hy, size = math.sin(turn), math.cos(turn), ui.viewW / 2, ui.viewH / 2, 1
+  for i = -1, 1, 2 do
+    for j = -1, 1, 2 do
+      local dx, dy = i * hx - x, j * hy - y
+      size = max(size, abs(c * dx + s * dy) / hx, abs(c * dy - s * dx) / hy)
+    end
+  end
+  return c, s, size, hx, hy
+end
+
+function N.shaken(x, y)
+  if not shake or not N.shaded() then return 0, 0 end
+  local ui = N.view
+  local c, s, size, hx, hy = shaking(ui)
+  local dx, dy = x - ui.viewX - hx, y - ui.viewY - hy
+  return size * (c * dx - s * dy) + shake[1] - dx, size * (s * dx + c * dy) + shake[2] - dy
 end
 
 -- ---- the frame
@@ -586,7 +609,7 @@ local function sendAll(ui)
   local sun = shadows and shadows[1] > 0
   local stains, blowing = count.stains > 0, wind and wind[1] > 0
   local windy = blowing or #gusts > 0
-  local wet = step > SHORE + OPEN and N.sea > 0 and (water or count.wakes > 0)
+  local wet = step >= READY and N.sea > 0 and (water or count.wakes > 0)
   local fields = water or {caustics = 0, scale = 48, surf = 0, reach = 0}
   local bend = #rings > 0 or count.hazes > 0
   local ringSum, ringSquares = 0, 0
@@ -634,7 +657,7 @@ local function sendAll(ui)
   local a, b = first / WAYS * FULL_TURN, (first + 1) / WAYS * FULL_TURN
   local params = pack(form(48),
     fields.caustics or 0, fields.scale or 64, fields.surf or 0, fields.reach or 96,
-    step > SHORE + OPEN + TONES and fields.shallows or 0, wet and 1 or 0, 1, low,
+    fields.shallows or 0, wet and 1 or 0, 1, low,
     sun and min(1, shadows[1]) or 0, sun and shadows[2] or 0, sun and 1 or 0, sun and shadows[3] or 0,
     glow and glow[1] or 0, 1 / max(1, levels), lightCount > 0 and 1 or 0, bend and 1 or 0,
     #flares > 0 and 1 or 0, crisp and 1 or 0, count.marks > 0 and 1 or 0, (count.puffs > 0 or count.trails > 0) and 1 or 0,
@@ -650,7 +673,7 @@ local function sendAll(ui)
   send("tags", params)
   local view = N.view
   local times = Shader.made("floor")
-  if step <= 6 or times ~= floorMade or view.scrollX ~= floorX or view.scrollZ ~= floorZ then
+  if step <= 2 or times ~= floorMade or view.scrollX ~= floorX or view.scrollZ ~= floorZ then
     floorMade, floorX, floorZ = times, view.scrollX, view.scrollZ
     send("floor")
   end
@@ -737,22 +760,15 @@ local function sendAll(ui)
   if levels > 0 then
     if bright then send("bright") end
     if holoCount > 0 then send("holo_glow", holos, holoCount) end
-    for i = 2, levels do send("down" .. i) end
-    for i = levels - 1, 1, -1 do send("up" .. i) end
+    local beyond = pack("<ffff", ui.viewX, ui.viewY, ui.screenW - ui.viewX - ui.viewW, ui.screenH - ui.viewY - ui.viewH)
+    for i = 2, levels do send("down" .. i, beyond) end
+    for i = levels - 1, 1, -1 do send("up" .. i, beyond) end
   end
   if #flares > 0 then send("flares", column(flares, #flares), #flares // 8 * 9) end
   send("last", params)
   if shake then
-    -- the picture is moved, turned, and made as much larger as it takes for no bare edge to show
-    local x, y, turn = shake[1], shake[2], shake[3]
-    local s, c, hx, hy, size = math.sin(turn), math.cos(turn), ui.viewW / 2, ui.viewH / 2, 1
-    for i = -1, 1, 2 do
-      for j = -1, 1, 2 do
-        local dx, dy = i * hx - x, j * hy - y
-        size = max(size, abs(c * dx + s * dy) / hx, abs(c * dy - s * dx) / hy)
-      end
-    end
-    send("shake", pack("<ffff", c / size, s / size, hx + x, hy + y))
+    local c, s, size, hx, hy = shaking(ui)
+    send("shake", pack("<ffff", c / size, s / size, hx + shake[1], hy + shake[2]))
   end
 end
 

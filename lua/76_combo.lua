@@ -299,6 +299,12 @@ end
 -- The middle of a word, as a part of the view's height: lower at a high level, where the view shakes more.
 local function place() return Slop(.17, .21) end
 
+-- How far a word goes with the view that the mod's shaders shake, in whole pixels.
+local function shaken(x, y)
+  local dx, dy = N.shaken(x, y)
+  return math.floor(dx + .5), math.floor(dy + .5)
+end
+
 local function star(x, y, reach)
   local inner = reach // 4
   Draw.fill(x - reach, y, x + reach + 1, y + 1, white)
@@ -358,6 +364,8 @@ local function drawWord(tick)
   local p, age, middle, centre, x, y = wordAt(tick)
   if not p then return end
   local w, h, size = p.w, p.h, scale / 8
+  local dx, dy = shaken(middle, centre)
+  middle, centre, x, y = middle + dx, centre + dy, x + dx, y + dy
   if age < #SLAM then
     local k = SLAM[age + 1]
     Draw.image(p.images[age + 3], middle - w * k // 16, centre - h * k // 16)
@@ -409,8 +417,10 @@ local function drawCount(tick)
   local since = tick - bumped
   local jump = since < 4 and math.floor((4 - since) * Slop(2, 6) * size) or 0
   local middle = (x0 + x1) // 2
-  local x = middle - step * #text // 2
   local y = y0 + math.floor(math.max(tall * place(), 59 * size) + (best >= WORDS and 84 or 52) * size)
+  local dx, dy = shaken(middle, y + high // 2)
+  middle, y = middle + dx, y + dy
+  local x = middle - step * #text // 2
   local wobble = math.max(0, Slop(-5, 6) * size)
   for i = 1, #text do
     local glyph = i == 1 and 10 or text:byte(i) - 48
@@ -439,6 +449,8 @@ local function drawPhrase(tick)
   local top = y0 + math.floor(math.max(tall * place(), 59 * size) + (best >= WORDS and 162 or 130) * size)
   local x, half, left = (x0 + x1) // 2 - p.w // 2, p.h, SHOUT_LASTS - age
   if left <= LEAVES then half = p.h * left // (2 * LEAVES + 2) end
+  local dx, dy = shaken((x0 + x1) // 2, top + p.h // 2)
+  x, top = x + dx, top + dy
   local high = math.max(0, Slop(-2, 6)) * size
   for i = 1, #p.starts do
     local since = age - (age >= CRY and CRY or SAID[i] or SAID[#SAID])

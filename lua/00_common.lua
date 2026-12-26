@@ -50,6 +50,10 @@ end
 -- Whether the frame is drawn by the mod's shaders, and not by the painter's dots: 04_shaders.lua says when.
 function N.shaded() return false end
 
+-- How far a point of the screen goes as the view is shaken by the mod's shaders. They don't reach what is drawn over the view, so words
+-- and marks go there by themselves: 0, 0 while nothing shakes, or the camera itself does. 04_shaders.lua has the other one.
+function N.shaken(x, y) return 0, 0 end
+
 -- Whether an effect's script is loaded and hasn't failed.
 function N.works(name)
   local loaded = false

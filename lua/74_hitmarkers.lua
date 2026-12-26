@@ -310,7 +310,8 @@ N.on("over", "hitmarkers", function()
       local x, y = ox + m.x, oy + m.z - m.h / 2
       if x + 40 > left and x - 40 < right and y + 40 > top and y - 40 < bottom then
         local p = picture(kill, m.tilt, step(age, kill and KILL_LIFE or LIFE))
-        if p then image(p.image, floor(x) - p.half, floor(y) - p.half) end
+        local dx, dy = N.shaken(x, y)
+        if p then image(p.image, floor(x + dx) - p.half, floor(y + dy) - p.half) end
       end
     end
   end
@@ -327,6 +328,8 @@ N.on("over", "hitmarkers", function()
       if x > left and x < right and y > top and y < bottom then
         local shade = wild and RAINBOW[(i + age // 3) % #RAINBOW + 1] or t.kill and (age % 6 < 3 and GOLD or RED)[1]
           or WHITE[age < TEXT_LIFE - 9 and 1 or age < TEXT_LIFE - 4 and 2 or 3]
+        local dx, dy = N.shaken(x, y)
+        x, y = floor(x + dx), floor(y + dy)
         Draw.text(x + 1, y + 1, t.words, black, font)
         Draw.text(x, y, t.words, near[shade] or colour(shade), font)
       end
