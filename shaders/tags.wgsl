@@ -11,16 +11,21 @@ fn on_beam(at: vec2<f32>) -> bool {
     return false;
 }
 
-// How wide the disc of one is. Where that isn't known, the wider kind has light well past the other one's edge.
+// How wide the disc of one is. Where that isn't known, the wider kind has light well past the other one's edge. A place under smoke or an
+// explosion tells nothing of it, and one that is all under them is of the wider kind.
 fn disc(l: vec4<f32>) -> f32 {
     if (l.w == 0.0) { return l.z; }
-    let far = l.w * 0.4;
-    var n = 0;
-    for (var i = 0; i < 4; i++) {
-        let way = array<vec2<f32>, 4>(vec2<f32>(1.0, 0.0), vec2<f32>(0.0, 0.8), vec2<f32>(-1.0, 0.0), vec2<f32>(0.0, -0.8))[i];
-        n += i32(btm_over(l.xy + way * far) == BTM_LIGHT);
+    var lit = 0;
+    var open = 0;
+    for (var i = 0; i < 8; i++) {
+        let a = (f32(i) + 0.5) * TAU / 8.0;
+        let q = l.xy + vec2<f32>(cos(a), 0.85 * sin(a)) * l.w * select(0.3, 0.42, (i & 1) == 0);
+        let over = btm_over(q);
+        let light = over == BTM_LIGHT;
+        lit += i32(light);
+        open += i32(light || over != BTM_SMOKE && over != BTM_FLAME && over != BTM_SPARK && btm_kind(q) != BTM_BLAST);
     }
-    return select(l.z, l.w, n >= 2);
+    return select(l.z, l.w, lit * 2 >= open);
 }
 
 // Their light at a place: the game's picture of one has 32 rows, the brightest in its middle, with grain. The rows of all added up, and how many
@@ -33,7 +38,8 @@ fn thrown_at(at: vec2<f32>) -> vec2<f32> {
     for (var i = 1; i <= thrown(); i++) {
         let l = btm_data(first + i);
         let off = floor(l.xy + 0.5) - place;
-        if (dot(off, off) > 10000.0) { continue; }
+        let most = 0.5 * max(l.z, l.w);
+        if (dot(off, off) > most * most) { continue; }
         let half = floor(disc(l) * 0.5);
         if (half <= 0.0) { continue; }
         let grain = floor(fract(sin(dot(place + l.xy, vec2<f32>(12.9898, 78.233))) * 43758.547) * 10.0);
@@ -83,6 +89,6 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
     if (own && kind == BTM_BLAST && !on_white(at)) { tag |= 72u; }
     if (over == BTM_FLAME) { tag |= 72u; }
     if (over == BTM_SPARK) { tag |= 8u; }
-    if ((over == BTM_LIGHT || over == BTM_SMOKE) && too_white(at)) { tag |= 128u; }
+    if (too_white(at)) { tag |= 128u; }
     return vec4<f32>(f32(tag) / 255.0, like(s.w, s.xy) / 255.0, f32((tag & 8u) >> 3u), 1.0);
 }
