@@ -22,9 +22,10 @@ function N.forget()
   wind, N.toppled = nil, nil
 end
 
--- Has `look` do it where btm can; else what was there before.
+-- Has `look` do it where btm can; else what was there before. The painter has nothing for a gust.
+local function nothing() end
 local function instead(name, look)
-  local before = Paint[name]
+  local before = Paint[name] or nothing
   Paint[name] = function(...)
     if N.looks() then return look(before, ...) end
     return before(...)

@@ -349,6 +349,30 @@ test("looks: trees sway and fall and a unit is lifted by btm, or by the painter 
   end
 end)
 
+test("looks: a gust pushes the plants where the mod has no shaders, and nothing fails where nothing can be bent", function()
+  for _, state in ipairs {"on", "unavailable"} do
+    local c = kit.client({stock = true, old = true, looks = state})
+    quiet(c)
+    local P = c.env.Paint
+    c.features = {{type = 1, cx = 70, cz = 70, x = 1128, h = 80, z = 1128}}
+    local most, gusty = 0, false
+    asks(c, function()
+      P.wind(0, 0)
+      local x, y = c.env.Slopify.screen(1128, 1128, 80)
+      if gusty then P.gust(x - 60, y, 60, 50, 4) end
+    end)
+    for t = 1, 40 do
+      gusty = t > 20
+      c.draw(t)
+      local look = c.looks["70,70"]
+      local bent = look and math.abs(look.bendX or 0) + math.abs(look.bendY or 0) or 0
+      assert(gusty or bent == 0, "it bends with no wind")
+      most = math.max(most, bent)
+    end
+    assert((most > 1) == (state == "on"), most)
+  end
+end)
+
 test("shaders: the pictures leave room under a mod's 768 MiB in a view of 3840 by 2160, and a step reads at most eight", function()
   local f = assert(io.open("shaders/steps.json", "rb"))
   local text = f:read("a")
