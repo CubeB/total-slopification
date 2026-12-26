@@ -12,7 +12,8 @@ An unnecessary visual mod for [btm](https://github.com/ozgb/btm).
 > **Flashes, shakes and tilts the picture, a lot.** Don't play it if that can harm you. Every effect has an off switch.
 
 > [!IMPORTANT]
-> **Needs [btm 0.2.0](https://github.com/ozgb/btm/releases) or later**, and your own copy of Total Annihilation.
+> **Needs [btm 0.5.0](https://github.com/ozgb/btm/releases) or later** with its settings **GPU renderer** and **Mod shaders** turned on, and
+> your own copy of Total Annihilation. On btm 0.2.0 to 0.4.1, or without these settings, it runs with a plainer look, drawn in dots.
 
 ## Features
 
@@ -34,11 +35,17 @@ An unnecessary visual mod for [btm](https://github.com/ozgb/btm).
 
 It's all **only on your screen**: no advantage, no desync, and your opponent doesn't need it. It gives no orders and changes nothing in the match.
 
-**On btm 0.2.0** light and smoke are drawn in dots of the game's own colours, and shockwaves are rings. That btm has no way to do these yet:
-true shadows, heat haze, the mod's own sounds, trees that sway or fall, full-resolution units, the picture's tilt, and keeping your slop level
-for the next match. For the shake it moves your camera a little, and puts it back.
+**In dots**, on an older btm or without the settings, light and smoke are drawn in dots of the game's own colours, and shockwaves are rings.
+True shadows and bent air are missing. How much more is depends on the version: btm 0.2.0 also lacks the mod's own sounds, trees that sway
+or fall, full-resolution units, the picture's tilt, and keeping your slop level for the next match.
 
 Press `;` or click the `SLOP` tab in a match for the slider and a switch for each effect.
+
+## In btm-lobby
+
+[`lobby/mod.json`](lobby/mod.json) is the mod as [btm-lobby](https://github.com/ozgb/btm-lobby) reads it, with its shaders and every file it
+needs beside it. Lobby 0.4.1 and older refuse any mod with shaders, so it needs a later one that takes them. When the host adds the mod to
+a room, every player in the room gets it.
 
 <details>
 <summary><b>Building and settings</b></summary>
@@ -47,9 +54,9 @@ Press `;` or click the `SLOP` tab in a match for the slider and a switch for eac
     btm-playtest --client-mod <digest>
 
 - `python tools/pack.py --shaders` packs it with its shaders (`shaders/`), for smooth light and shadows, smoke, water, tracks and bent air. That
-  is for a btm whose mods' shaders have pictures of their own (version 1.3 of them, not in a release yet), started with
-  `--gpu-renderer --mod-shaders`. Every other btm refuses that pack. The shaders do less when the graphics card needs too long for them, and
+  is for btm 0.5.0 or later, started with `--gpu-renderer --mod-shaders`. Every older btm refuses that pack. The shaders do less when the graphics card needs too long for them, and
   where one of them doesn't run, the dots are back.
+- `python tools/pack.py --lobby` writes `lobby/` again. Change the version in `mod.json` first, and commit the folder with the change it is for.
 - On a btm with `--hd-units`, that draws units with the screen's own pixels when the game is shown at twice its size or more: `960x540` for a 1080p screen.
 - To leave an effect out, add `--client-setting <digest>:<name>=0`. Names: `flares`, `shockwaves`, `glow`, `water`, `wakes`, `shake`,
   `smoke`, `tracks`, `shadows`, `wreckage`, `drop`, `lensflares`, `crisp`, `hitmarkers`, `combo`, `scorch`, `casings`, `jets`, `nuke`,
@@ -80,6 +87,7 @@ Made from your own copy of the game, for all 278 units. They hold the game's art
 | `lua/03_paint.lua`, `lua/04_shaders.lua` | how the effects get on the screen: in dots, or by the shaders |
 | `lua/05_models.lua` | reads a unit's model from the game, to draw what is left of an aircraft |
 | `shaders/` | the shaders, one file for each step; `steps.json` has their order and their pictures, and `shaders/lib/` what they share |
+| `lobby/` | the packed mod for btm-lobby, written by `tools/pack.py --lobby`; only its `README.md` is written by hand |
 | `data/` | files that replace the game's, at the same paths: `data/objects3d/<unit>.3do` is that unit's model |
 | `units/` | the unit sharpener, its viewer, and each unit's own fittings in `units/details/`; see `units/STYLE.md` |
 | `tools/test.lua` | the tests: `lua tools/test.lua` (Lua 5.4) |

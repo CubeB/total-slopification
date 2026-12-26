@@ -3,3 +3,5 @@
 *.gaf binary
 *.pcx binary
 *.png binary
+# btm-lobby knows these files by their exact bytes
+lobby/** -text
