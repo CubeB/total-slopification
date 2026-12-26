@@ -1,6 +1,10 @@
 // What is being built, shown as a hologram. Each is three values: where it may be, from corner to corner; its foot, its top, how much of it
 // is built and how strongly it shows; its colour and its unit's number.
-fn number_at(p: vec2<i32>) -> i32 { return btm_unit(mid(clamp(p, vec2<i32>(0), px(btm_view.size) - 1))); }
+// The unit at a pixel. One under something that was drawn later, such as the sparks of the nanolathe, is none's: the lines end there, with an edge.
+fn number_at(p: vec2<i32>) -> i32 {
+    let at = mid(clamp(p, vec2<i32>(0), px(btm_view.size) - 1));
+    return select(0, btm_unit(at), btm_over(at) == 0);
+}
 
 fn corner(shape: i32, corner: i32) -> BtmCorner {
     let area = btm_data(shape * 3);
