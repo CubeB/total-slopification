@@ -6,14 +6,15 @@ fn corner(shape: i32, corner: i32) -> BtmCorner {
     let b = btm_data(shape * 3 + 1);
     let c = side(corner);
     let along = select(-6.0, b.w * b.z + 4.0, c.x > 0.0);
-    return BtmCorner(a.xy + b.xy * along + vec2<f32>(-b.y, b.x) * c.y * a.w, a, b, btm_data(shape * 3 + 2));
+    return BtmCorner((a.xy + b.xy * along + vec2<f32>(-b.y, b.x) * c.y * a.w) * part(), a, b, btm_data(shape * 3 + 2));
 }
 
 fn paint(p: BtmPoint) -> vec4<f32> {
-    if (btm_kind(p.at) != BTM_FEATURE || is_model(p.at)) { return vec4<f32>(0.0); }
+    let at = p.at / part();
+    if (btm_kind(at) != BTM_FEATURE || is_model(at)) { return vec4<f32>(0.0); }
     let to = p.b.xy;
     let half = p.a.w;
-    let d = p.at - p.a.xy;
+    let d = at - p.a.xy;
     let row = max(dot(d, to) / p.b.z, 0.0);
     let turned = clamp((d.y * to.x - d.x * to.y) / half, -0.95, 0.95);
     let round_ = sqrt(1.0 - turned * turned);

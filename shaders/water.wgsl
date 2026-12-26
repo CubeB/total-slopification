@@ -62,7 +62,7 @@ fn coast(c: vec3<f32>, mean: vec3<f32>, m: vec2<f32>, shape: vec2<f32>, p: vec2<
         if (is_water > 0.0) {
             // the ground from a little further inland, where it is ground there
             let up = vec2<f32>(shore(m + vec2<f32>(8.0, 0.0)).x - shore(m - vec2<f32>(8.0, 0.0)).x, shore(m + vec2<f32>(0.0, 8.0)).x - shore(m - vec2<f32>(0.0, 8.0)).x);
-            let q = p - vec2<i32>(normalize(up + vec2<f32>(1e-4)) * 28.0 * btm_view.scale);
+            let q = p - vec2<i32>(normalize(up + vec2<f32>(1e-4)) * 28.0 * detail());
             var there = shown_beach;
             // and seen as well as this place is
             if (ground_at(q) && (mask_at(q) & 3u) == seen) {
@@ -90,7 +90,7 @@ fn coast(c: vec3<f32>, mean: vec3<f32>, m: vec2<f32>, shape: vec2<f32>, p: vec2<
     return mix(c, mix(open, clean, 0.94 * near) * deeper + grain * mix(0.10, 0.45, near), part);
 }
 
-fn effect(at: vec2<f32>) -> vec4<f32> {
+fn step_at(at: vec2<f32>) -> vec4<f32> {
     let p = px(at);
     let base = scene_px(p);
     let tag = mask_at(p);
@@ -116,7 +116,7 @@ fn wet_at(p: vec2<i32>, at: vec2<f32>, base: vec3<f32>, what: f32, seen: u32) ->
     var c = base;
     if (wet > 0.0) {
         let steep = length(slope);
-        if (steep > 0.004) { c = terrain_near((vec2<f32>(p) + 0.5) - slope * min(6.0, 5.0 / max(steep, 0.01)) * btm_view.scale, base); }
+        if (steep > 0.004) { c = terrain_near((vec2<f32>(p) + 0.5) - slope * min(6.0, 5.0 / max(steep, 0.01)) * detail(), base); }
     }
     if (wet > 0.0 || beach) {
         var mean = c;

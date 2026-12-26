@@ -1,5 +1,5 @@
 fn paint(p: BtmPoint) -> vec4<f32> {
-    let seen = flying_seen(px(p.at), p.a.w);
+    let seen = flying_seen(px(p.at / part()), p.a.w);
     if (seen == 0u) { return vec4<f32>(0.0); }
     let sun = normalize(SUN);
     let n = p.a.xyz;

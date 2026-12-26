@@ -1,12 +1,17 @@
-// Places and sizes are in pixels of the world, from the view's corner. The picture may be finer: `fine()` of its pixels to one of the
-// world's, each way; whole numbers are its own pixels.
+// Places and sizes are in pixels of the world, from the view's corner. The pictures of what the view shows are finer: `fine()` of their pixels to
+// one of the world's, each way, as on the screen, but no more than MOST_FINE; whole numbers are such pixels.
 const TAU = 6.2831853;
+const MOST_FINE = 4.0;
 
-fn fine() -> i32 { return i32(btm_view.scale); }
+fn detail() -> f32 { return min(btm_view.scale, MOST_FINE); }
+fn fine() -> i32 { return i32(detail()); }
 
-fn px(at: vec2<f32>) -> vec2<i32> { return vec2<i32>(floor(at * btm_view.scale)); }
+fn px(at: vec2<f32>) -> vec2<i32> { return vec2<i32>(floor(at * detail())); }
 
-fn mid(p: vec2<i32>) -> vec2<f32> { return (vec2<f32>(p) + 0.5) / btm_view.scale; }
+fn mid(p: vec2<i32>) -> vec2<f32> { return (vec2<f32>(p) + 0.5) / detail(); }
+
+// These pictures are as large as the view on the screen, and a part of them is drawn: a place there is this many times the world's.
+fn on_view() -> f32 { return detail() / btm_view.scale; }
 
 // The pixel of the map's picture at a place.
 fn map_at(at: vec2<f32>) -> vec2<f32> { return btm_view.camera + at; }
@@ -22,10 +27,8 @@ fn fit(room: vec2<f32>) -> f32 {
 // For the water's height and waves and for what bends the picture: one to one, but in a view of more than 2048 by 1152.
 fn grid() -> f32 { return min(fit(vec2<f32>(2048.0, 1152.0)), 1.0); }
 fn on_grid(at: vec2<f32>) -> vec2<f32> { return clamp(at * grid(), vec2<f32>(0.5), btm_view.size * grid() - 0.5); }
-// The most for light, shade and marks, as it is on the screen.
-fn finest() -> f32 { return min(fit(vec2<f32>(2560.0, 1440.0)), btm_view.scale); }
-// For the marks.
-fn mark_fine() -> f32 { return min(finest(), 2.0); }
+// The most for light and shade, and for the marks: as fine as the view's pictures.
+fn finest() -> f32 { return min(fit(vec2<f32>(3840.0, 2160.0)), detail()); }
 
 // The corners of a rectangle's two triangles, from -1 to 1.
 fn side(i: i32) -> vec2<f32> {

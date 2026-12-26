@@ -3,7 +3,7 @@ fn paint(p: BtmPoint) -> vec4<f32> {
     let o = case_outline(p);
     let v = o.y;
     if (abs(v) > 1.0) { return vec4<f32>(0.0); }
-    let seen = flying_seen(px(p.at), p.c.z);
+    let seen = flying_seen(px(p.at / part()), p.c.z);
     if (seen == 0u) { return vec4<f32>(0.0); }
     // round, of polished metal: a bright line along it, on the side of the light
     let n = vec3<f32>(vec2<f32>(-p.c.y, p.c.x) * v, sqrt(1.0 - v * v));

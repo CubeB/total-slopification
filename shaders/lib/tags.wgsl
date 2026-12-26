@@ -1,5 +1,5 @@
 // What takes effects and what gives light, as tags.wgsl puts it down: how well a pixel is seen (0 to 2), 4 where it is the terrain's own,
-// 8 where it gives light, 16 for a beam, 32 where it is a model, 64 for a picture of an explosion, a flame or a shell, 128 in the light of an explosion.
+// 8 where it gives light, 16 for a beam, 32 where it is a model, 64 for a picture of an explosion, a flame or a shell, 128 where explosions throw so much light that nothing shows on it.
 fn mask_at(p: vec2<i32>) -> u32 {
     if (any(p < vec2<i32>(0)) || any(p >= px(btm_view.size))) { return 0u; }
     return u32(btm_picture_pixel(R_tags, p).r * 255.0 + 0.5);

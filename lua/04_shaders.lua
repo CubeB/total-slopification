@@ -17,9 +17,10 @@ local STEPS = {"tile", "relief", "shore", "shore2", "shore3", "open", "beach", "
 local FAILURES = 3        -- errors in sending after which the painter does it all
 -- How much work the steps do, the most first: how much longer the steps to a light are, whether the water has all of its detail, how
 -- many lights cast shadows, how many times the lights may cover the view, how many of its pixels there are to one of the waves each way, and
--- the most pixels of the view for which light and shade are made at half of one. Those pictures have one size in every view, so in a very
+-- how many numbers of light and shade there are to one of its pixels each way, as far as the screen has that many, and up to how many pixels
+-- of the view: past that it is one. Those pictures have one size in every view, so in a very
 -- large one a step is coarser than asked for here (shaders/lib/base.wgsl, `fit`).
-local QUALITY = {{1, 1, 4, 8, 1, math.huge}, {1.5, 1, 2, 5, 2, 6e5}, {2.2, 0, 1, 3, 2, 0}, {3, 0, 0, 1.5, 3, 0}}
+local QUALITY = {{1, 1, 4, 8, 1, 4, math.huge}, {1.5, 1, 2, 5, 2, 2, 6e5}, {2.2, 0, 1, 3, 2, 1, 0}, {3, 0, 0, 1.5, 3, 1, 0}}
 local FEW = {rings = 40, wakes = 1500, puffs = 420, marks = 3000, shards = 1400, cases = 400, trails = 500, builds = 60}      -- 03_paint.lua's
 local ALL = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, cases = 1024, trails = 2048, builds = 128}
 
@@ -557,6 +558,56 @@ local function once()
   step = step + 1
 end
 
+-- ---- where the water is: in blocks of the map's picture, so that its steps draw nothing where the view has none
+
+local BLOCK = 64                      -- pixels, which is farther than the coast reaches from the water
+local WET_ROWS = 8                    -- of the map's cells looked at in a frame
+local wetBlocks, wetWide, wetHigh, wetRow = {}, 0, 0, 0
+
+local function lookForWater()
+  local w, h = Map.size()
+  local cells, rows = w // 16, h // 16
+  if wetRow >= rows then return true end
+  wetWide, wetHigh = w // BLOCK + 1, h // BLOCK + 1
+  local height, sea = Map.height, N.sea
+  for row = wetRow, min(rows, wetRow + WET_ROWS) - 1 do
+    for i = 0, wetWide - 1 do
+      local deepest = sea
+      for x = i * BLOCK, min(cells * 16, (i + 1) * BLOCK) - 1, 16 do
+        local y = height(x, row * 16)
+        if y and y < deepest then deepest = y end
+      end
+      if deepest < sea then
+        -- the bed shows farther down the picture than the water over it, and the coast is beside both
+        for j = max(0, (row * 16 - sea / 2) // BLOCK - 1), min(wetHigh - 1, (row * 16 - deepest / 2) // BLOCK + 1) do
+          for k = max(0, i - 1), min(wetWide - 1, i + 1) do wetBlocks[(j * wetWide + k) // 1 | 0] = true end
+        end
+      end
+    end
+  end
+  wetRow = wetRow + WET_ROWS
+  return wetRow >= rows
+end
+
+-- The rectangles of the view that have water or its coast, {x, y, wide, high} each: runs of blocks. All of it until the map is known.
+local function wetParts(view)
+  if not lookForWater() then return {0, 0, view.viewW, view.viewH}, 1 end
+  local list, k, ox, oy, w, h = {}, 0, view.scrollX, view.scrollZ, view.viewW, view.viewH
+  for j = max(0, oy // BLOCK), min(wetHigh - 1, (oy + h - 1) // BLOCK) do
+    local first
+    for i = max(0, ox // BLOCK), min(wetWide - 1, (ox + w - 1) // BLOCK) + 1 do
+      local wet = i < wetWide and i * BLOCK < ox + w and wetBlocks[j * wetWide + i]
+      if wet and not first then first = i end
+      if first and not wet then
+        local x0, y0 = max(0, first * BLOCK - ox), max(0, j * BLOCK - oy)
+        list[k + 1], list[k + 2], list[k + 3], list[k + 4] = x0, y0, min(w, i * BLOCK - ox) - x0, min(h, (j + 1) * BLOCK - oy) - y0
+        k, first = k + 4, nil
+      end
+    end
+  end
+  return list, k // 4
+end
+
 -- ---- the shake: the picture is moved, turned, and made as much larger as it takes for no bare edge to show
 
 local function shaking(ui)
@@ -602,6 +653,25 @@ local function beams()
   return column(list, k), k // 4
 end
 
+-- The light that the game's explosions throw, as tags.wgsl takes it: after where the view is in the frame, each one's place and how large its
+-- disc is by its age. A weapon's has 12 of them and a part of a unit that blows up 15 larger ones, of two ticks each. The pictures 3 to 8 are
+-- of either: then both sizes are given. A splash throws none.
+local MOST_DISCS = 32
+local function discs()
+  local list, k, view, tick = {N.view.viewX, N.view.viewY, 0, 0}, 4, N.view, N.tick
+  for _, b in ipairs(N.blasts()) do
+    local turn = (tick - b.born + 1) // 2
+    if b.picture and b.picture >= 3 and turn < 15 and k < MOST_DISCS * 4 + 4 then
+      local x, y = b.x - view.scrollX, b.z - b.h / 2 - view.scrollZ
+      if x > -100 and x < view.viewW + 100 and y > -100 and y < view.viewH + 100 then
+        list[k + 1], list[k + 2], list[k + 3], list[k + 4] = x, y, turn < 12 and 64 - 4 * turn or 0, b.picture < 9 and 200 - 11 * turn or 0
+        k = k + 4
+      end
+    end
+  end
+  return column(list, k), k // 4 - 1
+end
+
 local LEAST_RADIUS, MOST_LEVELS = 2, 6
 local NO_SHADOW = {shadow = 0}
 local floorMade, floorX, floorZ             -- when the ground's shape was drawn last, and for which view
@@ -613,7 +683,9 @@ local function sendAll(ui)
   local sun = shadows and shadows[1] > 0
   local stains, blowing = count.stains > 0, wind and wind[1] > 0
   local windy = blowing or #gusts > 0
-  local wet = step >= READY and N.sea > 0 and (water or count.wakes > 0)
+  local wet, wetCount = {}, 0
+  if N.sea > 0 then wet, wetCount = wetParts(N.view) end
+  wet = step >= READY and wetCount > 0 and (water or count.wakes > 0) and column(wet, wetCount * 4) or nil
   local fields = water or {caustics = 0, scale = 48, surf = 0, reach = 0}
   local bend = #rings > 0 or count.hazes > 0
   local ringSum, ringSquares = 0, 0
@@ -653,7 +725,8 @@ local function sendAll(ui)
     end
   end
   local lines, lineCount = beams()
-  local dense = ui.viewW * ui.viewH <= quality[6] and 2 or 1
+  local thrown, thrownCount = discs()
+  local dense = ui.viewW * ui.viewH <= quality[7] and quality[6] or 1
 
   local g, way = grade or {0, 1, 1, 0, 0, 0, 0}, 0
   if blowing then way = wind[2] / FULL_TURN % 1 * WAYS end
@@ -671,7 +744,7 @@ local function sendAll(ui)
     math.cos(a), math.sin(a), math.cos(b), math.sin(b),
     part * part * (3 - 2 * part), blowing and wind[1] or 0, N.tick / 30, #gusts > 0 and 1 or 0,
     stains and 1 or 0, windy and 1 or 0, ringCrowd, lineCount,
-    dense, quality[5], 0, 0) .. lines
+    dense, quality[5], thrownCount, 0) .. lines .. thrown
 
   -- the shape of what shows
   send("tags", params)
@@ -704,14 +777,15 @@ local function sendAll(ui)
     webTurn = not webTurn
     if level < 3 or webTurn or made ~= webMade then send("web") end
     webMade = made
-    send("surf", params)
+    local bytes = params .. wet
+    send("surf", bytes, wetCount)
     if count.wakes > 0 then
       along()
       send("wakes", listed("wakes", 12, 0), count.wakes)
     end
-    send("waves", params)
-    send("caustics", params)
-    send("around", params)
+    send("waves", bytes, wetCount)
+    send("caustics", bytes, wetCount)
+    send("around", bytes, wetCount)
   end
   send("water", params)
   -- the ground

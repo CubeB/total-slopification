@@ -430,12 +430,12 @@ function N.fired()
   return fired, firedCount
 end
 
--- The explosions: an array of {x, z, h, size, splash, born, late, felt}, which live on after the game's own picture ends.
+-- The explosions: an array of {x, z, h, size, splash, born, late, felt, picture}, which live on after the game's own picture ends.
 local blasts, byId, spare = {}, {}, {}
 
 local function track(tick, steps)
   local v, abs = N.explosions(), math.abs
-  local ids, xs, hs, zs, frames, sizes, splashes = v.id, v.x, v.y, v.z, v.frame, v.size, v.splash
+  local ids, xs, hs, zs, frames, sizes, splashes, pictures = v.id, v.x, v.y, v.z, v.frame, v.size, v.splash, v.picture
   for i = 1, v.n do
     local id, x, z, frame = ids[i], xs[i], zs[i], frames[i]
     local b = byId[id]
@@ -446,7 +446,7 @@ local function track(tick, steps)
     end
     if not b and #blasts < MAX_BLASTS then
       b = table.remove(spare) or {}
-      b.id, b.size, b.splash = id, 0, splashes[i]
+      b.id, b.size, b.splash, b.picture = id, 0, splashes[i], pictures and pictures[i]
       b.papers = false                 -- 86_slop101.lua has thrown its confetti
       b.own, b.thrown = false, false   -- thrown: 70_wreckage.lua has made its earth fly
       b.felt = 0                       -- the size that 60_shake.lua has shaken for

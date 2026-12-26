@@ -23,7 +23,7 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
     var stain = vec4<f32>(0.0);
     if (also().x != 0.0) { stain = 1.0 - exp(-btm_picture(R_stains, at)); }
     var mark = vec2<f32>(0.0);
-    if (has().z != 0.0) { mark = btm_picture_pixel(R_marks, vec2<i32>(mid(p) * mark_fine())).rg; }
+    if (has().z != 0.0) { mark = btm_picture_pixel(R_marks, vec2<i32>(mid(p) * finest())).rg; }
     if (grass + stain.r + stain.g + stain.b + mark.r + mark.g < 0.004 || !is_ground(p) || shape_px(p).w != GROUND) { return vec4<f32>(0.0); }
     let gray = (mask_at(p) & 3u) == 1u;
     let part = select(1.0, 0.4, gray);

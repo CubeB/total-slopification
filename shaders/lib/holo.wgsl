@@ -4,7 +4,7 @@ fn number_at(p: vec2<i32>) -> i32 { return btm_unit(mid(clamp(p, vec2<i32>(0), p
 
 fn corner(shape: i32, corner: i32) -> BtmCorner {
     let area = btm_data(shape * 3);
-    return BtmCorner(mix(area.xy, area.zw, side(corner) * 0.5 + 0.5), btm_data(shape * 3 + 1), btm_data(shape * 3 + 2), vec4<f32>(0.0));
+    return BtmCorner(mix(area.xy, area.zw, side(corner) * 0.5 + 0.5) * part(), btm_data(shape * 3 + 1), btm_data(shape * 3 + 2), vec4<f32>(0.0));
 }
 
 // How bright its lines are at a pixel, and how much of that is the bright front, where it is built to.

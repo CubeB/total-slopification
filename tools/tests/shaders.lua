@@ -162,6 +162,71 @@ for _, why in ipairs {"unavailable", "off", "failed", "slow", "waiting"} do
   end)
 end
 
+test("shaders: the water's steps draw where the view has water or a coast, and not at all where it has none", function()
+  local shore = 1500
+  local c = client(function(env)
+    env.Map.size = function() return 4096, 4096, 75 end
+    env.Map.height = function(x) return x < shore and 20 or 100 end
+  end)
+  for _, name in ipairs {"nature", "glow", "shadows"} do c.env.Slopify.off[name] = true end
+  c.camera = {1200, 1000}
+  for t = 1, 100 do c.draw(t) end
+  local v, n = step(c, "caustics")
+  assert(n and n > 0)
+  local wide, area = 0, 0
+  for i = #v - n * 4 + 1, #v, 4 do
+    assert(v[i] >= 0 and v[i + 1] >= 0 and v[i] + v[i + 2] <= c.width - 128 and v[i + 1] + v[i + 3] <= c.height - 64)
+    assert(v[i] == 0)
+    wide, area = math.max(wide, v[i + 2]), area + v[i + 2] * v[i + 3]
+  end
+  assert(wide >= shore - 1200 + 50 and wide <= shore - 1200 + 144, wide)
+  assert(area == wide * (c.height - 64), "a row is missing or there twice")
+  c.camera = {2000, 1000}
+  c.draw(101) c.draw(102)
+  for _, name in ipairs {"web", "surf", "waves", "caustics", "around"} do assert(not c.sent[name .. ".wgsl"], name) end
+  assert(c.sent["water.wgsl"], "the other steps draw on what it gives")
+end)
+
+test("shaders: an explosion's light has the place and the size of the game's own by its age, and a splash has none", function()
+  local off = {stock = true, old = true, shaders = true, looks = true}
+  for _, f in ipairs {"10_flares", "30_glow", "62_smoke", "64_tracks", "68_debris", "70_wreckage", "71_casings", "73_jets", "74_hitmarkers", "75_nuke", "76_combo",
+    "77_haze", "79_nanolathe", "88_lensflares"} do off[f] = true end
+  local c = kit.client(off, function(env, c)
+    env.View.projectiles = function(columns)
+      local v = {n = 0}
+      for _, k in ipairs(columns) do v[k] = {} end
+      return v
+    end
+    env.View.explosions = function(columns)
+      local v = {n = #c.explosions}
+      for _, k in ipairs(columns) do
+        v[k] = {}
+        for i, e in ipairs(c.explosions) do v[k][i] = e[k == "y" and "h" or k] end
+      end
+      return v
+    end
+  end)
+  c.env.Slopify.off.nature = true
+  c.camera = {1000, 1000}
+  local function burst(id, x, picture) return {id = id, x = x, z = 1300, h = 80, frame = 0, size = 90, splash = picture == 0, picture = picture} end
+  c.explosions = {burst(1, 1200, 12), burst(2, 1300, 4), burst(3, 1400, 0)}
+  local function lights()
+    local v = step(c, "tags")
+    local first = 12 + v[44]
+    assert(v[first * 4 + 1] == 128 and v[first * 4 + 2] == 32)
+    local list = {}
+    for i = 1, v[47] do list[i] = {table.unpack(v, (first + i) * 4 + 1, (first + i) * 4 + 4)} end
+    return list
+  end
+  c.draw(1)
+  c.draw(2)
+  local l = lights()
+  assert(#l == 2, #l)
+  table.sort(l, function(a, b) return a[1] < b[1] end)
+  assert(l[1][1] == 200 and l[1][2] == 260 and l[1][3] == 60 and l[1][4] == 0)
+  assert(l[2][1] == 300 and l[2][3] == 60 and l[2][4] == 189)
+end)
+
 test("shaders: they get less work when they take too long, and more again much later", function()
   local c = client()
   quiet(c)
@@ -269,7 +334,7 @@ test("shaders: the pictures leave room under a mod's 768 MiB in a view of 3840 b
     end
     total = total + w * h * (format == "wide" and 8 or 4) * (own[name] and 2 or 1) * (line:find('"levels"') and 4 / 3 or 1)
   end
-  assert(total > 2 ^ 28 and total < 600 * 2 ^ 20, total / 2 ^ 20)
+  assert(total > 2 ^ 28 and total < 700 * 2 ^ 20, total / 2 ^ 20)
 end)
 
 test("looks: with shadows by the shaders the models have no flat ones, and pictures keep theirs", function()

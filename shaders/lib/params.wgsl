@@ -25,5 +25,7 @@ fn also() -> vec4<f32> { return btm_data(10); }
 // how many numbers of light and shade there are to a pixel of the world, each way, but no more than the picture has pixels; and how many of the
 // world's pixels there are to one of the waves, each way
 fn dense() -> f32 { return min(btm_data(11).x, finest()); }
+// how many explosions throw light: they come after the beams
+fn thrown() -> i32 { return i32(btm_data(11).z); }
 fn waves_wide() -> f32 { return max(btm_data(11).y, 1.0 / grid()); }
 const BEAMS = 12;

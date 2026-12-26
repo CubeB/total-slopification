@@ -5,7 +5,7 @@
 fn lit_px(p: vec2<i32>) -> vec2<i32> { return vec2<i32>(floor(mid(p) * dense())); }
 fn texel_for(p: vec2<i32>, code: u32) -> vec2<i32> {
     let own = lit_px(p);
-    if (dense() == btm_view.scale) { return own; }
+    if (dense() == detail()) { return own; }
     let want = code & 255u;
     let have = shown_by(own);
     if (have == want) { return own; }
@@ -77,6 +77,8 @@ fn effect(at: vec2<f32>) -> vec3<f32> {
     let p = px(at);
     let here = btm_picture_pixel(R_scene, p);
     var c = here.rgb;
+    // what the screen shows finer than the scene is, such as the edges of models
+    if (detail() < btm_view.scale) { c = max(c + btm_world(at) - btm_world(mid(p)), vec3<f32>(0.0)); }
     let seen = u32(btm_sight(at));
     if (seen == 0u) { return c; }
     var add = vec3<f32>(0.0);
@@ -88,7 +90,7 @@ fn effect(at: vec2<f32>) -> vec3<f32> {
         // many rings at one place bend no farther than one can
         b = vec4<f32>(b.xy * min(1.0, 64.0 / max(far, 0.001)), min(b.z, 0.7), min(b.w, 0.3));
         if (dot(b.xy, b.xy) > 0.0025) {
-            c = scene_near((vec2<f32>(p) + 0.5) + b.xy * btm_view.scale, c);
+            c = scene_near((vec2<f32>(p) + 0.5) + b.xy * detail(), c);
             moved = b.xy;
         }
         add += dimmed((c * 0.8 + 0.25) * b.z, seen);
@@ -100,7 +102,7 @@ fn effect(at: vec2<f32>) -> vec3<f32> {
     let gives = (code & 256u) != 0u;
     let beam = (code & 512u) != 0u;
     // what a pixel shows of the picture may come from beside it
-    let from_ = clamp(p + vec2<i32>(round(moved * btm_view.scale)), vec2<i32>(0), px(btm_view.size) - 1);
+    let from_ = clamp(p + vec2<i32>(round(moved * detail())), vec2<i32>(0), px(btm_view.size) - 1);
     let texel = texel_for(p, code);
     let shadows = shadow();
     if (shadows.z != 0.0 && !gives) {

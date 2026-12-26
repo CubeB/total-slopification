@@ -4,6 +4,7 @@ local N = Slopify
 local SHOTS = {"weapon", "x", "y", "z", "kind", "startX", "startY", "startZ", "startSeen", "tick", "color"}
 local SHOTS_NEW = {"own"}            -- columns that not every btm has
 local EXPLOSIONS = {"id", "x", "y", "z", "frame", "size", "splash"}
+if Look then EXPLOSIONS[8] = "picture" end      -- a btm that has looks has this column
 local UNITS = {"id", "type", "owner", "x", "y", "z", "heading", "health", "own", "allied", "building"}
 local UNITS_NEW = {"kills", "bank", "moving", "flying", "speed", "built", "damaged"}
 local SMOOTH = .85        -- how much of a boat's speed is kept each tick: positions are whole pixels, so one step says little

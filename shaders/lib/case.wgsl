@@ -10,7 +10,7 @@ fn corner(shape: i32, corner: i32) -> BtmCorner {
     let size = vec2<f32>(long * 0.5, max(long * clamp(col(r, 8), 0.0, 1.0) * 0.5, 0.75));
     let p = side(corner) * size;
     let at = vec2<f32>(col(r, 0), col(r, 1)) - frame() + along * p.x + vec2<f32>(-along.y, along.x) * p.y;
-    return BtmCorner(at, vec4<f32>(p, size), vec4<f32>(col(r, 5), col(r, 6), col(r, 7), clamp(col(r, 9), 0.0, 1.0)), vec4<f32>(along, col(r, 2), 0.0));
+    return BtmCorner(at * part(), vec4<f32>(p, size), vec4<f32>(col(r, 5), col(r, 6), col(r, 7), clamp(col(r, 9), 0.0, 1.0)), vec4<f32>(along, col(r, 2), 0.0));
 }
 
 // Along it from its base, how far across it (its edges are at -1 and 1), and whether it is in the groove.

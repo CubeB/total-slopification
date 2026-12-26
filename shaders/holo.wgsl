@@ -1,6 +1,6 @@
 // The lines, the edges and the bright front of what is being built. The glass itself is a look of the unit (lua/05_looks.lua).
 fn paint(p: BtmPoint) -> vec4<f32> {
-    let q = px(p.at);
+    let q = px(p.at / part());
     let number = i32(p.b.w + 0.5);
     let seen = mask_at(q) & 3u;
     if (number_at(q) != number || seen == 0u) { return vec4<f32>(0.0); }

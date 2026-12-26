@@ -10,14 +10,14 @@ fn corner(shape: i32, corner: i32) -> BtmCorner {
     let sun = vec2<f32>(-0.954, 0.298);
     if (r.kind == 3.0) {
         let at = c * half * CRATER;
-        return BtmCorner((a + at) * mark_fine(), vec4<f32>(at, 0.0, 0.0), vec4<f32>(0.0, half, 0.0, alpha), vec4<f32>(sun, 3.0, 0.0));
+        return BtmCorner((a + at) * finest(), vec4<f32>(at, 0.0, 0.0), vec4<f32>(0.0, half, 0.0, alpha), vec4<f32>(sun, 3.0, 0.0));
     }
     let d = vec2<f32>(col(r, 2), col(r, 3)) - frame() - a;
     let l = length(d);
     let along = select(vec2<f32>(1.0, 0.0), d / max(l, 0.001), l > 0.001);
     let across = vec2<f32>(-along.y, along.x);
     let at = vec2<f32>(select(l + 2.0, -2.0, c.x < 0.0), c.y * (half + 2.0));
-    return BtmCorner((a + along * at.x + across * at.y) * mark_fine(), vec4<f32>(at, 0.0, 0.0), vec4<f32>(l, half, col(r, 5), alpha), vec4<f32>(dot(sun, along), dot(sun, across), r.kind, 0.0));
+    return BtmCorner((a + along * at.x + across * at.y) * finest(), vec4<f32>(at, 0.0, 0.0), vec4<f32>(l, half, col(r, 5), alpha), vec4<f32>(dot(sun, along), dot(sun, across), r.kind, 0.0));
 }
 
 fn oval(p: vec2<f32>, mid: vec2<f32>, r: vec2<f32>) -> f32 {
@@ -59,7 +59,7 @@ fn crater(at: vec2<f32>, pos: vec2<f32>, radius: f32) -> vec2<f32> {
 }
 
 fn paint(p: BtmPoint) -> vec4<f32> {
-    let here = p.at / mark_fine();
+    let here = p.at / finest();
     if (!is_ground(px(here))) { return vec4<f32>(0.0); }
     let kind = round(p.c.z);
     if (kind == 3.0) { return vec4<f32>(crater(p.a.xy, here, max(p.b.y, 1.0)), 0.0, 0.0) * p.b.w; }
