@@ -236,8 +236,11 @@ test("shaders: an explosion's light has the place and the size of the game's own
 end)
 
 -- A battle in which the shaders take as long as `takes` says for a level and a second; btm's own count of it, which must stay under 3 s.
-local function paced(seconds, takes)
-  local c = client()
+-- `limit` is what btm says that they may take, or "old" for a btm that doesn't say it; that one and one that can't tell yet allow 10 ms.
+local function paced(seconds, takes, limit)
+  local c = client(function(env) if limit == "old" then env.Shader.limit = nil end end)
+  local allowed = type(limit) == "number" and limit or 10
+  c.limit = type(limit) == "number" and limit or nil
   quiet(c)
   local N, off, most, levels = c.env.Slopify, 0, 0, {}
   c.draw(1)
@@ -250,7 +253,7 @@ local function paced(seconds, takes)
     c.draw(tick)
     local now = clock()
     if next(c.sent) then
-      off = math.max(0, off + (ms > 10 and 1 or -1) * math.min(250, now - before))
+      off = math.max(0, off + (ms > allowed and 1 or -1) * math.min(250, now - before))
       most = math.max(most, off)
     end
     before = now
@@ -284,6 +287,26 @@ test("shaders: btm never has to switch them off, however long they take", functi
   local last, worst, levels = paced(400, function() return 14 end)
   assert(worst < 3, worst)
   assert(last >= 9 and levels[#levels] >= 9)
+end)
+
+test("shaders: they may take as long as btm says, and 10 ms where it doesn't say", function()
+  local function takes(l) return ({22, 18, 9, 5})[l] or 4 end
+  for _, case in ipairs {{10, 3}, {"old", 3}, {nil, 3}, {20, 2}} do
+    local level, most = paced(8, takes, case[1])
+    assert(level == case[2] and most < 1.5, tostring(case[1]) .. ": level " .. level .. ", " .. most .. " s")
+  end
+  -- the finest look, where there is time for it, and no less than ever where there isn't
+  assert(paced(20, function(l) return l == 1 and 18 or 14 end, 20) == 1)
+  local _, most, seen = paced(60, function(l) return 52 - 4.8 * l end, 20)
+  assert(math.max(table.unpack(seen)) == 7 and most < 3, most .. ": " .. table.concat(seen, " "))
+  -- btm can't say it before its first frame
+  local c = client()
+  quiet(c)
+  for tick = 1, 240 do
+    c.took, c.limit = 15 + tick % 7 / 10, tick > 5 and 20 or nil
+    c.draw(tick)
+  end
+  assert(c.env.Slopify.level_of_shaders() == 2)
 end)
 
 test("shaders: nothing is known of an adapter that can't be timed", function()

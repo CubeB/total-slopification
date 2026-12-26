@@ -26,14 +26,14 @@ local ALL = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096
 
 local runs, failures = false, 0
 
--- ---- how much work they get. btm counts how long a mod's shaders took more than 10 ms a frame, less how long they didn't, and at 3 s it switches
--- them off (Shader.time). This counts the same, a little sooner and with room to spare: at each step of `STEP_DOWN` they get less to do. A level
+-- ---- how much work they get. btm counts how long a mod's shaders took more than a frame may take (Shader.limit: 10 ms, or 20 on a dedicated
+-- adapter since version 1.8 of the interface), less how long they didn't, and at 3 s it switches them off (Shader.time). This counts the same, a little sooner and with room to spare: at each step of `STEP_DOWN` they get less to do. A level
 -- is no matter of the time alone, as an adapter with little to do lowers its clock until a frame takes long again.
 --
 -- After the levels of QUALITY come those of need: at each the dearest thing left goes, and at last the painter's dots do it all, as with the
 -- shaders off the player would have none until the next match. More is tried after some calm, and later each time that it was too much, so
 -- that the look doesn't go to and fro.
-local LIMIT = 9.8                             -- milliseconds
+local ALLOWED, PART = 10, .98                 -- milliseconds, where btm doesn't say; and how much of the time is taken
 local FIRST = 2                               -- the level to begin with, until it is known what the adapter can do
 local STEP_DOWN, GROWN, AGAIN, LAST_RESORT, NOW = 1000, 200, 300, 2500, 2750                       -- of the count, in milliseconds; what it must have grown at a level that is too much; the time between two steps down
 local CALM, MOST_CALM = 10000, 320000         -- milliseconds
@@ -48,7 +48,8 @@ local function pace()
   mean = mean == 0 and ms or mean * .9 + ms * .1
   local since = min(250, now - (measuredAt or now))
   measuredAt = now
-  over = max(0, over + (ms > LIMIT and since or -since))
+  local limit = (Shader.limit and Shader.limit() or ALLOWED) * PART
+  over = max(0, over + (ms > limit and since or -since))
   least = min(least, over)
   if over >= STEP_DOWN and level < PAINTER and (over - least >= GROWN and now - changedAt >= AGAIN or over >= NOW) then
     -- what was tried lately was too much

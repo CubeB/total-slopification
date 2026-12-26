@@ -201,6 +201,7 @@ function stock(env, c, off)
   env.Shader = {
     version = function() return 3 end,
     time = function() return c.took end,
+    limit = function() return c.limit end,          -- from version 1.8 of the interface on
     made = function(name) return c.pictures[name] or error("the mod has no picture " .. tostring(name)) end,
     state = function(name)
       c.asked[name] = true
