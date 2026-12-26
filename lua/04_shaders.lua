@@ -10,14 +10,15 @@ if not (N.painted and Shader and Shader.version and Shader.version() >= 3 and pc
 local floor, min, max, sqrt, abs = math.floor, math.min, math.max, math.sqrt, math.abs
 local pack, unpack, concat = string.pack, table.unpack, table.concat
 
-local STEPS = {"tile", "relief", "shore", "open", "beach", "sea", "counts", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "bed", "web",
-  "surf", "wakes", "waves", "caustics", "around", "water", "stains", "gusts", "breeze", "land", "holo", "rings", "many", "calm", "heat", "haze", "shards", "shard_shapes", "cases",
-  "case_shapes", "marks", "shade", "trails", "puffs", "lit", "lights", "bright", "trail_glow", "holo_glow", "shard_glow", "down2", "down3", "down4", "down5",
+local STEPS = {"tile", "relief", "shore", "open", "beach", "sea", "counts", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "web",
+  "surf", "wakes", "waves", "caustics", "around", "water", "stains", "gusts", "breeze", "marks", "land", "holo", "rings", "many", "heat", "haze", "shards", "shard_shapes", "cases",
+  "case_shapes", "shade", "trails", "puffs", "lit", "lights", "bright", "trail_glow", "holo_glow", "shard_glow", "down2", "down3", "down4", "down5",
   "down6", "up5", "up4", "up3", "up2", "up1", "flares", "last", "shake"}
 local FAILURES = 3        -- errors in sending after which the painter does it all
 -- How much work the steps do, the most first: how much longer the steps to a light are, whether the water has all of its detail, how
 -- many lights cast shadows, how many times the lights may cover the view, how many of its pixels there are to one of the waves each way, and
--- the most pixels of the view for which light and shade are made at half of one.
+-- the most pixels of the view for which light and shade are made at half of one. Those pictures have one size in every view, so in a very
+-- large one a step is coarser than asked for here (shaders/lib/base.wgsl, `fit`).
 local QUALITY = {{1, 1, 4, 8, 1, math.huge}, {1.5, 1, 2, 5, 2, 6e5}, {2.2, 0, 1, 3, 2, 0}, {3, 0, 0, 1.5, 3, 0}}
 local FEW = {rings = 40, wakes = 1500, puffs = 420, marks = 3000, shards = 1400, cases = 400, trails = 500, builds = 60}      -- 03_paint.lua's
 local ALL = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096, cases = 1024, trails = 2048, builds = 128}
@@ -346,7 +347,7 @@ local function lookAtFeatures()
 end
 
 -- The trees that fall or lie, three values each, which add themselves to what casts shadows: {x, z, foot, half, high}.
-local WIDE, TALL = .42, 1.1          -- of a tree's height half the width of its picture, and the rows of it over the foot
+local WIDE, TALL = .45, 1            -- of a tree's height half the width of its picture, and the rows of it over the foot: so are most of the game's
 local LYING, THICK = 1.3, .5         -- how long one that lies is drawn, of its height, and the least of that
 local feet = {}                      -- [cell] = {x, z, y, height}, or false where there is none
 local function fallenTrees(things)
@@ -540,6 +541,7 @@ end
 local LEAST_RADIUS, MOST_LEVELS = 2, 6
 local NO_SHADOW = {shadow = 0}
 local floorMade, floorX, floorZ             -- when the ground's shape was drawn last, and for which view
+local webMade, webTurn                      -- and the caustics' web, and whether it is its turn
 local function sendAll(ui)
   local quality = QUALITY[level]
   once()
@@ -633,8 +635,11 @@ local function sendAll(ui)
   end
   -- the water
   if wet then
-    if sun then send("bed", params) end
-    send("web")
+    -- (with little time the web takes a new shape in every other frame, and drifts in each)
+    local made = Shader.made("web")
+    webTurn = not webTurn
+    if level < 3 or webTurn or made ~= webMade then send("web") end
+    webMade = made
     send("surf", params)
     if count.wakes > 0 then
       along()
@@ -649,16 +654,14 @@ local function sendAll(ui)
   if stains then send("stains", listed("stains", 4, 0), count.stains) end
   if #gusts > 0 then send("gusts", column(gusts, #gusts), #gusts // 8) end
   if blowing then send("breeze", params) end
-  if stains or windy then send("land", params) end
+  if count.marks > 0 then send("marks", listed("marks", 7, 0), count.marks) end
+  if stains or windy or count.marks > 0 then send("land", params) end
   if holoCount > 0 then send("holo", holos, holoCount) end
   -- what bends the picture
   if #rings > 0 then
     local bytes = column(rings, #rings)
     send("rings", bytes, #rings // 8)
-    if ringCrowd > 0 then
-      send("many", bytes, #rings // 8)
-      send("calm", params)
-    end
+    if ringCrowd > 0 then send("many", bytes, #rings // 8) end
   end
   if count.hazes > 0 then
     send("heat", listed("hazes", 5, 0), count.hazes)
@@ -675,7 +678,6 @@ local function sendAll(ui)
     send("cases", bytes, count.cases)
     send("case_shapes", bytes, count.cases)
   end
-  if count.marks > 0 then send("marks", listed("marks", 7, 0), count.marks) end
   send("shade", params)
   -- smoke
   if count.trails > 0 or count.puffs > 0 then

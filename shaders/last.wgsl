@@ -49,6 +49,18 @@ fn scene_near(at: vec2<f32>, here: vec3<f32>) -> vec3<f32> {
     return sum / all_;
 }
 
+// With many rings in the picture the strongest at a place has it, and bends it by few pixels, so that what stands there can be told.
+fn calmed(b: vec4<f32>, at: vec2<f32>) -> vec4<f32> {
+    let crowd = also().z;
+    if (crowd <= 0.0) { return b; }
+    let by = btm_picture(R_many, at);
+    if (by.z <= 0.0) { return b; }
+    let c = crowd * mix(0.85, 1.0, smoothstep(1.2, 2.5, by.w * by.w / max(by.z, 0.000001)));
+    let mean = by.xy / by.z * 16.0;
+    let held = mean / sqrt(1.0 + dot(mean, mean) / 7.0);
+    return mix(b, vec4<f32>(held, min(b.z, 0.08), min(b.w, 0.08)), c);
+}
+
 // The picture's colours: turned around the grays, then their saturation and contrast.
 fn graded(c: vec3<f32>) -> vec3<f32> {
     let k = vec3<f32>(0.57735027);
@@ -71,7 +83,7 @@ fn effect(at: vec2<f32>) -> vec3<f32> {
     var moved = vec2<f32>(0.0);
     let glows = glow();
     if (glows.w != 0.0) {
-        var b = btm_picture(R_bend, held_in(at));
+        var b = calmed(btm_picture(R_bend, on_grid(at)), at);
         let far = length(b.xy);
         // many rings at one place bend no farther than one can
         b = vec4<f32>(b.xy * min(1.0, 64.0 / max(far, 0.001)), min(b.z, 0.7), min(b.w, 0.3));
@@ -89,11 +101,6 @@ fn effect(at: vec2<f32>) -> vec3<f32> {
     let beam = (code & 512u) != 0u;
     // what a pixel shows of the picture may come from beside it
     let from_ = clamp(p + vec2<i32>(round(moved * btm_view.scale)), vec2<i32>(0), px(btm_view.size) - 1);
-    if (what == GROUND && has().z != 0.0) {
-        let mark = btm_picture_pixel(R_marks, from_).rg;
-        c *= 1.0 - 0.80 * mark.r * select(1.0, 0.5, seen == 1u);
-        c *= 1.0 + 0.90 * mark.g * select(1.0, 0.5, seen == 1u);
-    }
     let texel = texel_for(p, code);
     let shadows = shadow();
     if (shadows.z != 0.0 && !gives) {

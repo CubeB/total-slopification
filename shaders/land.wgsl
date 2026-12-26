@@ -1,4 +1,5 @@
-// The ground with stains, and the wind over its grass. Only the light on a pixel changes: none is moved or blended with another.
+// The ground with stains and marks, and the wind over its grass: what these add to the scene, or take. Only the light on a pixel changes: none is
+// moved or blended with another. It is worked out for the terrain's own colour, also in the few pixels of wet ground, which the water has changed.
 
 // From -0.5 to 0.5, with nothing in common between neighbours.
 fn speck_at(m: vec2<i32>) -> f32 {
@@ -15,13 +16,15 @@ fn green(c: vec3<f32>) -> f32 {
 
 fn step_at(at: vec2<f32>) -> vec4<f32> {
     let p = px(at);
-    let base = btm_picture_pixel(R_scene, p);
-    if (!ground_at(p)) { return base; }
-    var c = base.rgb;
+    if (!ground_at(p)) { return vec4<f32>(0.0); }
+    let base = btm_world(mid(p));
+    var c = base;
     let grass = select(0.0, green(c), also().y != 0.0);
     var stain = vec4<f32>(0.0);
     if (also().x != 0.0) { stain = 1.0 - exp(-btm_picture(R_stains, at)); }
-    if (grass + stain.r + stain.g + stain.b < 0.004 || !is_ground(p) || shape_px(p).w != GROUND) { return base; }
+    var mark = vec2<f32>(0.0);
+    if (has().z != 0.0) { mark = btm_picture_pixel(R_marks, vec2<i32>(mid(p) * mark_fine())).rg; }
+    if (grass + stain.r + stain.g + stain.b + mark.r + mark.g < 0.004 || !is_ground(p) || shape_px(p).w != GROUND) { return vec4<f32>(0.0); }
     let gray = (mask_at(p) & 3u) == 1u;
     let part = select(1.0, 0.4, gray);
     let m = map_at(at);
@@ -57,5 +60,6 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
             c += oil * (film * vec3<f32>(0.11, 0.095, 0.13) * (0.10 + stain.a * 0.8) * smoothstep(0.36, 0.66, slick.y) + vec3<f32>(0.075, 0.09, 0.11) * shine);
         }
     }
-    return vec4<f32>(max(c, vec3<f32>(0.0)), base.a);
+    c *= (1.0 - 0.80 * mark.r * select(1.0, 0.5, gray)) * (1.0 + 0.90 * mark.g * select(1.0, 0.5, gray));
+    return vec4<f32>(max(c, vec3<f32>(0.0)) - base, 0.0);
 }

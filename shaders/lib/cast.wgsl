@@ -42,7 +42,7 @@ fn hidden(from_: vec3<f32>, way: vec3<f32>, far: f32, wide: f32, steps: i32, bef
         let past = vec2<f32>(q.y - 4.0 - t * 0.15) > tops;
         if (all(past) || most > 0.985 || any(q.xz < vec2<f32>(0.0)) || any(q.xz > size)) { break; }
         let r = max((t + before) * wide, 1.0);
-        let step = max(1.7, t * 0.1) * longer;
+        let step = max(1.7, t * 0.1 * longer);
         // what stands is there from its top down
         if (!past.x) {
             let c = cast_at(q.xz, r);

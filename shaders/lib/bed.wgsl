@@ -10,8 +10,7 @@ fn dark_at(at: vec2<f32>) -> f32 {
     let sun = mix(1.0, relief(vec2<f32>(at.x, at.y + sea * 0.5)).z, 0.6);
     let near_by = btm_picture_pixel(R_reach, vec2<i32>(at) / 16);
     if (near_by.r == 0.0) { return 1.0 - sun; }
-    let ground = btm_picture_pixel(R_floor, vec2<i32>(at));
-    let h = select(ground.z, ground.x, ground.w == WATER);
+    let h = btm_picture(R_floor, at).z;
     if (h > sea + 12.0) { return 0.0; }
     let deep = max(sea - h, 0.0);
     let from_ = vec3<f32>(at.x, min(h, sea), at.y + h * 0.5);
@@ -22,7 +21,7 @@ fn dark_at(at: vec2<f32>) -> f32 {
     var t = 2.0;
     for (var i = 0; i < 16; i++) {
         if (t > far || most > 0.985) { break; }
-        let step = max(2.2, t * 0.12) * work().x;
+        let step = max(2.2, t * 0.12 * work().x);
         most = max(most, plate(from_, SUNK, t, step, 0.0, soft * 2.5));
         t += step;
     }
@@ -35,5 +34,3 @@ fn dark_at(at: vec2<f32>) -> f32 {
     let left = mix(0.66, 1.0, exp(-deep / 60.0));
     return 1.0 - sun * (1.0 - most * left) * (1.0 - near);
 }
-
-fn step_at(at: vec2<f32>) -> vec4<f32> { return vec4<f32>(dark_at(at), 0.0, 0.0, 0.0); }

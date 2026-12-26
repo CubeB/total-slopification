@@ -13,6 +13,20 @@ fn map_at(at: vec2<f32>) -> vec2<f32> { return btm_view.camera + at; }
 
 fn held_in(at: vec2<f32>) -> vec2<f32> { return clamp(at, vec2<f32>(0.5), btm_view.size - 0.5); }
 
+// Some pictures have the same size in every view, so that a large one doesn't take the adapter's memory: these are drawn in a part of it. How many
+// of their pixels there are to one of the world's, each way: a whole number of them, or a whole number of the world's to one.
+fn fit(room: vec2<f32>) -> f32 {
+    let n = min(room.x / btm_view.size.x, room.y / btm_view.size.y);
+    return select(1.0 / ceil(1.0 / n), floor(n), n >= 1.0);
+}
+// For the water's height and waves and for what bends the picture: one to one, but in a view of more than 2048 by 1152.
+fn grid() -> f32 { return min(fit(vec2<f32>(2048.0, 1152.0)), 1.0); }
+fn on_grid(at: vec2<f32>) -> vec2<f32> { return clamp(at * grid(), vec2<f32>(0.5), btm_view.size * grid() - 0.5); }
+// The most for light, shade and marks, as it is on the screen.
+fn finest() -> f32 { return min(fit(vec2<f32>(2560.0, 1440.0)), btm_view.scale); }
+// For the marks.
+fn mark_fine() -> f32 { return min(finest(), 2.0); }
+
 // The corners of a rectangle's two triangles, from -1 to 1.
 fn side(i: i32) -> vec2<f32> {
     let k = array<i32, 6>(0, 1, 2, 2, 1, 3)[i % 6];

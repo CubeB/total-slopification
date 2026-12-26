@@ -22,8 +22,8 @@ fn winds() -> vec4<f32> { return btm_data(8); }
 fn how_windy() -> vec4<f32> { return btm_data(9); }
 // stains, wind or gusts, how crowded with rings, the beams that follow
 fn also() -> vec4<f32> { return btm_data(10); }
-// how many numbers of light and shade there are to a pixel of the world, each way, but no more than the picture has pixels; and how many of its
-// pixels there are to one of the waves
-fn dense() -> f32 { return min(btm_data(11).x, btm_view.scale); }
-fn waves_wide() -> f32 { return btm_data(11).y; }
+// how many numbers of light and shade there are to a pixel of the world, each way, but no more than the picture has pixels; and how many of the
+// world's pixels there are to one of the waves, each way
+fn dense() -> f32 { return min(btm_data(11).x, finest()); }
+fn waves_wide() -> f32 { return max(btm_data(11).y, 1.0 / grid()); }
 const BEAMS = 12;

@@ -87,14 +87,14 @@ fn corner(shape: i32, corner: i32) -> BtmCorner {
     let way = select(own.way, d / max(length(d), 0.0001), length(d) > 0.001);
     let wide = min(half, room(r, at, reach)[select(0, 1, c.y > 0.0)]) * c.y;
     let place = at + vec2<f32>(-way.y, way.x) * wide - frame();
-    return BtmCorner(place, vec4<f32>(c.y, mix(col(r, 10), col(r, 11), t), half, 0.0), vec4<f32>(mix(col(r, 6), col(r, 7), t), mix(col(r, 8), col(r, 9), t), 0.0, 0.0), vec4<f32>(0.0));
+    return BtmCorner(place * grid(), vec4<f32>(c.y, mix(col(r, 10), col(r, 11), t), half, 0.0), vec4<f32>(mix(col(r, 6), col(r, 7), t), mix(col(r, 8), col(r, 9), t), 0.0, 0.0), vec4<f32>(0.0));
 }
 
 fn paint(p: BtmPoint) -> vec4<f32> {
     let v = abs(p.a.x);
     let along = p.a.y;
     let half = max(p.a.z, 1.0);
-    let m = map_at(p.at);
+    let m = map_at(p.at / grid());
     // the noise is the map's, so that the water stays where the boat left it
     let n = noise(m / 150.0);
     let fine = noise(m / 58.0 + n.zw * 0.10);

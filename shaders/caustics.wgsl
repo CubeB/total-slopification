@@ -6,8 +6,6 @@ fn filament(e: f32) -> vec3<f32> {
     return 0.62 * exp(-e * e * vec3<f32>(1.5, 1.15, 1.0)) + 0.17 * exp(-e * vec3<f32>(0.75, 0.52, 0.45));
 }
 
-fn bed_at(at: vec2<f32>) -> f32 { return btm_picture(R_bed, held_in(at)).r; }
-
 fn step_at(at: vec2<f32>) -> vec4<f32> {
     let m = map_at(at);
     let s = shore(m);
@@ -20,7 +18,7 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
     var dark = 0.0;
     if (shadow().z != 0.0) {
         let ripple = sin(m.yx * vec2<f32>(0.21, 0.17) + t * vec2<f32>(1.3, 1.1)) + 0.6 * sin(m.xy * vec2<f32>(0.13, 0.19) - t * vec2<f32>(0.9, 1.2));
-        dark = bed_at(at + (ripple * 0.9 - slope * 5.0) * clamp(s.y / 20.0, 0.0, 1.6));
+        dark = dark_at(held_in(at + (ripple * 0.9 - slope * 5.0) * clamp(s.y / 20.0, 0.0, 1.6)));
     }
     if (s.x < -RUN_UP - 8.0) { return vec4<f32>(0.0, 0.0, 0.0, dark); }
     let here = water_at(at);

@@ -247,6 +247,31 @@ test("looks: trees sway and fall and a unit is lifted by btm, or by the painter 
   end
 end)
 
+test("shaders: the pictures leave room under a mod's 768 MiB in a view of 3840 by 2160, and a step reads at most eight", function()
+  local f = assert(io.open("shaders/steps.json", "rb"))
+  local text = f:read("a")
+  f:close()
+  local own, total = {}, 0
+  for line in text:match('"steps".*'):gmatch("[^\n]+") do
+    local into, reads, n = line:match('"into": "(%w+)"'), line:match('"reads": "([^"]*)"') or "", 0
+    for r in reads:gmatch("%S+") do
+      n = n + 1
+      if r:match("[^=]+$") == into then own[into] = true end
+    end
+    assert(n <= 8, line)
+  end
+  for line in text:match('"pictures".-%]\n'):gmatch("{[^\n]+}") do
+    local name, format = line:match('"name": "(%w+)"'), line:match('"format": "(%w+)"')
+    local w, h = line:match('"size": %[(%d+), (%d+)%]')
+    if not w then
+      local part = tonumber(line:match('"size": "%a+/(%d+)"') or 1)
+      w, h = math.ceil(3840 / part), math.ceil(2160 / part)
+    end
+    total = total + w * h * (format == "wide" and 8 or 4) * (own[name] and 2 or 1) * (line:find('"levels"') and 4 / 3 or 1)
+  end
+  assert(total > 2 ^ 28 and total < 600 * 2 ^ 20, total / 2 ^ 20)
+end)
+
 test("looks: with shadows by the shaders the models have no flat ones, and pictures keep theirs", function()
   local c = client(function(env) env.FeatureDefs[2].model = true env.FeatureDefs[2].footprintX, env.FeatureDefs[2].footprintZ, env.FeatureDefs[2].height = 2, 2, 20 end, "on")
   quiet(c)

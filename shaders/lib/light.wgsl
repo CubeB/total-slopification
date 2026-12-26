@@ -1,6 +1,6 @@
 // The lights. Each is two values: its place, height and radius; its colour, and from 1 to 4 when it casts shadows. A corner has its place on
 // the map's axes and its radius, and the second value. They are drawn in a part of the picture, by how fine they are to be in this frame.
-fn part() -> f32 { return dense() / btm_view.scale; }
+fn part() -> f32 { return dense(); }
 
 fn corner(shape: i32, corner: i32) -> BtmCorner {
     let at = btm_data(shape * 2);

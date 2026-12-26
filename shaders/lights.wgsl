@@ -4,6 +4,6 @@ fn paint(p: BtmPoint) -> vec4<f32> {
     let s = shape_px(px(at));
     var v = lit_by(s, p.a.xyz - point_of(at, s.z), p.a.w);
     let own = i32(p.b.w + 0.5);
-    if (own > 0 && v.x + v.y > 0.0) { v *= 1.0 - btm_picture_pixel(R_lit, px(p.at))[own - 1]; }
+    if (own > 0 && v.x + v.y > 0.0) { v *= 1.0 - btm_picture_pixel(R_lit, vec2<i32>(p.at))[own - 1]; }
     return vec4<f32>(p.b.rgb * v.x, top_of(p.b.rgb) * v.y);
 }

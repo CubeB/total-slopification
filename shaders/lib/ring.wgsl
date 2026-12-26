@@ -3,7 +3,7 @@
 fn corner(shape: i32, corner: i32) -> BtmCorner {
     let g = btm_data(shape * 2);
     let c = side(corner) * (g.z + g.w);
-    return BtmCorner(g.xy + c, vec4<f32>(c, g.zw), btm_data(shape * 2 + 1), vec4<f32>(0.0));
+    return BtmCorner((g.xy + c) * part(), vec4<f32>(c, g.zw), btm_data(shape * 2 + 1), vec4<f32>(0.0));
 }
 
 fn ring_at(p: BtmPoint) -> vec4<f32> {
