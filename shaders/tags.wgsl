@@ -11,10 +11,10 @@ fn on_beam(at: vec2<f32>) -> bool {
     return false;
 }
 
-// How wide the disc of one is. Where that isn't known, the wider kind has light well past the other one's edge. A place under smoke or an
-// explosion tells nothing of it, and one that is all under them is of the wider kind.
-fn disc(l: vec4<f32>) -> f32 {
-    if (l.w == 0.0) { return l.z; }
+// Whether one has the wider of its two discs, which then has light well past the other one's edge. A place under smoke or an explosion tells
+// nothing of it, and one that is all under them is of the wider kind.
+fn is_wide(l: vec4<f32>) -> bool {
+    if (l.w == 0.0) { return false; }
     var lit = 0;
     var open = 0;
     for (var i = 0; i < 8; i++) {
@@ -25,12 +25,24 @@ fn disc(l: vec4<f32>) -> f32 {
         lit += i32(light);
         open += i32(light || over != BTM_SMOKE && over != BTM_FLAME && over != BTM_SPARK && btm_kind(q) != BTM_BLAST);
     }
-    return select(l.z, l.w, lit * 2 >= open);
+    return lit * 2 >= open;
 }
+
+// The part of the picture that is drawn (lib/part.wgsl), and which of the lights are wide, a bit for each: the first 16 of them and the others.
+fn corner(shape: i32, corner: i32) -> BtmCorner {
+    var wide = vec2<f32>(0.0);
+    for (var i = 0; i < thrown(); i++) {
+        if (is_wide(btm_data(BEAMS + i32(also().w) + 1 + i))) { wide[i / 16] += f32(1u << u32(i % 16)); }
+    }
+    let c = side(corner) * 0.5 + 0.5;
+    return BtmCorner(c * extent() * part(), vec4<f32>(wide, 0.0, 0.0), vec4<f32>(0.0), vec4<f32>(0.0));
+}
+
+fn paint(p: BtmPoint) -> vec4<f32> { return step_at(p.at / part(), vec2<u32>(p.a.xy + 0.5)); }
 
 // Their light at a place: the game's picture of one has 32 rows, the brightest in its middle, with grain. The rows of all added up, and how many
 // times as bright they make what is there.
-fn thrown_at(at: vec2<f32>) -> vec2<f32> {
+fn thrown_at(at: vec2<f32>, wide: vec2<u32>) -> vec2<f32> {
     let first = BEAMS + i32(also().w);
     let place = floor(at);
     var sum = 0.0;
@@ -38,10 +50,8 @@ fn thrown_at(at: vec2<f32>) -> vec2<f32> {
     for (var i = 1; i <= thrown(); i++) {
         let l = btm_data(first + i);
         let off = floor(l.xy + 0.5) - place;
-        let most = 0.5 * max(l.z, l.w);
-        if (dot(off, off) > most * most) { continue; }
-        let half = floor(disc(l) * 0.5);
-        if (half <= 0.0) { continue; }
+        let half = floor(select(l.z, l.w, (wide[(i - 1) / 16] >> u32((i - 1) % 16) & 1u) != 0u) * 0.5);
+        if (half <= 0.0 || dot(off, off) > half * half) { continue; }
         let grain = floor(fract(sin(dot(place + l.xy, vec2<f32>(12.9898, 78.233))) * 43758.547) * 10.0);
         let row = floor(32.0 * (sqrt(off.x * off.x + 1.33 * off.y * off.y) + grain) / half);
         let bright = clamp(32.0 - row, 0.0, 31.0);
@@ -54,8 +64,8 @@ fn thrown_at(at: vec2<f32>) -> vec2<f32> {
 // Whether it is so white at a place that nothing that flies is seen on it: from 24 rows to 60 on, each pixel by a number of its own.
 const FAINT = 24.0;
 const WHITE = 60.0;
-fn too_white(at: vec2<f32>) -> bool {
-    let sum = thrown_at(at).x;
+fn too_white(at: vec2<f32>, wide: vec2<u32>) -> bool {
+    let sum = thrown_at(at, wide).x;
     if (sum <= FAINT) { return false; }
     let p = vec2<f32>(px(at)) + btm_data(BEAMS + i32(also().w)).xy * detail();
     let own = fract(52.98292 * fract(0.06711056 * p.x + 0.00583715 * p.y));
@@ -64,14 +74,14 @@ fn too_white(at: vec2<f32>) -> bool {
 
 // Whether the white of a picture of an explosion is on ground that their light had made white before: then it changes nothing, and gives no light.
 const ALL_WHITE = 0.96;
-fn on_white(at: vec2<f32>) -> bool {
+fn on_white(at: vec2<f32>, wide: vec2<u32>) -> bool {
     let c = btm_world(at);
     if (min(c.r, min(c.g, c.b)) < ALL_WHITE || thrown() == 0) { return false; }
-    let ground = btm_map_colour(map_at(at)) * thrown_at(at).y;
+    let ground = btm_map_colour(map_at(at)) * thrown_at(at, wide).y;
     return min(ground.r, min(ground.g, ground.b)) >= ALL_WHITE;
 }
 
-fn step_at(at: vec2<f32>) -> vec4<f32> {
+fn step_at(at: vec2<f32>, wide: vec2<u32>) -> vec4<f32> {
     var tag = u32(btm_sight(at));
     if (tag == 0u) { return vec4<f32>(0.0, 0.0, 0.0, 1.0); }
     let kind = btm_kind(at);
@@ -86,9 +96,11 @@ fn step_at(at: vec2<f32>) -> vec4<f32> {
         tag |= 8u;
         if (on_beam(at)) { tag |= 16u; } else if (!model) { tag |= 64u; }
     }
-    if (own && kind == BTM_BLAST && !on_white(at)) { tag |= 72u; }
+    if (own && kind == BTM_BLAST && !on_white(at, wide)) { tag |= 72u; }
     if (over == BTM_FLAME) { tag |= 72u; }
     if (over == BTM_SPARK) { tag |= 8u; }
-    if (too_white(at)) { tag |= 128u; }
+    // (light that falls on what stands on the ground lies over it: where nothing does, there is none)
+    let bare = (kind == BTM_GROUND || kind == BTM_FEATURE) && (over == 0 || over == BTM_SHADOW || over == BTM_FOAM);
+    if (!bare && too_white(at, wide)) { tag |= 128u; }
     return vec4<f32>(f32(tag) / 255.0, like(s.w, s.xy) / 255.0, f32((tag & 8u) >> 3u), 1.0);
 }

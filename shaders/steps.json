@@ -53,7 +53,7 @@
     {"name": "floor", "into": "floor", "reads": "relief", "blend": "set", "uses": "whole view_size relief_size relief kinds grass"},
     {"name": "shape", "into": "shape", "reads": "floor", "blend": "set", "uses": "part part_view view_size model kinds"},
     {"name": "fallen", "into": "shape", "blend": "over", "uses": "part_view model kinds"},
-    {"name": "tags", "into": "tags", "reads": "shape", "blend": "set", "uses": "part part_view view_size params model kinds shape seen"},
+    {"name": "tags", "into": "tags", "reads": "shape", "blend": "set", "uses": "part_view view_size params model kinds shape seen"},
     {"name": "dents", "into": "shape", "reads": "noise tags", "blend": "add", "uses": "part_view cols noise tags dish"},
     {"name": "cast", "into": "cast", "reads": "shape", "blend": "max", "uses": "pieces cast_size kinds shape"},
     {"name": "plates", "into": "cast", "blend": "max", "corners": 36, "uses": "cols sorted shard cast_size"},
