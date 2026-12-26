@@ -7,4 +7,9 @@ fn slope_at(at: vec2<f32>, wet: f32) -> vec2<f32> {
 }
 
 // The tile of the web at a place in it, each cell of the 24 by 24 being 1.
-fn web_at(p: vec2<f32>) -> vec4<f32> { return btm_picture(R_web, p * 32.0); }
+fn web_at(p: vec2<f32>) -> vec4<f32> {
+    let wide = web_wide();
+    if (wide >= 768.0) { return btm_picture(R_web, p * 32.0); }
+    let q = p * wide / 24.0;
+    return btm_picture(R_web, q - floor(q / wide) * wide + 1.0);
+}

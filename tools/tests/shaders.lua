@@ -263,56 +263,87 @@ local function paced(seconds, takes, limit)
   return level, most / 1000, levels
 end
 
-test("shaders: they get less work when they take too long, as btm counts it, and more again when there is room", function()
+test("shaders: on a btm that doesn't say what they may take, they get less work as btm counts it, and more again when there is room", function()
   -- a time just under what btm allows is no reason, whatever the level
-  local level, most, levels = paced(20, function(l) return l == 1 and 12 or 9 end)
+  local level, most, levels = paced(20, function(l) return l == 1 and 12 or 9 end, "old")
   assert(level == 2 and #levels <= 3 and most < 1.4, #levels)
-  level, most, levels = paced(8, function(l) return ({22, 14, 9, 5})[l] or 4 end)
+  level, most, levels = paced(8, function(l) return ({22, 14, 9, 5})[l] or 4 end, "old")
   assert(level == 3 and #levels == 2 and most < 1.5, most)
   -- what was too much is tried again ever later
-  level, most, levels = paced(300, function(l) return ({22, 14, 9, 5})[l] or 4 end)
+  level, most, levels = paced(300, function(l) return ({22, 14, 9, 5})[l] or 4 end, "old")
   assert(#levels < 14 and most < 1.6, #levels)
   -- one heavy moment
-  level, most, levels = paced(30, function(_, t) return t > 5 and t < 5.8 and 40 or 6 end)
+  level, most, levels = paced(30, function(_, t) return t > 5 and t < 5.8 and 40 or 6 end, "old")
   assert(level == 1 and #levels == 2 and most < 1)
-  level = paced(30, function() return 2 end)
+  level = paced(30, function() return 2 end, "old")
   assert(level == 1)
 end)
 
 test("shaders: btm never has to switch them off, however long they take", function()
   -- each level less, but not enough until the dearest have gone
-  local _, most, seen = paced(60, function(l) return 26 - 2.4 * l end)
-  assert(math.max(table.unpack(seen)) == 7 and most < 3, most .. ": " .. table.concat(seen, " "))
+  for _, case in ipairs {{"old", 26, 2.4}, {10, 26, 2.4}, {20, 52, 4.8}} do
+    local _, most, seen = paced(60, function(l) return case[2] - case[3] * l end, case[1])
+    assert(math.max(table.unpack(seen)) == 7 and most < 3, case[1] .. ", " .. most .. ": " .. table.concat(seen, " "))
+  end
   -- the painter's dots, while nothing is enough
-  local last, worst, levels = paced(400, function() return 14 end)
-  assert(worst < 3, worst)
-  assert(last >= 9 and levels[#levels] >= 9)
+  for _, limit in ipairs {"old", 10, 20} do
+    local last, worst, levels = paced(400, function() return limit == 20 and 28 or 14 end, limit)
+    assert(worst < 3, worst)
+    assert(last >= 9 and levels[#levels] >= 9)
+  end
 end)
 
-test("shaders: they may take as long as btm says, and 10 ms where it doesn't say", function()
-  local function takes(l) return ({22, 18, 9, 5})[l] or 4 end
-  for _, case in ipairs {{10, 3}, {"old", 3}, {nil, 3}, {20, 2}} do
-    local level, most = paced(8, takes, case[1])
-    assert(level == case[2] and most < 1.5, tostring(case[1]) .. ": level " .. level .. ", " .. most .. " s")
+-- The rule of the old FX version, in its own numbers: levels from 0 to 3.
+local function fx_pace(most)
+  local p = {level = 0, mean = 0, seen = 0, failed = 0}
+  return function(ms)
+    p.mean = p.seen == 0 and ms or p.mean * .8 + ms * .2
+    p.seen = p.seen + 1
+    if p.seen >= 8 and p.mean > most and p.level < 3 then
+      p.failed, p.level, p.seen = p.failed + 1, p.level + 1, 0
+    elseif p.seen >= 150 << math.min(p.failed, 6) and p.mean < most / 3 and p.level > 0 then
+      p.level, p.seen = p.level - 1, 0
+    end
+    return p.level
   end
-  -- the finest look, where there is time for it, and no less than ever where there isn't
-  assert(paced(20, function(l) return l == 1 and 18 or 14 end, 20) == 1)
-  local _, most, seen = paced(60, function(l) return 52 - 4.8 * l end, 20)
-  assert(math.max(table.unpack(seen)) == 7 and most < 3, most .. ": " .. table.concat(seen, " "))
-  -- with much room the finest look comes soon after the start, once; else after the usual calm
-  local early, _, one = paced(4, function(l) return l == 1 and 13 or 12 end, 20)
-  assert(early == 1 and table.concat(one, " ") == "2 1", table.concat(one, " "))
-  assert(paced(4, function() return 8 end, 10) == 2)
-  local back, worst, all_ = paced(9, function(l) return l == 1 and 25 or 12 end, 20)
-  assert(back == 2 and table.concat(all_, " ") == "2 1 2" and worst < 1.5, table.concat(all_, " "))
-  -- btm can't say it before its first frame
+end
+
+test("shaders: where btm says what they may take, the level is the FX version's at every measure", function()
+  local fights = {
+    -- a heavy moment at the start, then a fight, then calm
+    function(l, t) return t > 1 and t < 2.5 and ({26, 20.5, 14, 9})[l] or t < 40 and ({15, 12, 10, 9})[l] or ({5, 4, 3, 3})[l] end,
+    function(l) return ({30, 24, 21, 12})[l] end,
+    function(l, t) return ({12, 9, 7, 6})[l] * (1 + .9 * math.sin(t / 3)) end,
+    function(l) return ({9, 8, 7, 6})[l] end,
+  }
+  for i, takes in ipairs(fights) do
+    for _, limit in ipairs {10, 20} do
+      local c = client()
+      quiet(c)
+      c.limit = limit
+      c.draw(1)
+      local fx, changes, level = fx_pace(limit * .98), 0, 1
+      for tick = 2, 3000 do
+        c.took = takes(level, tick / 30) * (1 + tick % 7 / 1000)
+        local want = c.took and fx(c.took) + 1
+        c.draw(tick)
+        local now = c.env.Slopify.level_of_shaders()
+        if now > 4 then break end          -- past the FX version's lowest, for btm's sake
+        assert(now == want, ("fight %d at %d ms, tick %d: level %d, not %d"):format(i, limit, tick, now, want))
+        changes, level = changes + (now ~= level and 1 or 0), now
+      end
+      if i == 1 and limit == 20 then assert(changes >= 2, changes) end
+      if i == 4 and limit == 20 then assert(level == 1 and changes == 0) end
+    end
+  end
+  -- btm can't say it before its first frame: a time over 10 ms is no reason yet
   local c = client()
   quiet(c)
   for tick = 1, 240 do
-    c.took, c.limit = 15 + tick % 7 / 10, tick > 5 and 20 or nil
+    c.took, c.limit = 15 + tick % 7 / 10, tick > 12 and 20 or nil
     c.draw(tick)
   end
-  assert(c.env.Slopify.level_of_shaders() == 2)
+  assert(c.env.Slopify.level_of_shaders() == 1)
 end)
 
 test("shaders: nothing is known of an adapter that can't be timed", function()
