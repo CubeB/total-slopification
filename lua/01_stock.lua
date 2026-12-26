@@ -120,6 +120,193 @@ end
 local tellsBursts, tellsDeaths = View.explosions ~= nil, View.deaths ~= nil
 if tellsBursts and tellsDeaths then return end
 
+-- ---- hits and deaths, where btm tells when a unit was damaged and which picture an explosion has. A unit is gone from a place in sight, and
+-- an explosion that its type dies with began there; one of the player's own shots is gone, and an enemy in sight where it ended was
+-- damaged in the same ticks.
+
+if tellsBursts and WeaponDefs[0] and WeaponDefs[0].explosionPicture then
+  local CLOSE, A_TICK = 24, 16        -- pixels: how far an explosion may be from where its unit was last seen, and how much farther for each tick since
+  local BESIDE = 16                   -- how far beside a unit's own size a shot may end that hit it
+  local RECENT = 30                   -- ticks for which a hit counts for a unit's end
+  local deaths, hits = {}, {}         -- of this tick
+  local shown, own, struckAt, seenAt, lastBurst = {}, {}, {}, nil, 0
+
+  -- The distance over the ground from a place to the way from a to b.
+  local function beside(x, z, ax, az, bx, bz)
+    local dx, dz = bx - ax, bz - az
+    local t = math.max(0, math.min(1, ((x - ax) * dx + (z - az) * dz) / math.max(dx * dx + dz * dz, 1e-6)))
+    return math.sqrt((x - ax - t * dx) ^ 2 + (z - az - t * dz) ^ 2)
+  end
+
+  -- The pictures that a unit type's two death weapons explode with, on land and on water.
+  local ends = {}
+  local function endsWith(type, picture)
+    local list = ends[type]
+    if not list then
+      list = {}
+      ends[type] = list
+      local d = UnitDefs[type]
+      for _, w in ipairs {d.explodeAs, d.selfDestructAs} do
+        local weapon = w ~= 0 and WeaponDefs[w]
+        if weapon then list[weapon.explosionPicture], list[weapon.waterPicture] = true, true end
+      end
+      list[-1] = nil
+    end
+    return list[picture]
+  end
+
+  local function burstsOf(passed)
+    local v, began, last = View.explosions({"id", "x", "y", "z", "frame", "picture"}), {}, lastBurst
+    for i = 1, v.n do
+      if v.id[i] > lastBurst then
+        if v.frame[i] <= passed then began[#began + 1] = {x = v.x[i], y = v.y[i], z = v.z[i], picture = v.picture[i]} end
+        last = math.max(last, v.id[i])
+      end
+    end
+    lastBurst = last
+    return began
+  end
+
+  local function unitsNow()
+    local v, now = N.units(), {}
+    for i = 1, v.n do
+      local id, health = v.id[i], v.health[i]
+      now[id] = {id = id, type = v.type[i], owner = v.owner[i], x = v.x[i], y = v.y[i], z = v.z[i], enemy = not v.own[i] and not v.allied[i],
+        -- none is told of a type that keeps it to itself
+        hidden = health < 0, health = math.max(0, health), damaged = v.damaged and v.damaged[i] or -1}
+    end
+    return now
+  end
+
+  local function deathsOf(before, now, began, passed)
+    local list, reach, grid, wide = {}, CLOSE + A_TICK * passed, nil, 0
+    if #began == 0 then return list end
+    for id, u in pairs(before) do
+      if not now[id] or now[id].type ~= u.type then
+        for _, b in ipairs(began) do
+          if math.abs(b.x - u.x) <= reach and math.abs(b.y - u.y) <= reach and math.abs(b.z - u.z) <= reach and endsWith(u.type, b.picture) then
+            if not grid then grid, wide = View.sightGrid() end
+            if grid:byte((u.z - (u.y >> 1) >> 5) * wide + (u.x >> 5) + 1) == 2 then list[#list + 1] = u end
+            break
+          end
+        end
+      end
+    end
+    table.sort(list, function(a, b) return a.id < b.id end)
+    return list
+  end
+
+  -- The player's shots, and those of the last tick that are gone. The view gives a shot no number: it is the nearest to where it was going
+  -- of those of its weapon and tick.
+  local function shotsOf(tick, passed)
+    local v, now, left, gone, t = View.projectiles({"weapon", "x", "y", "z", "startX", "startY", "startZ", "tick", "own"}), {}, {}, {}, math.max(1, passed)
+    for i = 1, v.n do
+      if v.own[i] then
+        local s, age = {weapon = v.weapon[i], born = v.tick[i], x = v.x[i], y = v.y[i], z = v.z[i]}, math.max(1, tick - v.tick[i])
+        s.vx, s.vy, s.vz = (s.x - v.startX[i]) / age, (s.y - v.startY[i]) / age, (s.z - v.startZ[i]) / age
+        now[#now + 1] = s
+        local key = s.born << 16 | s.weapon
+        left[key] = left[key] or {}
+        table.insert(left[key], s)
+      end
+    end
+    for _, s in ipairs(own) do
+      local list, best, least = left[s.born << 16 | s.weapon] or {}, nil, math.huge
+      for k, o in ipairs(list) do
+        local away = (o.x - s.x - s.vx * t) ^ 2 + (o.y - s.y - s.vy * t) ^ 2 + (o.z - s.z - s.vz * t) ^ 2
+        if away < least then best, least = k, away end
+      end
+      if best then
+        local o = list[best]
+        list[best] = list[#list]
+        list[#list] = nil
+        o.vx, o.vy, o.vz = (o.x - s.x) / t, (o.y - s.y) / t, (o.z - s.z) / t
+      else
+        gone[#gone + 1] = s
+      end
+    end
+    own = now
+    return gone
+  end
+
+  local function hitsOf(before, now, gone, began, tick, passed)
+    -- the units that were damaged: the timer runs down by one a tick from the last damage
+    local struck = {}
+    for id, was in pairs(before) do
+      local u = now[id]
+      if was.enemy and u and u.type == was.type then
+        if u.enemy and was.damaged >= 0 and u.damaged > math.max(was.damaged - passed, 0) then
+          struck[#struck + 1] = {id = id, u = u, lost = math.max(0, was.health - u.health), kill = was.health > 0 and u.health == 0 and not u.hidden, shots = {}}
+        end
+      elseif was.enemy then
+        for _, d in ipairs(deaths) do
+          if d.id == id and d.type == was.type then
+            struck[#struck + 1] = {id = id, u = was, lost = was.health, kill = was.health > 0 or was.hidden, shots = {}}
+          end
+        end
+      end
+    end
+    if #struck == 0 then return {} end
+    table.sort(struck, function(a, b) return a.id < b.id end)
+    local found = {}
+    for _, s in ipairs(gone) do
+      local w, t = WeaponDefs[s.weapon], math.max(1, passed)
+      local ex, ez, blast, least = s.x + s.vx * t, s.z + s.vz * t, nil, 2 * BESIDE
+      for _, b in ipairs(began) do
+        if b.picture >= 0 and (b.picture == w.explosionPicture or b.picture == w.waterPicture) then
+          local far = beside(b.x, b.z, s.x, s.z, ex, ez)
+          if far < least or far == least and not blast then blast, least = b, far end
+        end
+      end
+      -- a weapon's area is the width of its blast
+      local ax, az, bx, bz, reach = s.x, s.z, ex, ez, BESIDE
+      if blast then ax, az, bx, bz, reach = blast.x, blast.z, blast.x, blast.z, math.max(BESIDE, w.area / 2) end
+      local nearest, nearestFar = nil, math.huge
+      for _, h in ipairs(struck) do
+        local d = UnitDefs[h.u.type]
+        local far = beside(h.u.x, h.u.z, ax, az, bx, bz) - 8 * math.max(d.footprintX, d.footprintZ)
+        if far <= reach and far < nearestFar then nearest, nearestFar = h, far end
+      end
+      if nearest then
+        local place = blast or nearest.u
+        local f = {of = nearest, nth = #nearest.shots, weapon = s.weapon, x = place.x, y = place.y, z = place.z}
+        table.insert(nearest.shots, f)
+        found[#found + 1] = f
+      end
+    end
+    local list = {}
+    for _, f in ipairs(found) do
+      local h, n = f.of, #f.of.shots
+      list[#list + 1] = {x = f.x, y = f.y, z = f.z, target = h.id, type = h.u.type, weapon = f.weapon, damage = h.lost // n + (f.nth < h.lost % n and 1 or 0),
+        kill = h.kill and f.nth == n - 1}
+      struckAt[h.id] = {type = h.u.type, tick = tick}
+    end
+    return list
+  end
+
+  local function look()
+    local tick = N.tick
+    if seenAt == tick then return end
+    local passed = seenAt and math.max(0, tick - seenAt) or 0
+    seenAt = tick
+    local began, now = burstsOf(passed), unitsNow()
+    local before = shown
+    shown = now
+    deaths = deathsOf(before, now, began, passed)
+    hits = hitsOf(before, now, shotsOf(tick, passed), began, tick, passed)
+    for id, s in pairs(struckAt) do
+      if tick - s.tick > RECENT or tick < s.tick then struckAt[id] = nil end
+    end
+    for _, d in ipairs(deaths) do
+      local s = struckAt[d.id]
+      d.byMe = s ~= nil and s.type == d.type
+    end
+  end
+  function N.deaths() look() return deaths end
+  function N.hits() look() return hits end
+  return
+end
+
 -- ---- the units, by the weapons they have
 
 local NEAR = 44           -- pixels: how far from its unit's middle a shot may come out, at least

@@ -5,7 +5,7 @@ local SHOTS = {"weapon", "x", "y", "z", "kind", "startX", "startY", "startZ", "s
 local SHOTS_NEW = {"own"}            -- columns that not every btm has
 local EXPLOSIONS = {"id", "x", "y", "z", "frame", "size", "splash"}
 local UNITS = {"id", "type", "owner", "x", "y", "z", "heading", "health", "own", "allied", "building"}
-local UNITS_NEW = {"kills", "bank", "moving", "flying", "speed", "built"}
+local UNITS_NEW = {"kills", "bank", "moving", "flying", "speed", "built", "damaged"}
 local SMOOTH = .85        -- how much of a boat's speed is kept each tick: positions are whole pixels, so one step says little
 local JUMP = 40           -- pixels a tick: more is no travel
 
