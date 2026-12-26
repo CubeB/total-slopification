@@ -469,6 +469,7 @@ end
 -- Their list and number, and the highest of those that stand, the highest and the lowest of those that fly or dive (no
 -- shadow is looked for past these).
 local NONE_FLY = 1e6
+local OPENS, HIGHER = 2, 1.5         -- how many times its size a building is taken to reach at most, and its height
 local function things(trees)
   local list, k, standing, flying, low = {}, 0, 0, 0, NONE_FLY
   local view, lifted = N.view, N.lifted or {}
@@ -492,7 +493,13 @@ local function things(trees)
   local v = N.units()
   for i = 1, v.n do
     local d = UnitDefs[v.type[i]]
-    if d then add(v.x[i], v.z[i], v.y[i] + (lifted[v.id[i]] or 0), sqrt(d.modelWidth ^ 2 + d.modelLength ^ 2) / 2, d.modelHeight + 4, v.id[i]) end
+    if d then
+      local half, high = sqrt(d.modelWidth ^ 2 + d.modelLength ^ 2) / 2, d.modelHeight
+      -- what a building opens or turns may reach past its size. Others are looked for in no more than that, as it takes time.
+      local reach = not d.mobile and N.reach and N.reach(v.type[i])
+      if reach then half, high = max(half, min(reach[1], half * OPENS + 8)), max(high, min(reach[2], high * HIGHER)) end
+      add(v.x[i], v.z[i], v.y[i] + (lifted[v.id[i]] or 0), half, high + 4, v.id[i])
+    end
   end
   lookAtFeatures()
   for i = 1, #lying do

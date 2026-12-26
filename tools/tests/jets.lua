@@ -242,6 +242,19 @@ test("a model is read with its pieces where they belong, without the plate for s
   assert(dots < all * .7, "it shows its far side")
 end)
 
+test("how far a model reaches is that of its pieces turned any way about their joints, and one that can't be read has none", function()
+  for bytes, wanted in pairs {[model()] = math.sqrt(500), [model():sub(1, 80)] = false, [""] = false} do
+    local c = spinner(0, bytes)
+    local N = c.env.Slopify
+    assert(N.reach(4) == nil, "it is read at once")
+    c.draw(1)
+    c.panel()
+    local far = N.reach(4)
+    -- the wing's joint is 5 to the side and 3 up
+    if wanted then assert(math.abs(far[1] - 5 - wanted) < .01 and math.abs(far[2] - 3 - wanted) < .01, far[1] .. " " .. far[2]) else assert(far == false) end
+  end
+end)
+
 test("a model without a belly shows its inside when it is turned over, not a hole", function()
   local c = spinner(0, model(true))
   local N = c.env.Slopify
