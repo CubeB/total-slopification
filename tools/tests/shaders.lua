@@ -407,7 +407,7 @@ test("looks: trees sway and fall and a unit is lifted by btm, or by the painter 
       end
     end
     if state == "on" then
-      assert(swayed > 40 and near(c.looks["70,70"].lean, .9) and near(c.looks["70,70"].toward, 1.5) and c.looks["70,70"].tint > .3 and c.looks[7].up == 120)
+      assert(swayed > 40 and near(c.looks["70,70"].lean, .9) and near(c.looks["70,70"].toward, 1.5) and c.looks["70,70"].tint > .3 and c.looks["70,70"].solid == 1 and c.looks[7].up == 120)
     else
       assert(not next(c.looks), "looks for a renderer that has none")
     end

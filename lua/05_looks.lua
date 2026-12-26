@@ -45,7 +45,8 @@ instead("topples", function(_, cx, cz, angle, heading, burnt, n)
     xs[i], zs[i], dark[i] = cx[i], cz[i], burnt[i] * CHARRED
     still[cx[i] << 16 | cz[i]] = true
   end
-  Look.features(xs, zs, {lean = angle, toward = heading, red = 0, green = 0, blue = 0, tint = dark})
+  -- (the ashes that one may leave are half transparent, and have its shape all the same)
+  Look.features(xs, zs, {lean = angle, toward = heading, red = 0, green = 0, blue = 0, tint = dark, solid = 1})
 end)
 
 -- ---- what is being built: drawn whole, and as glass from where it is built to
