@@ -2,14 +2,8 @@
 // the map's axes and its radius, and the second value. They are drawn in a part of the picture, by how fine they are to be in this frame.
 fn part() -> f32 { return dense(); }
 
-fn corner(shape: i32, corner: i32) -> BtmCorner {
-    let at = btm_data(shape * 2);
-    // A light is as large as what gives it: one at the ground is a ball that stands out of it.
-    let up = 5.0 + at.w * 0.10;
-    // a ball's picture is a little higher than wide, as a row is half a step up
-    let off = side(corner) * vec2<f32>(1.0, 1.12) * at.w - vec2<f32>(0.0, up * 0.5);
-    return BtmCorner((at.xy + off) * part(), vec4<f32>(at.x, at.z + up, at.y + at.z * 0.5, at.w), btm_data(shape * 2 + 1), vec4<f32>(0.0));
-}
+// A light is as large as what gives it: one at the ground is a ball that stands out of it. Its corner, by how far that is from the middle.
+fn lamp(light: i32) -> vec4<f32> { let at = btm_data(light * 2); return vec4<f32>(at.x, at.z + 5.0 + at.w * 0.10, at.y + at.z * 0.5, at.w); }
 
 // How much falls on the surface at a pixel, and how much it throws back like a mirror, with no shadow in the way.
 fn lit_by(s: vec4<f32>, to: vec3<f32>, radius: f32) -> vec2<f32> {

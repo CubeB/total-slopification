@@ -45,12 +45,17 @@ fn paint(p: BtmPoint) -> vec4<f32> {
     let first = at.y - (foot + high) * 0.5 - 1.0;
     let rows = min(i32(high * 0.5 + t) + 2, 140);
     var top = 0.0;
-    for (var i = 0; i < rows * 2; i++) {
+    // (from the top down: once a row has some of the thing, only the two after it can have more)
+    var last = rows * 2;
+    for (var i = 0; i < last; i++) {
         let place = vec2<f32>(at.x + (f32(i & 1) + 0.5) * t * 0.5, floor(first) + f32(i / 2) + 0.5);
         let s = shape_px(px(place));
         if (s.w != MODEL || any(place < vec2<f32>(0.0)) || any(place > btm_view.size)) { continue; }
         let z = place.y + s.z * 0.5;
-        if (z >= at.y - 0.5 && z < at.y + t + 0.5 && s.z >= foot - 4.0 && s.z <= foot + high + 4.0) { top = max(top, s.z); }
+        if (z >= at.y - 0.5 && z < at.y + t + 0.5 && s.z >= foot - 4.0 && s.z <= foot + high + 4.0) {
+            if (top <= 0.0) { last = min(last, (i | 1) + 5); }
+            top = max(top, s.z);
+        }
     }
     if (top <= 0.0) { return vec4<f32>(0.0); }
     // what is under water is seen from above only too, and the bed is far below it

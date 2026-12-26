@@ -7,7 +7,7 @@
     {"name": "counts", "size": [768, 512], "format": "wide", "keep": true},
     {"name": "beach", "size": [768, 512], "format": "colour", "keep": true},
     {"name": "sea", "size": [768, 512], "format": "colour", "keep": true},
-    {"name": "tags", "size": "view", "format": "colour", "levels": 4},
+    {"name": "tags", "size": "view", "format": "colour"},
     {"name": "shape", "size": "view", "format": "wide"},
     {"name": "cast", "size": [1536, 1024], "format": "wide", "levels": 6},
     {"name": "reach", "size": "world/16", "format": "colour"},
@@ -24,7 +24,7 @@
     {"name": "heat", "size": "world/4", "format": "wide"},
     {"name": "bend", "size": [2048, 1152], "format": "wide"},
     {"name": "many", "size": "world/2", "format": "wide"},
-    {"name": "marks", "size": [3840, 2160], "format": "colour", "levels": 6},
+    {"name": "marks", "size": [3840, 2160], "format": "colour"},
     {"name": "shade", "size": [3840, 2160], "format": "colour"},
     {"name": "smoke", "size": "world/2", "format": "wide"},
     {"name": "lit", "size": [3840, 2160], "format": "colour"},
@@ -84,7 +84,7 @@
     {"name": "trails", "into": "smoke", "reads": "noise shape", "blend": "over", "corners": 18, "uses": "cols lamps noise kinds shape trail"},
     {"name": "puffs", "into": "smoke", "reads": "noise shape", "blend": "over", "uses": "cols lamps noise kinds shape"},
     {"name": "lit", "into": "lit", "reads": "shape cast", "blend": "add", "uses": "kinds shape points sun light light_work cast_size cast"},
-    {"name": "lights", "into": "light", "reads": "shape lit", "blend": "add", "uses": "kinds shape points sun light light_work"},
+    {"name": "lights", "into": "light", "reads": "shape lit", "blend": "add", "uses": "kinds shape points sun light light_quad light_work"},
     {"name": "bright", "into": "glow1", "reads": "tags", "blend": "set", "uses": "whole view_size tags"},
     {"name": "trail_glow", "into": "glow1", "reads": "shape", "blend": "add", "corners": 18, "uses": "cols lamps kinds shape trail"},
     {"name": "holo_glow", "into": "glow1", "reads": "tags shape", "blend": "add", "uses": "part_one tags kinds shape holo"},
@@ -100,7 +100,6 @@
     {"name": "up2", "of": "up", "into": "glow2", "reads": "from=glow3", "blend": "add", "uses": "whole view_size beyond"},
     {"name": "up1", "of": "up", "into": "glow1", "reads": "from=glow2", "blend": "add", "uses": "whole view_size beyond"},
     {"name": "flares", "into": "flare", "blend": "add", "uses": ""},
-    {"name": "last", "reads": "scene bend shade light smoke glow=glow1 flare many", "uses": "params kinds"},
-    {"name": "shake", "blend": "over", "uses": "whole view_size"}
+    {"name": "last", "reads": "scene bend shade light smoke glow=glow1 flare many", "uses": "params kinds"}
   ]
 }

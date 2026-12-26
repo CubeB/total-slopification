@@ -10,7 +10,8 @@ fn speck_at(m: vec2<i32>) -> f32 {
 }
 
 // Shapes are the blocks of the view, and one with no grass, no stain and no mark in it isn't drawn. The smaller levels of these pictures tell: they
-// have the mean of what is there. The corners of a block are read too, as a level's pixels aren't quite the blocks'.
+// have the mean of what is there. The corners of a block are read too, as a level's pixels aren't quite the blocks'. The marks have no such levels:
+// none is less than 4 pixels wide, so places 2.7 apart find all.
 const BLOCK = 32.0;
 fn corner(shape: i32, corner: i32) -> BtmCorner {
     let columns = i32(ceil(btm_view.size.x / BLOCK));
@@ -24,9 +25,9 @@ fn corner(shape: i32, corner: i32) -> BtmCorner {
         if (also().x != 0.0) { has_stain += dot(btm_picture_level(R_stains, q, 4.0), vec4<f32>(1.0)); }
     }
     if (has().z != 0.0) {
-        for (var i = 0; i < 25; i++) {
-            let q = first + vec2<f32>(f32(i % 5), f32(i / 5)) * BLOCK * 0.25;
-            has_mark += btm_picture_level(R_marks, q * finest(), 5.0).a;
+        for (var i = 0; i < 169 && has_mark == 0.0; i++) {
+            let q = first + vec2<f32>(f32(i % 13), f32(i / 13)) * BLOCK / 12.0;
+            has_mark = btm_picture(R_marks, q * finest()).a;
         }
     }
     if (has_grass + has_stain + has_mark <= 0.0) { return BtmCorner(NOWHERE, vec4<f32>(0.0), vec4<f32>(0.0), vec4<f32>(0.0)); }

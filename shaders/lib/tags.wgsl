@@ -5,14 +5,13 @@ fn mask_at(p: vec2<i32>) -> u32 {
     return u32(btm_picture_pixel(R_tags, p).r * 255.0 + 0.5);
 }
 
-// Whether any of the pixels from `p` on gives light, in a square of `side` of them each way, which begins at a multiple of that. The third number
-// of the tags is 1 where one does, and the picture's smaller levels have the mean of it: of up to 64 pixels one still shows there.
+// Whether any of the pixels from `p` on gives light, in a square of `side` of them each way, an even number. The third number of the tags is 1
+// where one does, and a read between four pixels has a share of each.
 fn any_gives(p: vec2<i32>, side: i32) -> bool {
-    let level = min(countTrailingZeros(u32(side)), 3u);
-    let n = side >> level;
+    let n = side / 2;
     for (var i = 0; i < n * n; i++) {
-        let q = (vec2<f32>(p >> vec2<u32>(level)) + vec2<f32>(f32(i % n), f32(i / n)) + 0.5) * f32(1u << level);
-        if (btm_picture_level(R_tags, q / btm_view.scale, f32(level)).b > 0.0) { return true; }
+        let q = vec2<f32>(p + 2 * vec2<i32>(i % n, i / n)) + 1.0;
+        if (btm_picture(R_tags, q / btm_view.scale).b > 0.0) { return true; }
     }
     return false;
 }

@@ -13,7 +13,7 @@ fn shadow() -> vec4<f32> { return btm_data(2); }
 fn glow() -> vec4<f32> { return btm_data(3); }
 // flares, whole pixels, marks, smoke
 fn has() -> vec4<f32> { return btm_data(4); }
-// how much longer the steps to a light are, whether the water has all of its detail, 0, how crowded with lights
+// how much longer the steps to a light are, whether the water has all of its detail, whether the view shakes (last.wgsl), how crowded with lights
 fn work() -> vec4<f32> { return btm_data(5); }
 fn grade() -> vec4<f32> { return btm_data(6); }
 fn flash() -> vec4<f32> { return btm_data(7); }

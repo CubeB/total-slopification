@@ -13,7 +13,7 @@ local pack, unpack, concat = string.pack, table.unpack, table.concat
 local STEPS = {"tile", "relief", "shore", "shore2", "shore3", "open", "beach", "sea", "counts", "beach2", "sea2", "counts2", "floor", "shape", "fallen", "tags", "dents", "cast", "plates", "reach", "plate_reach", "web",
   "surf", "wakes", "waves", "caustics", "around", "water", "stains", "gusts", "breeze", "marks", "land", "holo", "rings", "many", "heat", "haze", "shards", "shard_shapes", "cases",
   "case_shapes", "shade", "trails", "puffs", "lit", "lights", "bright", "trail_glow", "holo_glow", "shard_glow", "down2", "down3", "down4", "down5",
-  "down6", "up5", "up4", "up3", "up2", "up1", "flares", "last", "shake"}
+  "down6", "up5", "up4", "up3", "up2", "up1", "flares", "last"}
 local FAILURES = 3        -- errors in sending after which the painter does it all
 -- How much work the steps do, the most first: how much longer the steps to a light are, whether the water has all of its detail, how
 -- many lights cast shadows, how many times the lights may cover the view, how many of its pixels there are to one of the waves each way, and
@@ -26,26 +26,48 @@ local ALL = {rings = 64, wakes = 4096, puffs = 2048, marks = 8192, shards = 4096
 
 local runs, failures = false, 0
 
--- ---- how much work they get: the most at which they take no more of a frame than btm lets them (Shader.time), as past 10 ms it switches a
--- mod's shaders off after a while. A level is given up soon and tried again late, and later each time it had to be given up again.
-local TOO_LONG = 8.5      -- milliseconds
-local ROOM = .33          -- of that: more work is tried when they take less
-local FIRST = 2           -- the level to begin with, until it is known what the adapter can do
-local SURE, PATIENT = 8, 150                                       -- frames measured before less work is given, and before more is
-local level, mean, seen, failed, last = FIRST, 0, 0, 0, nil
+-- ---- how much work they get. btm counts how long a mod's shaders took more than 10 ms a frame, less how long they didn't, and at 3 s it switches
+-- them off (Shader.time). This counts the same, a little sooner and with room to spare: at each step of `STEP_DOWN` they get less to do. A level
+-- is no matter of the time alone, as an adapter with little to do lowers its clock until a frame takes long again.
+--
+-- After the levels of QUALITY come those of need: at each the dearest thing left goes, and at last the painter's dots do it all, as with the
+-- shaders off the player would have none until the next match. More is tried after some calm, and later each time that it was too much, so
+-- that the look doesn't go to and fro.
+local LIMIT = 9.8                             -- milliseconds
+local FIRST = 2                               -- the level to begin with, until it is known what the adapter can do
+local STEP_DOWN, GROWN, AGAIN, LAST_RESORT, NOW = 1000, 200, 300, 2500, 2750                       -- of the count, in milliseconds; what it must have grown at a level that is too much; the time between two steps down
+local CALM, MOST_CALM = 10000, 320000         -- milliseconds
+local NO_GLOW, NO_WAVES, NO_SUN, NO_LIGHTS, NO_MARKS, PAINTER = 5, 6, 7, 8, 9, 10
+local level, mean, over, calm, last = FIRST, 0, 0, CALM, nil
+local least = 0                               -- of the count at this level: it sinks slowly, also where the level is right
+local measuredAt, changedAt, triedAt, dotsUntil = nil, 0, nil, nil
 local function pace()
-  local ms = Shader.time and Shader.time()
+  local ms, now = Shader.time and Shader.time(), Client.time()
   if not ms or ms == last or ms == 0 then return end               -- one frame's time is told in several
   last = ms
-  mean = seen == 0 and ms or mean * .8 + ms * .2
-  seen = seen + 1
-  if seen >= SURE and mean > TOO_LONG and level < #QUALITY then
-    level, seen, failed = level + 1, 0, failed + 1
-  elseif seen >= PATIENT << min(failed, 6) and mean < TOO_LONG * ROOM and level > 1 then
-    level, seen = level - 1, 0
+  mean = mean == 0 and ms or mean * .9 + ms * .1
+  local since = min(250, now - (measuredAt or now))
+  measuredAt = now
+  over = max(0, over + (ms > LIMIT and since or -since))
+  least = min(least, over)
+  if over >= STEP_DOWN and level < PAINTER and (over - least >= GROWN and now - changedAt >= AGAIN or over >= NOW) then
+    -- what was tried lately was too much
+    if triedAt and now - triedAt < 2 * CALM then calm = min(MOST_CALM, calm * 2) end
+    level, changedAt, triedAt, least = level + 1, now, nil, over
+    if over >= LAST_RESORT then level = PAINTER end
+    if level == PAINTER then dotsUntil = now + max(calm, 60000) end
+  elseif over == 0 and level > 1 and now - changedAt >= calm then
+    level, changedAt, triedAt = level - 1, now, now
   end
 end
-function N.level_of_shaders() return level, mean end
+-- Whether the shaders have a rest, as even the least of them was too much.
+local function resting()
+  if level < PAINTER then return false end
+  if Client.time() < dotsUntil then return true end
+  level, changedAt, triedAt, measuredAt, least = PAINTER - 1, Client.time(), Client.time(), nil, over
+  return false
+end
+function N.level_of_shaders() return level, mean, over end
 
 -- An argument that may be a list or one number for all.
 local function at(v, i) if type(v) == "table" then return v[i] end return v end
@@ -160,7 +182,7 @@ function N.shaded() return runs end
 local forget = N.forget
 function N.forget()
   forget()
-  local on = failures < FAILURES
+  local on = failures < FAILURES and not resting()
   for i = 1, on and #STEPS or 0 do
     if Shader.state(STEPS[i] .. ".wgsl") ~= "on" then
       on = false
@@ -710,15 +732,20 @@ local NO_SHADOW = {shadow = 0}
 local floorMade, floorX, floorZ             -- when the ground's shape was drawn last, and for which view
 local webMade, webTurn                      -- and the caustics' web, and whether it is its turn
 local function sendAll(ui)
-  local quality = QUALITY[level]
+  local quality = QUALITY[min(level, #QUALITY)]
+  if level >= NO_GLOW then glow, flares = nil, {} end
+  if level >= NO_WAVES then water, wind, gusts = nil, nil, {} end
+  if level >= NO_SUN then shadows = nil end
   once()
   local lights, lightCount, crowd = strongest()
+  if level >= NO_LIGHTS then lightCount, crowd = 0, 0 end
   local sun = shadows and shadows[1] > 0
-  local stains, blowing = count.stains > 0, wind and wind[1] > 0
+  local marked = count.marks > 0 and level < NO_MARKS
+  local stains, blowing = count.stains > 0 and level < NO_MARKS, wind and wind[1] > 0
   local windy = blowing or #gusts > 0
   local wet, wetCount = {}, 0
   if N.sea > 0 then wet, wetCount = wetParts(N.view) end
-  wet = step >= READY and wetCount > 0 and (water or count.wakes > 0) and column(wet, wetCount * 4) or nil
+  wet = step >= READY and wetCount > 0 and (water or count.wakes > 0 and level < NO_WAVES) and column(wet, wetCount * 4) or nil
   local fields = water or {caustics = 0, scale = 48, surf = 0, reach = 0}
   local bend = #rings > 0 or count.hazes > 0
   local ringSum, ringSquares = 0, 0
@@ -734,7 +761,7 @@ local function sendAll(ui)
   local holos, holoCount = "", 0
   if #builds > 0 then holos, holoCount = holograms() end
   local bright = glow and glow[1] > 0
-  if not bright then glow = (hot or holoCount > 0) and {.8, 24} or nil end
+  if not bright then glow = level < NO_GLOW and (hot or holoCount > 0) and {.8, 24} or nil end
   local levels = 0
   if glow then levels = max(2, min(MOST_LEVELS, math.ceil(math.log(max(glow[2], LEAST_RADIUS) / 2, 2)) + 1)) end
 
@@ -773,17 +800,17 @@ local function sendAll(ui)
     fields.shallows or 0, wet and 1 or 0, 1, low,
     sun and min(1, shadows[1]) or 0, sun and shadows[2] or 0, sun and 1 or 0, sun and shadows[3] or 0,
     glow and glow[1] or 0, 1 / max(1, levels), lightCount > 0 and 1 or 0, bend and 1 or 0,
-    #flares > 0 and 1 or 0, crisp and 1 or 0, count.marks > 0 and 1 or 0, (count.puffs > 0 or count.trails > 0) and 1 or 0,
-    quality[1], quality[2], 0, crowd,
+    #flares > 0 and 1 or 0, crisp and 1 or 0, marked and 1 or 0, (count.puffs > 0 or count.trails > 0) and 1 or 0,
+    quality[1], quality[2], shake and 1 or 0, crowd,
     g[1], g[2], g[3], grade and 1 or 0,
     g[4], g[5], g[6], g[7],
     math.cos(a), math.sin(a), math.cos(b), math.sin(b),
     part * part * (3 - 2 * part), blowing and wind[1] or 0, N.tick / 30, #gusts > 0 and 1 or 0,
     stains and 1 or 0, windy and 1 or 0, ringCrowd, lineCount,
-    dense, quality[5], thrownCount, 0) .. lines .. thrown
+    dense, quality[5], thrownCount, 0)
 
   -- the shape of what shows
-  send("tags", params)
+  send("tags", params .. lines .. thrown)
   local view = N.view
   local times = Shader.made("floor")
   if step <= 2 or times ~= floorMade or view.scrollX ~= floorX or view.scrollZ ~= floorZ then
@@ -828,8 +855,8 @@ local function sendAll(ui)
   if stains then send("stains", listed("stains", 4, 0), count.stains) end
   if #gusts > 0 then send("gusts", column(gusts, #gusts), #gusts // 8) end
   if blowing then send("breeze", params) end
-  if count.marks > 0 then send("marks", listed("marks", 7, 0), count.marks) end
-  if stains or windy or count.marks > 0 then send("land", params, ceil(ui.viewW / 32) * ceil(ui.viewH / 32)) end
+  if marked then send("marks", listed("marks", 7, 0), count.marks) end
+  if stains or windy or marked then send("land", params, ceil(ui.viewW / 32) * ceil(ui.viewH / 32)) end
   if holoCount > 0 then send("holo", holos, holoCount) end
   -- what bends the picture
   if #rings > 0 then
@@ -868,7 +895,7 @@ local function sendAll(ui)
   if lightCount > 0 then
     local bytes, m, lit, casters = shown(lights, lightCount, sun and shadows[3] == 1 and (n + places > 0 or plates), quality)
     local work = pack("<ffffffff", dense, low, standing, flying, sun and min(1, shadows[1]) or 0, sun and shadows[2] or 0, quality[1], 0)
-    if casters > 0 then send("lit", lit .. work, casters) end
+    if casters > 0 then send("lit", lit .. work, casters * ceil(ui.viewW / 32) * ceil(ui.viewH / 32)) end
     send("lights", bytes .. work, m)
   end
   if levels > 0 then
@@ -879,11 +906,12 @@ local function sendAll(ui)
     for i = levels - 1, 1, -1 do send("up" .. i, beyond) end
   end
   if #flares > 0 then send("flares", column(flares, #flares), #flares // 8 * 9) end
-  send("last", params)
+  local moved = ""
   if shake then
     local c, s, size, hx, hy = shaking(ui)
-    send("shake", pack("<ffff", c / size, s / size, hx + shake[1], hy + shake[2]))
+    moved = pack("<ffff", c / size, s / size, hx + shake[1], hy + shake[2])
   end
+  send("last", params .. moved)
 end
 
 function N.sendShaders(ui)

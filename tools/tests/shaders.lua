@@ -70,7 +70,7 @@ test("shaders: smoke has its place, height, size and thickness", function()
   assert(l[301][1] == 500 and l[301][4] == 9 and l[301][5] == .25)
 end)
 
-test("shaders: rings and the shake have steps of their own, and the camera stays", function()
+test("shaders: rings have steps of their own, the last step moves what shakes, and the camera stays", function()
   local c = client()
   quiet(c)
   c.camera = {1000, 1000}
@@ -86,7 +86,9 @@ test("shaders: rings and the shake have steps of their own, and the camera stays
   v, n = step(c, "heat")
   local l = rows(v, 5)
   assert(n == 1 and l[1][1] == 328 and l[1][3] == 80 and l[1][5] == 1.5)
-  v = step(c, "shake")
+  v = step(c, "last")
+  assert(#v == 52 and v[23] == 1, "the last step isn't told of the shake")
+  v = {table.unpack(v, 49)}
   -- it is made larger by as much as it takes to hide the edges
   local part = math.sqrt(v[1] ^ 2 + v[2] ^ 2)
   assert(part < 1 and part > .9 and near(math.atan(v[2], v[1]), .02) and v[3] == (c.width - 128) / 2 + 6 and v[4] == (c.height - 64) / 2 - 4)
@@ -233,35 +235,64 @@ test("shaders: an explosion's light has the place and the size of the game's own
   assert(l[2][1] == 300 and l[2][3] == 60 and l[2][4] == 189)
 end)
 
-test("shaders: they get less work when they take too long, and more again much later", function()
+-- A battle in which the shaders take as long as `takes` says for a level and a second; btm's own count of it, which must stay under 3 s.
+local function paced(seconds, takes)
   local c = client()
   quiet(c)
-  local N, level = c.env.Slopify, nil
+  local N, off, most, levels = c.env.Slopify, 0, 0, {}
   c.draw(1)
-  local first = N.level_of_shaders()
-  local changes, tick, before = 0, 1, first
-  -- as long as an adapter would take for each level
-  local function run(frames, takes)
-    for _ = 1, frames do
-      tick = tick + 1
-      c.took = takes(before) * (1 + tick % 7 / 100)
-      c.draw(tick)
-      level = N.level_of_shaders()
-      if level ~= before then changes, before = changes + 1, level end
+  local level, clock = N.level_of_shaders(), c.env.Client.time
+  local before = clock()
+  for tick = 2, seconds * 30 do
+    c.sent = {}
+    local ms = takes(level, tick / 30) * (1 + tick % 7 / 100)
+    c.took = ms
+    c.draw(tick)
+    local now = clock()
+    if next(c.sent) then
+      off = math.max(0, off + (ms > 10 and 1 or -1) * math.min(250, now - before))
+      most = math.max(most, off)
     end
+    before = now
+    level = N.level_of_shaders()
+    if levels[#levels] ~= level then levels[#levels + 1] = level end
   end
-  run(200, function() return 5 end)
-  assert(level == first and changes == 0, "it changed without a reason")
-  run(60, function(l) return ({20, 14, 7, 5})[l] end)
-  assert(level == 3 and changes == 1)
-  run(1200, function(l) return ({20, 14, 7, 5})[l] end)
-  assert(level == 3 and changes == 1, "it goes back and forth")
-  run(1200, function(l) return ({2.4, 1.5, 1, 1})[l] end)
+  return level, most / 1000, levels
+end
+
+test("shaders: they get less work when they take too long, as btm counts it, and more again when there is room", function()
+  -- a time just under what btm allows is no reason, whatever the level
+  local level, most, levels = paced(20, function(l) return l == 1 and 12 or 9 end)
+  assert(level == 2 and #levels <= 3 and most < 1.4, #levels)
+  level, most, levels = paced(8, function(l) return ({22, 14, 9, 5})[l] or 4 end)
+  assert(level == 3 and #levels == 2 and most < 1.5, most)
+  -- what was too much is tried again ever later
+  level, most, levels = paced(300, function(l) return ({22, 14, 9, 5})[l] or 4 end)
+  assert(#levels < 14 and most < 1.6, #levels)
+  -- one heavy moment
+  level, most, levels = paced(30, function(_, t) return t > 5 and t < 5.8 and 40 or 6 end)
+  assert(level == 1 and #levels == 2 and most < 1)
+  level = paced(30, function() return 2 end)
   assert(level == 1)
-  -- nothing is known of an adapter that can't be timed
-  c.took, changes = nil, 0
-  for _ = 1, 100 do tick = tick + 1 c.draw(tick) end
-  assert(N.level_of_shaders() == 1)
+end)
+
+test("shaders: btm never has to switch them off, however long they take", function()
+  -- each level less, but not enough until the dearest have gone
+  local _, most, seen = paced(60, function(l) return 26 - 2.4 * l end)
+  assert(math.max(table.unpack(seen)) == 7 and most < 3, most .. ": " .. table.concat(seen, " "))
+  -- the painter's dots, while nothing is enough
+  local last, worst, levels = paced(400, function() return 14 end)
+  assert(worst < 3, worst)
+  assert(last >= 9 and levels[#levels] >= 9)
+end)
+
+test("shaders: nothing is known of an adapter that can't be timed", function()
+  local c = client()
+  quiet(c)
+  c.draw(1)
+  local first = c.env.Slopify.level_of_shaders()
+  for tick = 2, 900 do c.draw(tick) end
+  assert(c.env.Slopify.level_of_shaders() == first)
 end)
 
 test("shaders: a zoomed or scaled view has them too", function()

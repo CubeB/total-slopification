@@ -1,5 +1,16 @@
 // All of it, on the picture of the world.
 
+// The view moved as a whole: the pixel of the still picture that shows at a place. The value after the frame's numbers is the turn back, made
+// smaller: its cosine and sine; and the middle of the picture as it is shown.
+fn shaken(at: vec2<f32>) -> vec2<f32> {
+    if (work().z == 0.0) { return at; }
+    let v = btm_data(BEAMS);
+    let d = at - v.zw;
+    let from_ = btm_view.size * 0.5 + vec2<f32>(v.x * d.x + v.y * d.y, v.x * d.y - v.y * d.x);
+    let from_px = clamp(floor(from_ * btm_view.scale), vec2<f32>(0.0), btm_view.size * btm_view.scale - 1.0);
+    return (from_px + 0.5) / btm_view.scale;
+}
+
 // Which numbers of light and shade are for a pixel: those of its place, or, where the picture is finer than they are, those beside it of what
 // shows the same and faces the same way when they are of something else.
 fn lit_px(p: vec2<i32>) -> vec2<i32> { return vec2<i32>(floor(mid(p) * dense())); }
@@ -82,7 +93,8 @@ fn graded(c: vec3<f32>) -> vec3<f32> {
     return clamp(mix(o, flash().rgb, clamp(flash().a, 0.0, 1.0)), vec3<f32>(0.0), vec3<f32>(1.0));
 }
 
-fn effect(at: vec2<f32>) -> vec3<f32> {
+fn effect(place: vec2<f32>) -> vec3<f32> {
+    let at = shaken(place);
     let p = px(at);
     let here = btm_picture_pixel(R_scene, p);
     var c = here.rgb;
